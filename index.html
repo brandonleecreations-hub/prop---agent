@@ -1632,7 +1632,7 @@ body.aion [data-ai]{display:block}
 
 /* Ticket Tracker compact PrizePicks-style rows */
 #view-ticket{max-width:620px;margin:0 auto;padding-bottom:104px}.tt-head{margin:2px 0 10px}.tt-title{font-size:24px}.tt-money{margin-top:6px;padding:5px 12px;font-size:13px;box-shadow:0 5px 0 #14532d,0 0 18px #22c55e66}.tt-upload{padding:11px 14px;border-radius:18px;font-size:15px;box-shadow:0 8px 0 #020617,0 0 22px #7c3aed55}.tt-upload small{font-size:12px}.tt-msg{margin:8px 0;font-size:13px}
-.tt-leg{margin:9px 0;padding:11px 12px 12px;border-radius:20px;box-shadow:0 8px 0 #020617,0 14px 24px #0009,inset 0 1px 0 #fff7;transform:none}
+.tt-leg{cursor:pointer;margin:9px 0;padding:11px 12px 12px;border-radius:20px;box-shadow:0 8px 0 #020617,0 14px 24px #0009,inset 0 1px 0 #fff7;transform:none}
 .tt-main{display:flex;align-items:center;gap:11px}.tt-photo{position:relative;flex:0 0 64px;width:64px;height:64px}.tt-photo img.face{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:top center;background:linear-gradient(145deg,#e0e7ff,#a5b4fc);border:2px solid #c4b5fd;box-shadow:0 5px 0 #312e81,0 0 18px #8b5cf688}.tt-photo img.logo{position:absolute;right:-3px;bottom:-2px;width:27px;height:27px;border-radius:50%;object-fit:contain;background:#fff;padding:2px;border:2px solid #1e1b4b;box-shadow:0 3px 8px #0009}
 .tt-info{flex:1;min-width:0}.tt-name{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt-meta{font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt-game{justify-content:flex-start;gap:6px;margin:6px 0 0;font-size:11px;color:#e2e8f0}.tt-game img{width:17px;height:17px;object-fit:contain;background:#fff;border-radius:50%;padding:1px}.tt-clock{padding:3px 7px;font-size:10px}
 .tt-right{text-align:center;flex:0 0 86px}.tt-line{min-width:0;padding:7px 5px;border-radius:14px}.tt-line b{font-size:20px}.tt-line span{font-size:9px}.tt-current{justify-content:center;margin-top:6px}.tt-current b{font-size:25px}.tt-current span{display:none}
@@ -11316,7 +11316,8 @@ setInterval(function(){
       var cls=game.final||more&&hit?'hit':crossed?'miss':'live';
       var need=more?(hit?'Cleared the line':'Needs '+(Math.floor(leg.line)+1-value)+' more'):(hit?(leg.line-value).toFixed(1)+' points of room left':'At or over the line');
       var med=data?media(data,leg):{face:'',logo:'',oppLogo:''};
-      html+='<article class="tt-leg"><div class="tt-main">'
+      var appKey={NBA:'nba',WNBA:'wnba',NCAAB:'cbb',NCAAW:'wbb',NFL:'nfl',CFB:'cfb',NCAAF:'cfb',NHL:'nhl',MLB:'mlb'}[String(leg.league||'').toUpperCase()]||'';
+      html+='<article class="tt-leg" data-tt-game="'+esc(appKey)+'|'+esc(leg.eventId||'')+'" data-tt-player="'+esc(leg.player)+'" title="Open live Game Center"><div class="tt-main">'
         +'<div class="tt-photo">'+(med.face?'<img class="face" src="'+esc(med.face)+'" alt="'+esc(leg.player)+'">':'<img class="face" alt="">')+(med.logo?'<img class="logo" src="'+esc(med.logo)+'" alt="">':'')+'</div>'
         +'<div class="tt-info"><div class="tt-name">'+esc(leg.player)+'</div><div class="tt-meta">'+esc(leg.team||'')+' • '+esc(leg.league||'')+' • '+esc(leg.matchup||'')+'</div>'
         +'<div class="tt-game">'+(med.logo?'<img src="'+esc(med.logo)+'" alt="">':'')+'<span>'+esc(game.score)+'</span>'+(med.oppLogo?'<img src="'+esc(med.oppLogo)+'" alt="">':'')+'<span class="tt-clock '+(game.live?'live':game.final?'final':'')+'">'+esc(game.clock)+'</span></div></div>'
@@ -11356,6 +11357,15 @@ setInterval(function(){
   function init(){
     var input=document.getElementById('ticketUpload');
     if(input)input.addEventListener('change',function(){if(input.files&&input.files[0])upload(input.files[0])});
+    var tracker=document.getElementById('ticketTracker');
+    if(tracker)tracker.addEventListener('click',function(e){
+      var card=e.target.closest?e.target.closest('[data-tt-game]'):null;if(!card)return;
+      var parts=String(card.getAttribute('data-tt-game')||'').split('|'),key=parts[0],eid=parts[1],player=card.getAttribute('data-tt-player')||'';
+      if(!key||!eid)return;
+      try{showView('live')}catch(err){}
+      try{openGame(key,eid)}catch(err){}
+      if(player)setTimeout(function(){try{openPlayer(player,key,true,false)}catch(err){}},1000);
+    });
     render();setInterval(render,20000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
