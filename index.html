@@ -1639,6 +1639,14 @@ body.aion [data-ai]{display:block}
 .tt-bar{height:9px;margin-top:9px}.tt-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:11px}.tt-status{margin:0;font-size:11px;white-space:nowrap}.tt-detail{margin:0;font-size:11px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt-updated{font-size:12px;margin-top:12px}
 .tt-prob{display:inline-block;margin-top:5px;padding:3px 8px;border-radius:999px;background:#312e81;color:#e0e7ff;font-size:11px;font-weight:950;box-shadow:0 0 14px #6366f188}.tt-prob.good{background:#14532d;color:#bbf7d0;box-shadow:0 0 14px #22c55e88}.tt-prob.bad{background:#7f1d1d;color:#fecaca;box-shadow:0 0 14px #ef444488}
 .tt-ticker{margin-top:9px;padding:6px 9px;border-radius:999px;background:#020617cc;border:1px solid #6366f166;color:#e0e7ff;font-size:11px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 14px #4f46e555}.tt-ticker b{color:#facc15}
+
+/* Ticket picks: small bordered cards, two across */
+#ticketTracker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}.tt-updated{grid-column:1/-1}
+.tt-leg{margin:0;padding:10px;border:2px solid #a78bfa;border-radius:20px;background:linear-gradient(160deg,#312e81f2,#0f172af5 58%,#020617);box-shadow:0 7px 0 #020617,0 0 0 1px #ede9fe33,0 0 20px #7c3aed66,inset 0 1px 0 #fff8}
+.tt-main{flex-direction:column;align-items:center;text-align:center;gap:7px}.tt-photo{flex-basis:60px;width:60px;height:60px}.tt-photo img.face{width:60px;height:60px}.tt-info{width:100%}.tt-name{font-size:15px}.tt-meta{font-size:10.5px}.tt-game{justify-content:center;flex-wrap:wrap;font-size:10px}.tt-game img{width:15px;height:15px}.tt-clock{font-size:9px;padding:2px 6px}
+.tt-right{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.tt-line{padding:5px 9px}.tt-line b{font-size:18px}.tt-current{margin:0}.tt-current b{font-size:23px}.tt-prob{margin:0}
+.tt-ticker{font-size:10px;padding:5px 7px}.tt-bar{height:8px;margin-top:8px}.tt-bottom{flex-direction:column;gap:2px;text-align:center}.tt-detail{text-align:center}
+@media(max-width:380px){#ticketTracker{gap:8px}.tt-leg{padding:8px}.tt-name{font-size:14px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Russo+One&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet"></head>
 <body>
