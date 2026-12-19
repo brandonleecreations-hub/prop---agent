@@ -1637,6 +1637,7 @@ body.aion [data-ai]{display:block}
 .tt-info{flex:1;min-width:0}.tt-name{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt-meta{font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt-game{justify-content:flex-start;gap:6px;margin:6px 0 0;font-size:11px;color:#e2e8f0}.tt-game img{width:17px;height:17px;object-fit:contain;background:#fff;border-radius:50%;padding:1px}.tt-clock{padding:3px 7px;font-size:10px}
 .tt-right{text-align:center;flex:0 0 86px}.tt-line{min-width:0;padding:7px 5px;border-radius:14px}.tt-line b{font-size:20px}.tt-line span{font-size:9px}.tt-current{justify-content:center;margin-top:6px}.tt-current b{font-size:25px}.tt-current span{display:none}
 .tt-bar{height:9px;margin-top:9px}.tt-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:11px}.tt-status{margin:0;font-size:11px;white-space:nowrap}.tt-detail{margin:0;font-size:11px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt-updated{font-size:12px;margin-top:12px}
+.tt-prob{display:inline-block;margin-top:5px;padding:3px 8px;border-radius:999px;background:#312e81;color:#e0e7ff;font-size:11px;font-weight:950;box-shadow:0 0 14px #6366f188}.tt-prob.good{background:#14532d;color:#bbf7d0;box-shadow:0 0 14px #22c55e88}.tt-prob.bad{background:#7f1d1d;color:#fecaca;box-shadow:0 0 14px #ef444488}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Russo+One&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet"></head>
 <body>
@@ -11297,8 +11298,27 @@ setInterval(function(){
     return {
       score:((away.team&&away.team.abbreviation)||'AWAY')+' '+(away.score==null?0:away.score)+' — '+(home.score==null?0:home.score)+' '+((home.team&&home.team.abbreviation)||'HOME'),
       clock:(status.type&&status.type.state==='in'?'● LIVE • ':'')+detailText,
-      final:!!(status.type&&status.type.completed),live:!!(status.type&&status.type.state==='in')
+      final:!!(status.type&&status.type.completed),live:!!(status.type&&status.type.state==='in'),
+      period:status.period||0,clockText:status.displayClock||''
     };
+  }
+  function hitProbability(leg,value,game){
+    var more=String(leg.direction||'more').toLowerCase()!=='less';
+    if(game.final)return (more?value>leg.line:value<leg.line)?100:0;
+    if(more&&value>leg.line)return 99;
+    if(!more&&value>=leg.line)return 1;
+    var periods=leg.league==='NHL'?3:(leg.league==='NCAAB'||leg.league==='NCAAW')?2:leg.league==='MLB'?9:4;
+    var periodMins=leg.league==='NHL'?20:(leg.league==='NCAAB'||leg.league==='NCAAW')?20:leg.league==='NBA'||leg.league==='WNBA'?12:15;
+    var clock=String(game.clockText||'').split(':').map(Number);
+    var leftInPeriod=clock.length===2?clock[0]+clock[1]/60:periodMins;
+    var elapsed=game.live?Math.max(.03,Math.min(.98,(((game.period||1)-1)*periodMins+(periodMins-leftInPeriod))/(periods*periodMins))):0;
+    var remaining=Math.max(.02,1-elapsed);
+    var expectedFinal=value+Math.max(0,leg.line)*remaining*.94;
+    var sigma=Math.max(1,Math.abs(leg.line)*.30*Math.sqrt(remaining));
+    var z=(expectedFinal-leg.line)/sigma;
+    var cdf=.5*(1+Math.tanh(z/Math.sqrt(2)*1.702/1.702));
+    var prob=more?cdf:1-cdf;
+    return Math.max(2,Math.min(98,Math.round(prob*100)));
   }
   async function render(){
     var box=document.getElementById('ticketTracker');if(!box)return;
@@ -11322,7 +11342,8 @@ setInterval(function(){
         +'<div class="tt-info"><div class="tt-name">'+esc(leg.player)+'</div><div class="tt-meta">'+esc(leg.team||'')+' • '+esc(leg.league||'')+' • '+esc(leg.matchup||'')+'</div>'
         +'<div class="tt-game">'+(med.logo?'<img src="'+esc(med.logo)+'" alt="">':'')+'<span>'+esc(game.score)+'</span>'+(med.oppLogo?'<img src="'+esc(med.oppLogo)+'" alt="">':'')+'<span class="tt-clock '+(game.live?'live':game.final?'final':'')+'">'+esc(game.clock)+'</span></div></div>'
         +'<div class="tt-right"><div class="tt-line"><b>'+(more?'↑':'↓')+' '+esc(leg.line)+'</b><span>'+esc(leg.stat)+'</span></div>'
-        +'<div class="tt-current"><b>'+(Math.round(value*10)/10)+'</b><span>'+esc(need)+'</span></div></div></div>'
+        +'<div class="tt-current"><b>'+(Math.round(value*10)/10)+'</b><span>'+esc(need)+'</span></div>'
+        +'<div class="tt-prob '+(hitProbability(leg,value,game)>=65?'good':hitProbability(leg,value,game)<=35?'bad':'')+'">'+hitProbability(leg,value,game)+'% hit</div></div></div>'
         +'<div class="tt-bar"><div class="tt-fill '+cls+'" style="width:'+pct+'%"></div></div>'
         +'<div class="tt-bottom"><div class="tt-status '+cls+'">'+status+' • '+esc(need)+'</div><div class="tt-detail">'+esc(data?detail(data,leg):'Waiting for live stats')+'</div></div></article>';
     }
