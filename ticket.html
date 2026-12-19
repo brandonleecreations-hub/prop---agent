@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stat Agent — Ticket Tracker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 20% 0,#3b0764 0,transparent 35%),radial-gradient(circle at 90% 20%,#083344 0,transparent 32%),#070711;color:#fff;min-height:100vh;padding:18px 14px 34px}
+.wrap{max-width:760px;margin:auto}.top{text-align:center;margin:8px 0 18px}.logo{font-size:13px;letter-spacing:.28em;font-weight:900;color:#c4b5fd;text-shadow:0 0 18px #8b5cf6}h1{margin:6px 0 4px;font-size:38px;line-height:1;text-transform:uppercase;font-style:italic;text-shadow:0 3px 0 #4c1d95,0 0 28px #a855f7}.sub{color:#cbd5e1;font-weight:700}.money{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:999px;background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 8px 0 #14532d,0 0 28px #22c55e88;font-weight:950}
+.game{margin:18px 0 10px;padding:14px 16px;border-radius:22px;background:linear-gradient(145deg,#1e1b4bcc,#0f172acc);border:1px solid #a78bfa66;box-shadow:0 12px 0 #020617,0 0 30px #7c3aed55;transform:perspective(700px) rotateX(2deg)}
+.score{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:950;font-size:18px}.clock{margin-top:8px;display:inline-block;padding:6px 10px;border-radius:999px;background:#ef4444;box-shadow:0 0 18px #ef4444;font-size:13px;letter-spacing:.06em}.clock.pre{background:#334155;box-shadow:none}.clock.final{background:#16a34a;box-shadow:0 0 18px #22c55e}
+.leg{position:relative;margin:14px 0;padding:18px;border-radius:26px;background:linear-gradient(145deg,#ffffff24,#ffffff08 45%,#00000055);border:1px solid #ffffff33;box-shadow:0 14px 0 #020617,0 22px 38px #000a,inset 0 1px 0 #fff8;transform:perspective(800px) rotateX(2deg);overflow:hidden}
+.leg:before{content:"";position:absolute;inset:-40% -20%;background:linear-gradient(115deg,transparent 35%,#ffffff22 48%,transparent 60%);transform:translateX(-60%);animation:shine 4s infinite}@keyframes shine{50%,100%{transform:translateX(60%)}}
+.row{position:relative;display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.name{font-size:24px;font-weight:950;line-height:1.05;text-shadow:0 3px 0 #0008}.meta{color:#cbd5e1;font-weight:750;margin-top:5px}.line{text-align:right;min-width:112px;padding:10px;border-radius:18px;background:#020617aa;border:1px solid #a78bfa77;box-shadow:inset 0 0 18px #7c3aed55}.line b{font-size:25px;color:#e9d5ff;text-shadow:0 0 14px #a855f7}.line span{display:block;color:#cbd5e1;font-size:12px;font-weight:850;text-transform:uppercase}
+.current{position:relative;margin-top:16px;display:flex;align-items:end;gap:10px}.current b{font-size:48px;line-height:.9;text-shadow:0 4px 0 #312e81,0 0 24px #818cf8}.need{color:#e2e8f0;font-weight:850;padding-bottom:5px}.bar{position:relative;height:18px;margin-top:12px;border-radius:999px;background:#020617;box-shadow:inset 0 3px 8px #000;overflow:hidden}.fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#06b6d4,#a855f7,#ec4899);box-shadow:0 0 20px #a855f7;transition:width .7s ease}.fill.hit{background:linear-gradient(90deg,#22c55e,#a3e635);box-shadow:0 0 24px #22c55e}.fill.danger{background:linear-gradient(90deg,#f59e0b,#ef4444);box-shadow:0 0 24px #ef4444}
+.status{position:relative;margin-top:12px;font-weight:950;letter-spacing:.04em}.hitText{color:#86efac;text-shadow:0 0 14px #22c55e}.liveText{color:#fde68a}.missText{color:#fca5a5}.detail{position:relative;color:#cbd5e1;font-weight:700;margin-top:5px;font-size:14px}.foot{text-align:center;color:#94a3b8;font-weight:700;margin-top:20px}.pulse{animation:pulse 1.4s infinite}@keyframes pulse{50%{opacity:.55}}
+</style>
+</head>
+<body><main class="wrap">
+<section class="top"><div class="logo">THE STAT AGENT</div><h1>Ticket Tracker</h1><div class="sub">4-Pick Flex Play</div><div class="money">$50 → $250</div></section>
+<section class="game"><div class="score"><span id="nhlScore">UTA vs EDM</span><span>NHL</span></div><span class="clock pre" id="nhlClock">Loading game time…</span></section>
+<article class="leg"><div class="row"><div><div class="name">Vincent Trocheck</div><div class="meta">UTA • Forward • #16</div></div><div class="line"><b>↑ 1.5</b><span>Shots on Goal</span></div></div><div class="current"><b id="trocheckVal">0</b><div class="need" id="trocheckNeed">Needs 2 shots</div></div><div class="bar"><div class="fill" id="trocheckBar"></div></div><div class="status liveText" id="trocheckStatus">● LIVE TRACKING</div><div class="detail">2 or more shots on goal cashes this leg.</div></article>
+<section class="game"><div class="score"><span id="cfbScore">BSU vs TEX</span><span>CFB PLAYOFF</span></div><span class="clock pre" id="cfbClock">Loading game time…</span></section>
+<article class="leg"><div class="row"><div><div class="name">Arch Manning</div><div class="meta">TEX • QB • #16</div></div><div class="line"><b>↓ 24</b><span>Fantasy Score</span></div></div><div class="current"><b id="archVal">0.0</b><div class="need" id="archNeed">Must stay under 24</div></div><div class="bar"><div class="fill" id="archBar"></div></div><div class="status liveText" id="archStatus">● LIVE TRACKING</div><div class="detail" id="archDetail">Passing, rushing, touchdowns and interceptions update live.</div></article>
+<article class="leg"><div class="row"><div><div class="name">Canaan Moore</div><div class="meta">BSU • Kicker • #48</div></div><div class="line"><b>↑ 4</b><span>Kicking Points</span></div></div><div class="current"><b id="mooreVal">0</b><div class="need" id="mooreNeed">Needs 5 kicking points</div></div><div class="bar"><div class="fill" id="mooreBar"></div></div><div class="status liveText" id="mooreStatus">● LIVE TRACKING</div><div class="detail" id="mooreDetail">Field goals = 3 points • Extra points = 1 point</div></article>
+<article class="leg"><div class="row"><div><div class="name">Maddux Madsen</div><div class="meta">BSU • QB • #4</div></div><div class="line"><b>↑ 195.5</b><span>Pass Yards</span></div></div><div class="current"><b id="madsenVal">0</b><div class="need" id="madsenNeed">Needs 196 passing yards</div></div><div class="bar"><div class="fill" id="madsenBar"></div></div><div class="status liveText" id="madsenStatus">● LIVE TRACKING</div><div class="detail" id="madsenDetail">Passing line updates live.</div></article>
+<div class="foot" id="updated">Refreshing every 20 seconds…</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const CFB='https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401874297';
+const NHL='https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892963';
+function comp(data){return data?.header?.competitions?.[0]||{}}
+function gameInfo(data,scoreId,clockId){
+ const c=comp(data),teams=c.competitors||[],status=c.status||{};
+ const away=teams.find(t=>t.homeAway==='away')||teams[1]||{},home=teams.find(t=>t.homeAway==='home')||teams[0]||{};
+ const an=away.team?.abbreviation||'AWAY',hn=home.team?.abbreviation||'HOME';
+ $(scoreId).textContent=`${an} ${away.score??0} — ${home.score??0} ${hn}`;
+ const detail=status.type?.detail||status.type?.shortDetail||'Scheduled';
+ const clock=$(clockId);clock.textContent=(status.type?.state==='in'?'● LIVE • ':'')+detail;
+ clock.className='clock '+(status.type?.state==='in'?'pulse':status.type?.completed?'final':'pre');
+ return status.type?.completed===true;
+}
+function playerStat(data,name,category,label){
+ for(const team of data?.boxscore?.players||[]){
+  for(const group of team.statistics||[]){
+   if(category&&group.name!==category)continue;
+   const labels=group.labels||group.keys||[];
+   const idx=labels.findIndex(x=>String(x).toUpperCase()===label.toUpperCase());
+   if(idx<0)continue;
+   for(const row of group.athletes||[]){
+    if(row.athlete?.displayName===name)return parseFloat(String(row.stats?.[idx]||'0').replace(/[^0-9.-]/g,''))||0;
+   }
+  }
+ }
+ return 0;
+}
+function playerText(data,name,category,label){
+ for(const team of data?.boxscore?.players||[]){
+  for(const group of team.statistics||[]){
+   if(group.name!==category)continue;
+   const idx=(group.labels||[]).findIndex(x=>String(x).toUpperCase()===label.toUpperCase());
+   if(idx<0)continue;
+   for(const row of group.athletes||[])if(row.athlete?.displayName===name)return row.stats?.[idx]||'0';
+  }
+ }
+ return '0';
+}
+function setLeg(prefix,value,line,more,final,needText){
+ const hit=more?value>line:value<line;
+ const pct=Math.max(0,Math.min(100,(value/line)*100));
+ $(prefix+'Bar').style.width=pct+'%';
+ $(prefix+'Bar').className='fill '+(hit?(more?'hit':''):(more?'':'danger'));
+ if(!more&&value>=line)$(prefix+'Bar').className='fill danger';
+ $(prefix+'Need').textContent=needText;
+ const st=$(prefix+'Status');
+ if(final){st.textContent=hit?'✓ LEG HIT':'✕ LEG MISSED';st.className='status '+(hit?'hitText':'missText')}
+ else if(more&&hit){st.textContent='✓ LINE CLEARED';st.className='status hitText'}
+ else if(!more&&value>=line){st.textContent='✕ LINE CROSSED';st.className='status missText'}
+ else{st.textContent='● LIVE TRACKING';st.className='status liveText'}
+}
+async function refresh(){
+ try{
+  const [cfbRes,nhlRes]=await Promise.all([fetch(CFB+'&_='+Date.now()),fetch(NHL+'&_='+Date.now())]);
+  const cfb=await cfbRes.json(),nhl=await nhlRes.json();
+  const cfbFinal=gameInfo(cfb,'cfbScore','cfbClock');
+  const nhlFinal=gameInfo(nhl,'nhlScore','nhlClock');
+  let sog=playerStat(nhl,'Vincent Trocheck',null,'SOG');
+  if(!sog)sog=playerStat(nhl,'Vincent Trocheck',null,'SHOTS');
+  $('trocheckVal').textContent=sog;
+  setLeg('trocheck',sog,1.5,true,nhlFinal,sog>1.5?'Cleared 1.5 shots':`Needs ${Math.max(0,2-sog)} more shot${2-sog===1?'':'s'}`);
+  const passY=playerStat(cfb,'Arch Manning','passing','YDS'),passTD=playerStat(cfb,'Arch Manning','passing','TD'),ints=playerStat(cfb,'Arch Manning','passing','INT');
+  const rushY=playerStat(cfb,'Arch Manning','rushing','YDS'),rushTD=playerStat(cfb,'Arch Manning','rushing','TD');
+  const recY=playerStat(cfb,'Arch Manning','receiving','YDS'),recTD=playerStat(cfb,'Arch Manning','receiving','TD');
+  const fantasy=passY*.04+passTD*4+rushY*.1+rushTD*6+recY*.1+recTD*6-ints;
+  $('archVal').textContent=fantasy.toFixed(1);
+  $('archDetail').textContent=`${passY} pass yds • ${passTD} pass TD • ${rushY} rush yds • ${rushTD} rush TD • ${ints} INT`;
+  setLeg('arch',fantasy,24,false,cfbFinal,fantasy<24?`${(24-fantasy).toFixed(1)} points of room left`:'At or over the 24 line');
+  const moore=playerStat(cfb,'Canaan Moore','kicking','PTS');
+  $('mooreVal').textContent=moore;
+  $('mooreDetail').textContent=`FG ${playerText(cfb,'Canaan Moore','kicking','FG')} • XP ${playerText(cfb,'Canaan Moore','kicking','XP')} • ${moore} kicking points`;
+  setLeg('moore',moore,4,true,cfbFinal,moore>4?'Cleared 4 kicking points':`Needs ${Math.max(0,5-moore)} more kicking point${5-moore===1?'':'s'}`);
+  const madsen=playerStat(cfb,'Maddux Madsen','passing','YDS');
+  $('madsenVal').textContent=madsen;
+  $('madsenDetail').textContent=`${playerText(cfb,'Maddux Madsen','passing','C/ATT')} passing • ${playerStat(cfb,'Maddux Madsen','passing','TD')} TD • ${playerStat(cfb,'Maddux Madsen','passing','INT')} INT`;
+  setLeg('madsen',madsen,195.5,true,cfbFinal,madsen>195.5?'Cleared 195.5 passing yards':`Needs ${Math.max(0,196-madsen)} more passing yards`);
+  $('updated').textContent='Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+' • Refreshing every 20 seconds';
+ }catch(e){$('updated').textContent='Live feed reconnecting…'}
+}
+refresh();setInterval(refresh,20000);
+</script></body></html>
