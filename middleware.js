@@ -68,7 +68,9 @@ export default async function middleware(request) {
 
   url.pathname = "/maintenance.html";
   url.search = "";
-  return Response.rewrite(url);
+  return new Response(null, {
+    headers: { "x-middleware-rewrite": url.toString() },
+  });
 }
 
 export const config = {

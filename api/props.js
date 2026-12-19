@@ -379,6 +379,50 @@ async function aiLane(req, res) {
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = null; } }
   if (!body || typeof body !== "object") { res.status(200).json({ ok: false }); return; }
+  if (body.mode === "ticket_image") {
+    const prov = aiProvider();
+    const image = String(body.image || "");
+    const mime = String(body.mime || "image/jpeg").replace(/[^a-zA-Z0-9/+.-]/g, "");
+    if (!prov || prov.kind !== "gemini" || !image || image.length > 3500000) { res.status(200).json({ ok: false }); return; }
+    const prompt = "Read this sports betting ticket screenshot. Return ONLY valid JSON with this exact shape: {\"title\":\"4-Pick Flex Play\",\"stake\":50,\"payout\":250,\"legs\":[{\"player\":\"Full Name\",\"team\":\"ABC\",\"league\":\"NBA\",\"matchup\":\"ABC vs XYZ\",\"stat\":\"Points\",\"line\":24.5,\"direction\":\"more\"}]}. Direction is more for an up arrow and less for a down arrow. League must be one of NBA, WNBA, NCAAB, NCAAW, NFL, CFB, NHL, MLB. Include every visible leg. Use numbers for stake, payout, and line; use null when stake or payout is not visible. Do not invent legs.";
+    const models = AI_MODEL_OK ? [AI_MODEL_OK].concat(AI_MODELS.filter((x) => x !== AI_MODEL_OK)) : AI_MODELS;
+    for (const m of models) {
+      const ctl = new AbortController();
+      const to = setTimeout(() => ctl.abort(), 20000);
+      try {
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", {
+          method: "POST", signal: ctl.signal,
+          headers: { "Content-Type": "application/json", "x-goog-api-key": prov.key },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: image } }] }],
+            generationConfig: { maxOutputTokens: 1200, temperature: 0.1, responseMimeType: "application/json" },
+          }),
+        });
+        clearTimeout(to);
+        AI_LAST_STATUS = r.status;
+        if (r.status === 404 || r.status === 429 || r.status === 503) continue;
+        if (!r.ok) break;
+        const j = await r.json();
+        const parts = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
+        const text = parts ? parts.map((part) => part.text || "").join("") : "";
+        const ticket = JSON.parse(text.replace(/^```json\s*|\s*```$/g, ""));
+        if (ticket && Array.isArray(ticket.legs) && ticket.legs.length) {
+          ticket.legs = ticket.legs.slice(0, 12).map((leg) => ({
+            player: String(leg.player || "").slice(0, 80),
+            team: String(leg.team || "").slice(0, 12).toUpperCase(),
+            league: String(leg.league || "").slice(0, 12).toUpperCase(),
+            matchup: String(leg.matchup || "").slice(0, 40),
+            stat: String(leg.stat || "").slice(0, 60),
+            line: Number(leg.line),
+            direction: String(leg.direction || "more").toLowerCase() === "less" ? "less" : "more",
+          })).filter((leg) => leg.player && isFinite(leg.line));
+          if (ticket.legs.length) { AI_MODEL_OK = m; res.status(200).json({ ok: true, ticket: ticket }); return; }
+        }
+      } catch (e) { clearTimeout(to); continue; }
+    }
+    res.status(200).json({ ok: false, st: AI_LAST_STATUS });
+    return;
+  }
   if (body.mode === "gen") {
     const ck = String(body.cacheKey || "").replace(/[^a-zA-Z0-9_:-]/g, "").slice(0, 120);
     const sys = String(body.sys || "").slice(0, 600), usr = String(body.user || "").slice(0, 1800);

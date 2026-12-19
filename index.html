@@ -1626,6 +1626,9 @@ body.aion [data-ai]{display:block}
 .field3d .fcard{width:108px}
 .clashmid .clashlog{font-size:11px;line-height:1.25;margin-top:2px}
 .ttmsg{margin-top:3px}
+
+/* Ticket Tracker tab — 3D pop glow */
+#view-ticket{padding-bottom:110px}.tt-head{text-align:center;margin:8px 0 16px}.tt-title{font-size:34px;font-weight:950;font-style:italic;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #4c1d95,0 0 28px #a855f7}.tt-money{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;font-weight:950;box-shadow:0 8px 0 #14532d,0 0 28px #22c55e88}.tt-upload{display:block;text-align:center;padding:18px;border-radius:24px;background:linear-gradient(145deg,#4c1d95,#1e1b4b);border:1px solid #c4b5fd88;color:#fff;font-weight:950;box-shadow:0 12px 0 #020617,0 0 30px #7c3aed66;cursor:pointer}.tt-upload small{display:block;margin-top:5px;color:#ddd6fe;font-weight:750}.tt-msg{text-align:center;color:#e9d5ff;font-weight:800;margin:12px 0}.tt-leg{position:relative;margin:16px 0;padding:18px;border-radius:26px;background:linear-gradient(145deg,#312e81e8,#0f172ae8 55%,#020617f2);border:1px solid #a78bfa77;box-shadow:0 14px 0 #020617,0 22px 38px #000a,inset 0 1px 0 #fff7;transform:perspective(800px) rotateX(2deg);overflow:hidden;color:#fff}.tt-game{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:950;margin-bottom:14px}.tt-clock{padding:6px 10px;border-radius:999px;background:#334155;font-size:12px;white-space:nowrap}.tt-clock.live{background:#ef4444;box-shadow:0 0 18px #ef4444}.tt-clock.final{background:#16a34a;box-shadow:0 0 18px #22c55e}.tt-row{display:flex;justify-content:space-between;gap:14px}.tt-name{font-size:24px;font-weight:950;line-height:1.05;text-shadow:0 3px 0 #0009}.tt-meta{color:#cbd5e1;font-weight:750;margin-top:5px}.tt-line{text-align:right;min-width:112px;padding:10px;border-radius:18px;background:#020617aa;border:1px solid #a78bfa77;box-shadow:inset 0 0 18px #7c3aed55}.tt-line b{font-size:25px;color:#e9d5ff;text-shadow:0 0 14px #a855f7}.tt-line span{display:block;color:#cbd5e1;font-size:11px;font-weight:850;text-transform:uppercase}.tt-current{display:flex;align-items:end;gap:10px;margin-top:16px}.tt-current b{font-size:48px;line-height:.9;text-shadow:0 4px 0 #312e81,0 0 24px #818cf8}.tt-current span{color:#e2e8f0;font-weight:850;padding-bottom:5px}.tt-bar{height:18px;margin-top:12px;border-radius:999px;background:#020617;box-shadow:inset 0 3px 8px #000;overflow:hidden}.tt-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#06b6d4,#a855f7,#ec4899);box-shadow:0 0 20px #a855f7;transition:width .7s}.tt-fill.hit{background:linear-gradient(90deg,#22c55e,#a3e635);box-shadow:0 0 24px #22c55e}.tt-fill.miss{background:linear-gradient(90deg,#f59e0b,#ef4444);box-shadow:0 0 24px #ef4444}.tt-status{margin-top:12px;font-weight:950}.tt-status.hit{color:#86efac;text-shadow:0 0 14px #22c55e}.tt-status.live{color:#fde68a}.tt-status.miss{color:#fca5a5}.tt-detail{color:#cbd5e1;font-weight:700;margin-top:5px;font-size:14px}.tt-updated{text-align:center;color:#94a3b8;font-weight:700;margin-top:18px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Russo+One&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet"></head>
 <body>
@@ -1725,6 +1728,15 @@ body.aion [data-ai]{display:block}
     <h2>My Cards</h2>
     <div class="charstrip" id="cardStrip"></div><div class="grid" id="myCards"><p class="empty">Loading cards…</p></div>
   </section>
+
+  <!-- TICKET TRACKER -->
+  <section class="view" id="view-ticket">
+    <div class="tt-head" id="ticketHead"><div class="tt-title">Ticket Tracker</div></div>
+    <label class="tt-upload" for="ticketUpload">📸 Upload Ticket Picture<small>Stat Agent reads every leg and tracks it live</small></label>
+    <input id="ticketUpload" type="file" accept="image/*" style="display:none">
+    <div class="tt-msg" id="ticketUploadMsg"></div>
+    <div id="ticketTracker"><p class="empty">Loading live ticket stats…</p></div>
+  </section>
 </main>
 
 <nav class="bottom">
@@ -1732,6 +1744,7 @@ body.aion [data-ai]{display:block}
     <button data-nav="home" class="on"><span class="ni"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 3.1 2.9 10.9h2.6v8.9h13v-8.9h2.6L12 3.1Z M10.3 19.8v-5h3.4v5h-3.4Z"/></svg></span>Home</button>
     <button data-nav="live"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round"><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M8.9 15.1a4.4 4.4 0 0 1 0-6.2M15.1 8.9a4.4 4.4 0 0 1 0 6.2M6.1 17.9a8.4 8.4 0 0 1 0-11.8M17.9 6.1a8.4 8.4 0 0 1 0 11.8"/></svg></span>Live</button>
     <button data-nav="players"><span class="ni"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.3 0-8 1.7-8 5v3h16v-3c0-3.3-4.7-5-8-5Z"/></svg></span>Players</button>
+    <button data-nav="ticket"><span class="ni"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-5V7Zm11 1v2h2V8h-2Zm0 4v2h2v-2h-2Zm0 4v2h2v-2h-2Z"/></svg></span>Ticket</button>
     <button data-nav="board"><span class="ni"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8a6.2 6.2 0 1 1 0 12.4 6.2 6.2 0 0 1 0-12.4Z"/><path d="M8.6 13.9 6.5 21.2 12 18l5.5 3.2-2.1-7.3-2.1 1.1a3.4 3.4 0 0 1-2.6 0L8.6 13.9Z"/></svg></span>Board</button>
   </div>
 </nav>
@@ -11161,5 +11174,172 @@ setInterval(function(){
 }, 5*60*1000);
 </script>
 <button id="slipChip" type="button"></button>
+<script>
+/* Ticket Tracker tab: upload a ticket picture, Stat Agent reads the legs
+   and tracks each stat live from ESPN. */
+(function(){
+  var LEAGUES={
+    NBA:'basketball/nba',WNBA:'basketball/wnba',NCAAB:'basketball/mens-college-basketball',NCAAW:'basketball/womens-college-basketball',
+    NFL:'football/nfl',CFB:'football/college-football',NCAAF:'football/college-football',NHL:'hockey/nhl',MLB:'baseball/mlb'
+  };
+  var seed={title:'4-Pick Flex Play',stake:50,payout:250,legs:[
+    {player:'Vincent Trocheck',team:'UTA',league:'NHL',matchup:'UTA vs EDM',stat:'Shots on Goal',line:1.5,direction:'more',eventId:'401892963'},
+    {player:'Arch Manning',team:'TEX',league:'CFB',matchup:'BSU vs TEX',stat:'Fantasy Score',line:24,direction:'less',eventId:'401874297'},
+    {player:'Canaan Moore',team:'BSU',league:'CFB',matchup:'BSU vs TEX',stat:'Kicking Points',line:4,direction:'more',eventId:'401874297'},
+    {player:'Maddux Madsen',team:'BSU',league:'CFB',matchup:'BSU vs TEX',stat:'Pass Yards',line:195.5,direction:'more',eventId:'401874297'}
+  ]};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function ticket(){
+    try{var t=JSON.parse(localStorage.getItem('sa_uploaded_ticket')||'null');if(t&&t.legs&&t.legs.length)return t}catch(e){}
+    return seed;
+  }
+  function save(t){try{localStorage.setItem('sa_uploaded_ticket',JSON.stringify(t))}catch(e){}}
+  function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'')}
+  function statRows(data,name){
+    var rows=[];
+    ((data&&data.boxscore&&data.boxscore.players)||[]).forEach(function(team){
+      (team.statistics||[]).forEach(function(group){
+        (group.athletes||[]).forEach(function(row){
+          if(norm(row.athlete&&row.athlete.displayName)===norm(name)){
+            var vals={};(group.labels||[]).forEach(function(label,i){vals[String(label).toUpperCase()]=row.stats&&row.stats[i]});
+            rows.push({category:group.name,vals:vals});
+          }
+        });
+      });
+    });
+    return rows;
+  }
+  function num(v){var n=parseFloat(String(v==null?'0':v).replace(/[^0-9.-]/g,''));return isFinite(n)?n:0}
+  function getStat(data,leg){
+    var rows=statRows(data,leg.player),s=String(leg.stat||'').toLowerCase();
+    function find(cat,label){for(var i=0;i<rows.length;i++){if((!cat||rows[i].category===cat)&&rows[i].vals[label]!=null)return num(rows[i].vals[label])}return 0}
+    if(s.indexOf('fantasy')>-1){
+      if(leg.league==='CFB'||leg.league==='NCAAF'||leg.league==='NFL'){
+        return find('passing','YDS')*.04+find('passing','TD')*4+find('rushing','YDS')*.1+find('rushing','TD')*6+find('receiving','YDS')*.1+find('receiving','TD')*6-find('passing','INT');
+      }
+      return find(null,'PTS')+find(null,'REB')*1.2+find(null,'AST')*1.5+find(null,'STL')*3+find(null,'BLK')*3-find(null,'TO');
+    }
+    if(s.indexOf('kicking')>-1)return find('kicking','PTS');
+    if(s.indexOf('pass')>-1&&s.indexOf('yard')>-1)return find('passing','YDS');
+    if(s.indexOf('pass')>-1&&s.indexOf('td')>-1)return find('passing','TD');
+    if(s.indexOf('rush')>-1&&s.indexOf('yard')>-1)return find('rushing','YDS');
+    if(s.indexOf('rush')>-1&&s.indexOf('td')>-1)return find('rushing','TD');
+    if(s.indexOf('receiv')>-1&&s.indexOf('yard')>-1)return find('receiving','YDS');
+    if(s.indexOf('reception')>-1)return find('receiving','REC');
+    if(s.indexOf('shot')>-1)return find(null,'SOG')||find(null,'SHOTS');
+    if(s.indexOf('point')>-1)return find(null,'PTS');
+    if(s.indexOf('rebound')>-1)return find(null,'REB');
+    if(s.indexOf('assist')>-1)return find(null,'AST');
+    if(s.indexOf('three')>-1||s.indexOf('3-point')>-1){var v='';rows.forEach(function(r){if(r.vals['3PT']!=null)v=r.vals['3PT']});return num(String(v).split('-')[0])}
+    if(s.indexOf('steal')>-1)return find(null,'STL');
+    if(s.indexOf('block')>-1)return find(null,'BLK');
+    if(s.indexOf('goal')>-1)return find(null,'G');
+    if(s.indexOf('save')>-1)return find(null,'SV')||find(null,'SAVES');
+    if(s.indexOf('hit')>-1)return find(null,'H');
+    if(s.indexOf('home run')>-1)return find(null,'HR');
+    if(s.indexOf('rbi')>-1)return find(null,'RBI');
+    if(s.indexOf('strikeout')>-1)return find(null,'K')||find(null,'SO');
+    return 0;
+  }
+  function detail(data,leg){
+    var rows=statRows(data,leg.player),parts=[];
+    rows.forEach(function(r){
+      Object.keys(r.vals).slice(0,5).forEach(function(k){parts.push(k+' '+r.vals[k])});
+    });
+    return parts.slice(0,6).join(' • ')||'Waiting for live box score…';
+  }
+  async function findEvent(leg){
+    if(leg.eventId)return leg.eventId;
+    var path=LEAGUES[String(leg.league||'').toUpperCase()];if(!path)return '';
+    var dates=[0,1,-1].map(function(off){var d=new Date(Date.now()+off*864e5);return d.toISOString().slice(0,10).replace(/-/g,'')});
+    for(var i=0;i<dates.length;i++){
+      try{
+        var r=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+dates[i]);
+        var j=await r.json(),events=j.events||[];
+        for(var e=0;e<events.length;e++){
+          var teams=((events[e].competitions||[])[0]||{}).competitors||[];
+          var abbrs=teams.map(function(t){return String(t.team&&t.team.abbreviation||'').toUpperCase()});
+          if(abbrs.indexOf(String(leg.team||'').toUpperCase())>-1)return events[e].id;
+        }
+      }catch(err){}
+    }
+    return '';
+  }
+  async function summary(leg){
+    var path=LEAGUES[String(leg.league||'').toUpperCase()];if(!path)return null;
+    var id=await findEvent(leg);if(!id)return null;leg.eventId=id;
+    var r=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+path+'/summary?event='+id+'&_='+Date.now());
+    return r.json();
+  }
+  function gameLine(data,leg){
+    var c=((data&&data.header&&data.header.competitions)||[])[0]||{},teams=c.competitors||[];
+    var away=teams.filter(function(t){return t.homeAway==='away'})[0]||teams[1]||{};
+    var home=teams.filter(function(t){return t.homeAway==='home'})[0]||teams[0]||{};
+    var status=c.status||{},detailText=(status.type&&(status.type.detail||status.type.shortDetail))||'Scheduled';
+    return {
+      score:((away.team&&away.team.abbreviation)||'AWAY')+' '+(away.score==null?0:away.score)+' — '+(home.score==null?0:home.score)+' '+((home.team&&home.team.abbreviation)||'HOME'),
+      clock:(status.type&&status.type.state==='in'?'● LIVE • ':'')+detailText,
+      final:!!(status.type&&status.type.completed),live:!!(status.type&&status.type.state==='in')
+    };
+  }
+  async function render(){
+    var box=document.getElementById('ticketTracker');if(!box)return;
+    var t=ticket(),head=document.getElementById('ticketHead');
+    if(head)head.innerHTML='<div class="tt-title">'+esc(t.title||'My Ticket')+'</div><div class="tt-money">'+(t.stake?'$'+esc(t.stake):'')+(t.payout?' → $'+esc(t.payout):'')+'</div>';
+    var html='';
+    for(var i=0;i<t.legs.length;i++){
+      var leg=t.legs[i],data=null,value=0,game={score:leg.matchup||'',clock:'Finding game…',final:false,live:false};
+      try{data=await summary(leg);if(data){value=getStat(data,leg);game=gameLine(data,leg)}}catch(e){}
+      var more=String(leg.direction||'more').toLowerCase()!=='less';
+      var hit=more?value>leg.line:value<leg.line;
+      var crossed=!more&&value>=leg.line;
+      var pct=Math.max(0,Math.min(100,leg.line?value/leg.line*100:0));
+      var status=game.final?(hit?'✓ LEG HIT':'✕ LEG MISSED'):(more&&hit?'✓ LINE CLEARED':crossed?'✕ LINE CROSSED':'● LIVE TRACKING');
+      var cls=game.final||more&&hit?'hit':crossed?'miss':'live';
+      var need=more?(hit?'Cleared the line':'Needs '+(Math.floor(leg.line)+1-value)+' more'):(hit?(leg.line-value).toFixed(1)+' points of room left':'At or over the line');
+      html+='<article class="tt-leg"><div class="tt-game"><span>'+esc(game.score)+'</span><span class="tt-clock '+(game.live?'live':game.final?'final':'')+'">'+esc(game.clock)+'</span></div>'
+        +'<div class="tt-row"><div><div class="tt-name">'+esc(leg.player)+'</div><div class="tt-meta">'+esc(leg.team||'')+' • '+esc(leg.league||'')+' • '+esc(leg.matchup||'')+'</div></div>'
+        +'<div class="tt-line"><b>'+(more?'↑':'↓')+' '+esc(leg.line)+'</b><span>'+esc(leg.stat)+'</span></div></div>'
+        +'<div class="tt-current"><b>'+(Math.round(value*10)/10)+'</b><span>'+esc(need)+'</span></div>'
+        +'<div class="tt-bar"><div class="tt-fill '+cls+'" style="width:'+pct+'%"></div></div>'
+        +'<div class="tt-status '+cls+'">'+status+'</div><div class="tt-detail">'+esc(data?detail(data,leg):'Live stats will appear when the game feed opens.')+'</div></article>';
+    }
+    box.innerHTML=html+'<div class="tt-updated">Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+' • Refreshing every 20 seconds</div>';
+    save(t);
+  }
+  function compress(file){
+    return new Promise(function(resolve,reject){
+      var img=new Image(),url=URL.createObjectURL(file);
+      img.onload=function(){
+        var scale=Math.min(1,1400/Math.max(img.width,img.height));
+        var canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        URL.revokeObjectURL(url);resolve(canvas.toDataURL('image/jpeg',.82).split(',')[1]);
+      };
+      img.onerror=reject;img.src=url;
+    });
+  }
+  async function upload(file){
+    var msg=document.getElementById('ticketUploadMsg');
+    if(msg)msg.textContent='Stat Agent is reading your ticket…';
+    try{
+      var image=await compress(file);
+      var r=await fetch('/api/props?ai=1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'ticket_image',image:image,mime:'image/jpeg'})});
+      var j=await r.json();
+      if(!j.ok||!j.ticket||!j.ticket.legs||!j.ticket.legs.length)throw new Error('read failed');
+      save(j.ticket);
+      if(msg)msg.textContent='✓ Ticket loaded — tracking it live.';
+      render();
+    }catch(e){if(msg)msg.textContent='Could not read that picture. Try a clearer screenshot with every leg visible.'}
+  }
+  function init(){
+    var input=document.getElementById('ticketUpload');
+    if(input)input.addEventListener('change',function(){if(input.files&&input.files[0])upload(input.files[0])});
+    render();setInterval(render,20000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+</script>
 </body>
 </html>
