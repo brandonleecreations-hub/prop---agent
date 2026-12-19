@@ -11364,7 +11364,6 @@ setInterval(function(){
       if(!key||!eid)return;
       try{showView('live')}catch(err){}
       try{openGame(key,eid)}catch(err){}
-      if(player)setTimeout(function(){try{openPlayer(player,key,true,false)}catch(err){}},1000);
     });
     render();setInterval(render,20000);
   }
