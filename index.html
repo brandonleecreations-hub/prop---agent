@@ -1785,9 +1785,12 @@ body.aion [data-ai]{display:block}
   <!-- TICKET TRACKER -->
   <section class="view" id="view-ticket">
     <div class="tt-head" id="ticketHead"><div class="tt-title">Ticket Tracker</div></div>
-    <button type="button" class="tt-upload" id="ticketUploadBtn" style="width:100%;font:inherit">📸 Upload Ticket Picture<small>Stat Agent reads every leg and tracks it live</small></button>
-    <input id="ticketUpload" type="file" accept="image/*" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0">
+    <div class="tt-upload-wrap" style="position:relative">
+      <div class="tt-upload" id="ticketUploadBtn" aria-hidden="true">📸 Upload Ticket Picture<small>Stat Agent reads every leg and tracks it live</small></div>
+      <input id="ticketUpload" type="file" accept="image/*" aria-label="Upload ticket picture" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:5;margin:0;padding:0;font-size:16px">
+    </div>
     <div class="tt-msg" id="ticketUploadMsg"></div>
+    <div style="text-align:center;color:#94a3b8;font-size:11px;font-weight:700;margin:-4px 0 8px">Ticket upload v27.4</div>
     <div id="ticketTracker"><p class="empty">Loading live ticket stats…</p></div>
     <div id="ticketSaved" class="tt-saved"></div>
   </section>
@@ -11497,7 +11500,8 @@ setInterval(function(){
   function init(){
     var input=document.getElementById('ticketUpload');
     var upBtn=document.getElementById('ticketUploadBtn');
-    if(upBtn&&input)upBtn.addEventListener('click',function(){input.value='';input.click()});
+    if(input)input.addEventListener('click',function(){var m=document.getElementById('ticketUploadMsg');if(m)m.textContent='📸 Opening your photos… pick your PrizePicks ticket picture.'});
+    if(upBtn&&input)upBtn.addEventListener('click',function(){var m=document.getElementById('ticketUploadMsg');if(m)m.textContent='📸 Opening your photos… pick your PrizePicks ticket picture.'});
     if(input)input.addEventListener('change',function(){var f=input.files&&input.files[0];input.value='';if(f)upload(f)});
     var tracker=document.getElementById('ticketTracker');
     if(tracker)tracker.addEventListener('click',function(e){
