@@ -1668,6 +1668,8 @@ body.aion [data-ai]{display:block}
 .tt-frame .tt-face{border-color:#6d5fc0;box-shadow:0 10px 0 #05030f,0 20px 30px #000b,inset 0 1px 0 #ffffff38,inset 0 -10px 20px #0007}
 .tt-frame .tt-updated{margin:4px 0 8px}
 .tt-saveclear{flex:0 0 auto;padding:7px 12px;border:1px solid #a78bfa;border-radius:999px;background:linear-gradient(145deg,#4c1d95,#1e1b4b);color:#e9d5ff;font-weight:900;font-size:12px;box-shadow:0 5px 0 #05030f,0 0 16px #7c3aed55;cursor:pointer}
+.tt-frame-actions{flex:0 0 auto;display:flex;flex-direction:column;gap:7px;align-items:stretch}
+.tt-delete{flex:0 0 auto;padding:7px 12px;border:1px solid #f87171;border-radius:999px;background:linear-gradient(145deg,#7f1d1d,#450a0a);color:#fecaca;font-weight:900;font-size:12px;box-shadow:0 5px 0 #05030f,0 0 16px #ef444455;cursor:pointer}
 .tt-saved{max-width:560px;margin:30px auto 0;color:#fff}
 .tt-saved-title{font-size:20px;font-weight:950;font-style:italic;text-transform:uppercase;text-align:center;color:#fff;text-shadow:0 3px 0 #4c1d95,0 0 18px #a855f7}
 .tt-saved-empty{text-align:center;color:#a7a3bd;font-weight:750;margin-top:10px}
@@ -1815,7 +1817,7 @@ body.aion [data-ai]{display:block}
     </div>
     <div class="tt-msg" id="ticketUploadMsg"></div>
     <div class="tt-uploading" id="ticketUploadAnim" aria-hidden="true"><div class="tt-up-frame"><div class="tt-up-scan"></div><div class="tt-up-title">🎟️ Uploading Ticket</div><div class="tt-up-stage" id="ticketUploadStage">Picture received…</div><div class="tt-up-row"><div class="tt-up-dot"></div><div class="tt-up-lines"><div class="tt-up-line"></div><div class="tt-up-line short"></div></div><div class="tt-up-pill"></div></div><div class="tt-up-row"><div class="tt-up-dot"></div><div class="tt-up-lines"><div class="tt-up-line"></div><div class="tt-up-line short"></div></div><div class="tt-up-pill"></div></div><div class="tt-up-row"><div class="tt-up-dot"></div><div class="tt-up-lines"><div class="tt-up-line"></div><div class="tt-up-line short"></div></div><div class="tt-up-pill"></div></div><div class="tt-up-barwrap"><div class="tt-up-bar" id="ticketUploadBar"></div></div><div class="tt-up-dots"><span>●</span><span>●</span><span>●</span></div></div></div>
-    <div style="text-align:center;color:#94a3b8;font-size:11px;font-weight:700;margin:-4px 0 8px">Ticket upload v27.5</div>
+    <div style="text-align:center;color:#94a3b8;font-size:11px;font-weight:700;margin:-4px 0 8px">Ticket upload v27.6</div>
     <div id="ticketTracker"><p class="empty">Loading live ticket stats…</p></div>
     <div id="ticketSaved" class="tt-saved"></div>
   </section>
@@ -11487,7 +11489,7 @@ setInterval(function(){
       box.innerHTML='<p class="empty">No active ticket — upload a ticket picture above and Stat Agent will track every leg live.</p>';
       return;
     }
-    box.innerHTML='<div class="tt-frame"><div class="tt-frame-head"><div><div class="tt-frame-title">'+esc(t.title||'My Ticket')+'</div>'+((t.stake||t.payout)?'<div class="tt-money">'+(t.stake?'$'+esc(t.stake):'')+(t.payout?' → $'+esc(t.payout):'')+'</div>':'')+'</div><button type="button" class="tt-saveclear" data-tt-saveclear="1">Save &amp; clear</button></div>'+html+'<div class="tt-updated">Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+' • Refreshing every 20 seconds</div></div>';
+    box.innerHTML='<div class="tt-frame"><div class="tt-frame-head"><div><div class="tt-frame-title">'+esc(t.title||'My Ticket')+'</div>'+((t.stake||t.payout)?'<div class="tt-money">'+(t.stake?'$'+esc(t.stake):'')+(t.payout?' → $'+esc(t.payout):'')+'</div>':'')+'</div><div class="tt-frame-actions"><button type="button" class="tt-saveclear" data-tt-saveclear="1">Save &amp; clear</button><button type="button" class="tt-delete" data-tt-delete="1">🗑 Delete ticket</button></div></div>'+html+'<div class="tt-updated">Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+' • Refreshing every 20 seconds</div></div>';
     save(t);
   }
   function compress(file){
@@ -11542,6 +11544,7 @@ setInterval(function(){
     if(input)input.addEventListener('change',function(){var f=input.files&&input.files[0];input.value='';if(f)upload(f)});
     var tracker=document.getElementById('ticketTracker');
     if(tracker)tracker.addEventListener('click',function(e){
+      if(e.target.closest&&e.target.closest('[data-tt-delete]')){if(lastTicket&&window.confirm('Delete this ticket? It will be removed completely and not saved.')){try{localStorage.removeItem('sa_uploaded_ticket');localStorage.setItem('sa_ticket_cleared','1')}catch(err){}lastTicket=null;lastResults=[];var dm=document.getElementById('ticketUploadMsg');if(dm)dm.textContent='🗑 Ticket deleted — upload a new ticket picture anytime.';render()}return}
       if(e.target.closest&&e.target.closest('[data-tt-saveclear]')){if(lastTicket){archiveTicket(lastTicket,lastResults,'✓ Ticket saved — find it in Saved Tickets below.');render()}return}
       var card=e.target.closest?e.target.closest('[data-tt-game]'):null;if(!card)return;
       var parts=String(card.getAttribute('data-tt-game')||'').split('|'),key=parts[0],eid=parts[1],player=card.getAttribute('data-tt-player')||'';
