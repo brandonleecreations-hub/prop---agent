@@ -1660,6 +1660,27 @@ body.aion [data-ai]{display:block}
 .tt-face{backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1.5px solid #3b3654;border-radius:18px;background:linear-gradient(160deg,#17152b,#100e22);box-shadow:0 8px 22px #0009,inset 0 1px 0 #ffffff14;padding:12px 13px}
 .tt-back{position:absolute;inset:0;transform:rotateY(180deg);overflow:auto}.tt-back-title{font-size:11px;font-weight:950;letter-spacing:.14em;color:#c4b5fd}.tt-back-score{display:flex;align-items:center;justify-content:center;gap:12px;margin:9px 0 4px;font-size:20px;font-weight:950;color:#fff}.tt-back-score img{width:38px;height:38px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}.tt-back-clock{text-align:center;color:#facc15;font-weight:900;font-size:12px}.tt-back-player{margin-top:9px;padding:8px 10px;border-radius:12px;background:#121024;border:1px solid #332f52;color:#e9e6ff;font-size:12px;font-weight:800;line-height:1.45}.tt-open{width:100%;margin-top:9px;padding:9px;border:none;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;font-weight:950;box-shadow:0 5px 0 #2e1065,0 0 18px #7c3aed66;cursor:pointer}.tt-flip-hint{text-align:center;color:#8f8aa8;font-size:10px;font-weight:800;margin-top:7px}
 .tt-tracker{margin-top:9px;padding:8px 10px;border-radius:12px;background:#121024;border:1px solid #332f52;color:#e9e6ff;font-size:12px;font-weight:800;line-height:1.5}.tt-tracker .rowline{display:flex;justify-content:space-between;gap:10px}.tt-last{color:#c9c5dd;font-weight:700;margin-top:5px}
+/* Ticket framed together as one card, 3D pop */
+.tt-frame{max-width:560px;margin:16px auto 0;padding:14px 12px 8px;border:2px solid #a78bfa;border-radius:24px;background:linear-gradient(160deg,#2a2160,#171238 52%,#0b0820);box-shadow:0 16px 0 #05030f,0 36px 54px #000c,0 0 36px #7c3aed66,inset 0 1px 0 #ffffff40,inset 0 -16px 30px #0009;transform:perspective(900px) rotateX(1.2deg);color:#fff}
+.tt-frame-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:2px 2px 12px}
+.tt-frame-title{font-size:20px;font-weight:950;font-style:italic;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #4c1d95,0 0 18px #a855f7;line-height:1.1}
+.tt-frame .tt-money{margin-top:7px}
+.tt-frame .tt-face{border-color:#6d5fc0;box-shadow:0 10px 0 #05030f,0 20px 30px #000b,inset 0 1px 0 #ffffff38,inset 0 -10px 20px #0007}
+.tt-frame .tt-updated{margin:4px 0 8px}
+.tt-saveclear{flex:0 0 auto;padding:7px 12px;border:1px solid #a78bfa;border-radius:999px;background:linear-gradient(145deg,#4c1d95,#1e1b4b);color:#e9d5ff;font-weight:900;font-size:12px;box-shadow:0 5px 0 #05030f,0 0 16px #7c3aed55;cursor:pointer}
+.tt-saved{max-width:560px;margin:30px auto 0;color:#fff}
+.tt-saved-title{font-size:20px;font-weight:950;font-style:italic;text-transform:uppercase;text-align:center;color:#fff;text-shadow:0 3px 0 #4c1d95,0 0 18px #a855f7}
+.tt-saved-empty{text-align:center;color:#a7a3bd;font-weight:750;margin-top:10px}
+.tt-saved-frame{margin-top:14px;padding:12px 14px 10px}
+.tt-saved-frame summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tt-saved-frame summary::-webkit-details-marker{display:none}
+.tt-saved-name{font-weight:950;font-size:16px}
+.tt-badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:950}
+.tt-badge.hit{background:#14532d;color:#bbf7d0;box-shadow:0 0 14px #22c55e66}
+.tt-badge.miss{background:#7f1d1d;color:#fecaca;box-shadow:0 0 14px #ef444466}
+.tt-saved-date{color:#a7a3bd;font-size:12px;font-weight:800}
+.tt-saved-leg{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-top:1px solid #3b3654;font-size:13px;font-weight:800;color:#e9e6ff}
+.tt-del{margin:8px 0 4px;padding:6px 12px;border:1px solid #7f1d1d;border-radius:999px;background:#2a0a12;color:#fecaca;font-weight:900;font-size:12px;cursor:pointer}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Russo+One&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet"></head>
 <body>
@@ -1768,6 +1789,7 @@ body.aion [data-ai]{display:block}
     <input id="ticketUpload" type="file" accept="image/*" style="display:none">
     <div class="tt-msg" id="ticketUploadMsg"></div>
     <div id="ticketTracker"><p class="empty">Loading live ticket stats…</p></div>
+    <div id="ticketSaved" class="tt-saved"></div>
   </section>
 </main>
 
@@ -11226,9 +11248,36 @@ setInterval(function(){
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function ticket(){
     try{var t=JSON.parse(localStorage.getItem('sa_uploaded_ticket')||'null');if(t&&t.legs&&t.legs.length)return t}catch(e){}
+    try{if(localStorage.getItem('sa_ticket_cleared'))return null}catch(e){}
     return seed;
   }
-  function save(t){try{localStorage.setItem('sa_uploaded_ticket',JSON.stringify(t))}catch(e){}}
+  function save(t){try{localStorage.removeItem('sa_ticket_cleared');localStorage.setItem('sa_uploaded_ticket',JSON.stringify(t))}catch(e){}}
+  function history(){try{var h=JSON.parse(localStorage.getItem('sa_ticket_history')||'[]');return Array.isArray(h)?h:[]}catch(e){return[]}}
+  function ticketSig(t){return (t.title||'')+'|'+(t.legs||[]).map(function(l){return l.player+'|'+l.line+'|'+(l.eventId||'')}).join(';')}
+  function archiveTicket(t,results,msgText){
+    var h=history(),sig=ticketSig(t);
+    if(!h.some(function(x){return x.sig===sig})){
+      h.unshift({title:t.title||'My Ticket',stake:t.stake||null,payout:t.payout||null,finishedAt:Date.now(),sig:sig,hits:results.filter(function(r){return r.hit}).length,total:results.length,legs:results});
+      try{localStorage.setItem('sa_ticket_history',JSON.stringify(h.slice(0,20)))}catch(e){}
+    }
+    try{localStorage.removeItem('sa_uploaded_ticket');localStorage.setItem('sa_ticket_cleared','1')}catch(e){}
+    var msg=document.getElementById('ticketUploadMsg');if(msg&&msgText)msg.textContent=msgText;
+    renderSaved();
+  }
+  function renderSaved(){
+    var box=document.getElementById('ticketSaved');if(!box)return;
+    var h=history();
+    var html='<div class="tt-saved-title">💾 Saved Tickets</div>';
+    if(!h.length){box.innerHTML=html+'<p class="tt-saved-empty">No saved tickets yet — when a ticket finishes, it moves here automatically.</p>';return}
+    h.forEach(function(x,idx){
+      var d=new Date(x.finishedAt||Date.now());
+      var won=x.total&&x.hits===x.total;
+      html+='<details class="tt-frame tt-saved-frame"><summary><span class="tt-saved-name">'+esc(x.title)+'</span><span class="tt-badge '+(won?'hit':'miss')+'">'+(won?'✓ WON':'✕')+' '+x.hits+'/'+x.total+' legs hit</span><span class="tt-saved-date">'+esc(d.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))+((x.stake||x.payout)?' • '+(x.stake?'$'+esc(x.stake):'')+(x.payout?' → $'+esc(x.payout):''):'')+'</span></summary>'
+      +(x.legs||[]).map(function(r){var more=String(r.direction||'more').toLowerCase()!=='less';return '<div class="tt-saved-leg"><span>'+(r.hit?'✓':'✕')+' '+esc(r.player)+' '+(more?'↑':'↓')+' '+esc(r.line)+' '+esc(r.stat)+'</span><b>'+esc(r.value)+'</b></div>'}).join('')
+      +'<button type="button" class="tt-del" data-tt-del="'+idx+'">Delete saved ticket</button></details>';
+    });
+    box.innerHTML=html;
+  }
   function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'')}
   function statRows(data,name){
     var rows=[];
@@ -11365,11 +11414,15 @@ setInterval(function(){
     var wpLine=wp&&teams[1]?'<div class="rowline"><span>Win probability</span><span>'+esc(teams[1].team.abbreviation)+' '+Math.round(wp.homeWinPercentage*100)+'%</span></div>':'';
     return '<div class="tt-tracker">'+lines+statLines+wpLine+(last?'<div class="tt-last">Last play: '+esc(last)+'</div>':'')+'</div>';
   }
+  var lastTicket=null,lastResults=[],renderSeq=0;
   async function render(){
     var box=document.getElementById('ticketTracker');if(!box)return;
+    var seq=++renderSeq;
+    renderSaved();
     var t=ticket(),head=document.getElementById('ticketHead');
-    if(head)head.innerHTML='<div class="tt-title">'+esc(t.title||'My Ticket')+'</div><div class="tt-money">'+(t.stake?'$'+esc(t.stake):'')+(t.payout?' → $'+esc(t.payout):'')+'</div>';
-    var html='';
+    if(head)head.innerHTML='<div class="tt-title">Ticket Tracker</div>';
+    if(!t){lastTicket=null;lastResults=[];box.innerHTML='<p class="empty">No active ticket — upload a ticket picture above and Stat Agent will track every leg live.</p>';return}
+    var html='',results=[];
     for(var i=0;i<t.legs.length;i++){
       var leg=t.legs[i],data=null,value=0,game={score:leg.matchup||'',clock:'Finding game…',final:false,live:false};
       try{data=await summary(leg);if(data){value=getStat(data,leg);game=gameLine(data,leg)}}catch(e){}
@@ -11384,6 +11437,7 @@ setInterval(function(){
       var appKey={NBA:'nba',WNBA:'wnba',NCAAB:'cbb',NCAAW:'wbb',NFL:'nfl',CFB:'cfb',NCAAF:'cfb',NHL:'nhl',MLB:'mlb'}[String(leg.league||'').toUpperCase()]||'';
       var flipKey=leg.player+'|'+(leg.eventId||'');
       var flipped=window._ttFlipped&&window._ttFlipped[flipKey];
+      results.push({player:leg.player,team:leg.team||'',league:leg.league||'',matchup:leg.matchup||'',stat:leg.stat,line:leg.line,direction:leg.direction||'more',value:Math.round(value*10)/10,hit:!!hit,final:!!game.final,score:game.score,clock:game.clock});
       html+='<article class="tt-leg'+(flipped?' flipped':'')+'" data-tt-game="'+esc(appKey)+'|'+esc(leg.eventId||'')+'" data-tt-player="'+esc(leg.player)+'" data-tt-flip="'+esc(flipKey)+'" title="Tap to flip"><div class="tt-inner"><div class="tt-face tt-front"><div class="tt-main">'
         +'<div class="tt-photo">'+(med.face?'<img class="face" src="'+esc(med.face)+'" alt="'+esc(leg.player)+'">':'<img class="face" alt="">')+(med.logo?'<img class="logo" src="'+esc(med.logo)+'" alt="">':'')+'</div>'
         +'<div class="tt-info"><div class="tt-name">'+esc(leg.player)+'</div><div class="tt-meta">'+esc(leg.team||'')+' • '+esc(leg.league||'')+' • '+esc(leg.matchup||'')+'</div>'
@@ -11397,7 +11451,15 @@ setInterval(function(){
         +trackerHtml(data,leg)
         +'<button type="button" class="tt-open" data-tt-open="1">Open Full Game Center</button><div class="tt-flip-hint">Tap card to flip back</div></div></div></article>';
     }
-    box.innerHTML=html+'<div class="tt-updated">Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+' • Refreshing every 20 seconds</div>';
+    if(seq!==renderSeq)return;
+    lastTicket=t;lastResults=results;
+    if(results.length&&results.every(function(r){return r.final})){
+      archiveTicket(t,results,'✓ Ticket finished — saved to Saved Tickets below.');
+      lastTicket=null;lastResults=[];
+      box.innerHTML='<p class="empty">No active ticket — upload a ticket picture above and Stat Agent will track every leg live.</p>';
+      return;
+    }
+    box.innerHTML='<div class="tt-frame"><div class="tt-frame-head"><div><div class="tt-frame-title">'+esc(t.title||'My Ticket')+'</div>'+((t.stake||t.payout)?'<div class="tt-money">'+(t.stake?'$'+esc(t.stake):'')+(t.payout?' → $'+esc(t.payout):'')+'</div>':'')+'</div><button type="button" class="tt-saveclear" data-tt-saveclear="1">Save &amp; clear</button></div>'+html+'<div class="tt-updated">Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+' • Refreshing every 20 seconds</div></div>';
     save(t);
   }
   function compress(file){
@@ -11430,6 +11492,7 @@ setInterval(function(){
     if(input)input.addEventListener('change',function(){if(input.files&&input.files[0])upload(input.files[0])});
     var tracker=document.getElementById('ticketTracker');
     if(tracker)tracker.addEventListener('click',function(e){
+      if(e.target.closest&&e.target.closest('[data-tt-saveclear]')){if(lastTicket){archiveTicket(lastTicket,lastResults,'✓ Ticket saved — find it in Saved Tickets below.');render()}return}
       var card=e.target.closest?e.target.closest('[data-tt-game]'):null;if(!card)return;
       var parts=String(card.getAttribute('data-tt-game')||'').split('|'),key=parts[0],eid=parts[1],player=card.getAttribute('data-tt-player')||'';
       if(!(e.target.closest&&e.target.closest('[data-tt-open]'))){
@@ -11443,6 +11506,8 @@ setInterval(function(){
       try{showView('live')}catch(err){}
       try{openGame(key,eid)}catch(err){}
     });
+    var savedBox=document.getElementById('ticketSaved');
+    if(savedBox)savedBox.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-tt-del]'):null;if(!b)return;var h=history();h.splice(Number(b.getAttribute('data-tt-del')),1);try{localStorage.setItem('sa_ticket_history',JSON.stringify(h))}catch(err){}renderSaved()});
     render();setInterval(render,20000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
