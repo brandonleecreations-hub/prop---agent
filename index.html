@@ -6638,7 +6638,7 @@ function primeRefStart(){
     ensureRefStart();
     var v = $("refStartVid"); if (!v) return;
     v.muted = true;
-    if (!v.src || v.src.indexOf("refstart&v=4") < 0) v.src = "/api/banners?s=refstart&v=4";
+    if (!v.src || v.src.indexOf("refstart&v=5") < 0) v.src = "/api/banners?s=refstart&v=5";
     v.preload = "auto";
     try { v.load(); } catch (e) {}
     var p = null;
@@ -6654,7 +6654,7 @@ function refStartPlay(){
     var ov = $("refStart"), v = $("refStartVid");
     if (!ov || !v) return;
     _refStartOn = true;
-    if (!v.src || v.src.indexOf("refstart&v=4") < 0) v.src = "/api/banners?s=refstart&v=4";
+    if (!v.src || v.src.indexOf("refstart&v=5") < 0) v.src = "/api/banners?s=refstart&v=5";
     ov.classList.add("open");
     try { v.currentTime = 0; } catch (e) {}
     var p = null;
