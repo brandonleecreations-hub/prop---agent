@@ -1426,33 +1426,15 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}
 .turnbanner::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.65) 49%,rgba(192,192,192,.35) 55%,transparent 68%);transform:translateX(-130%);animation:silversweepA 1.6s ease-in-out infinite;pointer-events:none}
 @media (prefers-reduced-motion: reduce){.field3d.arenabig,.arenalightflash,.ttcell.fresh,.ttcell.fresh::after,.ttcell.win,.ttcell.win::before,.ttcell.win::after,.turnsplash::after,.turnbanner::after{animation:none!important}}
 
-/* Brandon 2026-12-28: in-game buttons silver/black/white 3D pop futuristic HUD, same as Clash menu + character select */
-.clashpanel .cbtn,#itemPop .cbtn{position:relative;border:2px solid #fff;border-radius:0;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 14px rgba(255,255,255,.5));font-weight:900;letter-spacing:.3px;transition:transform .1s ease,filter .1s ease}
-.clashpanel .cbtn,#itemPop .cbtn:active:not(:disabled){transform:translateY(4px);filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 20px rgba(255,255,255,.85))}
-.clashpanel .cbtn,#itemPop .cbtn.atk{background:linear-gradient(160deg,#ffffff 0%,#d7dce5 38%,#8b94a6 74%,#565e6d 100%);color:#0b0c10;text-shadow:0 1px 0 rgba(255,255,255,.75);box-shadow:inset 0 2px 0 #fff,inset 0 -5px 10px rgba(0,0,0,.38)}
-.clashpanel .cbtn,#itemPop .cbtn.def{background:linear-gradient(160deg,#9aa3b4 0%,#565e6d 42%,#23262e 78%,#050608 100%);color:#fff;text-shadow:0 2px 0 #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -5px 10px rgba(0,0,0,.6)}
-.clashpanel .cbtn,#itemPop .cbtn.tag{background:linear-gradient(160deg,#3a3f4a 0%,#14161c 58%,#050608 100%);color:#e8ecf2;border-color:#d7dce5;text-shadow:0 2px 0 #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
-.clashpanel .cbtn,#itemPop .cbtn.endturn{background:linear-gradient(160deg,#6b7484 0%,#2c303a 55%,#0b0c10 100%);color:#c9ced8;border-color:#8b94a6;text-shadow:0 2px 0 #000}
-.clashpanel .cbtn,#itemPop .cbtn.armed{background:linear-gradient(160deg,#ffffff 0%,#c9ced8 40%,#7d8595 100%);color:#0b0c10;border-color:#fff;filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 24px rgba(255,255,255,.95));animation:armedpulse 1s ease-in-out infinite alternate}
-@keyframes armedpulse{from{filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 14px rgba(255,255,255,.6))}to{filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 30px rgba(255,255,255,1))}}
-.clashpanel .cbtn,#itemPop .cbtn.flipred{border-color:#ff8fa3;filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 16px rgba(255,84,112,.75))}
-.clashpanel .cbtn,#itemPop .cbtn.flipblue{border-color:#93c5fd;filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 16px rgba(96,165,250,.75))}
-.clashpanel .cbtn,#itemPop .cbtn:disabled{opacity:.42;filter:grayscale(.9) drop-shadow(0 3px 0 #000);cursor:default}
-.clashpanel .cbtn,#itemPop .cbtn.guidepoint::after{top:1px;color:#0b0c10;text-shadow:0 0 6px #fff}
-.clashpanel .abcard{border:2.5px solid #e8ecf2;border-radius:0;clip-path:polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px);background:linear-gradient(160deg,#f4f6fa 0%,#c9d1de 20%,#5b6472 42%,#14161c 66%,#050608 100%);color:#fff;filter:drop-shadow(0 7px 0 #000) drop-shadow(0 0 16px var(--ab,#fff));box-shadow:inset 0 2px 0 #fff}
-.clashpanel .abcard:active{transform:translateY(4px)}
-.clashpanel .abcard .abnm{color:#0b0c10;background:linear-gradient(180deg,#fff,#aeb8c8);border-radius:4px;padding:2px 4px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+/* Brandon 2026-12-28: in-game buttons back to original style (silver reverted); DEFEND armed indicator kept in original cyan */
+.cbtn.armed{background:linear-gradient(145deg,#22d3ee,#0891b2);box-shadow:0 0 18px rgba(34,211,238,.85),inset 0 0 0 2px #a5f3fc}
 .clashpanel .clashresult .clashbig{background:linear-gradient(160deg,#ffffff 0%,#d7dce5 38%,#8b94a6 74%,#565e6d 100%);border:2px solid #fff;color:#0b0c10;border-radius:0;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);filter:drop-shadow(0 8px 0 #000) drop-shadow(0 0 26px rgba(255,255,255,.65));box-shadow:inset 0 2px 0 #fff,inset 0 -5px 10px rgba(0,0,0,.38);text-shadow:0 1px 0 rgba(255,255,255,.7)}
 .clashpanel .clashresult .clashbig span{color:#23262e}
 .clashpanel .clashresult .clashbig.menubtn{background:linear-gradient(160deg,#3a3f4a 0%,#14161c 58%,#050608 100%);color:#fff;border-color:#e8ecf2;text-shadow:0 2px 0 #000}
 .clashpanel .clashresult .clashbig.menubtn span{color:#d7dce5}
 .clashpanel .clashresult .clashbig:active{transform:translateY(4px);filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 22px rgba(255,255,255,.9))}
-.clashpanel button[data-clashquit]{background:linear-gradient(160deg,#6b7484 0%,#2c303a 55%,#0b0c10 100%)!important;border:2px solid #d7dce5!important;color:#e8ecf2!important;border-radius:0!important;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 12px rgba(255,255,255,.4));text-shadow:0 2px 0 #000}
-.clashpanel button[data-clashquit]:disabled{opacity:.42;filter:grayscale(.9) drop-shadow(0 3px 0 #000)}
-.clashpanel .guideoff,.clashpanel .guideonbar{background:linear-gradient(160deg,#f2f4f8,#9aa3b4 65%,#565e6d);border:1.5px solid #fff;color:#0b0c10;font-weight:900;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);filter:drop-shadow(0 4px 0 #000) drop-shadow(0 0 10px rgba(255,255,255,.45))}
-@media (prefers-reduced-motion: reduce){.clashpanel .cbtn.armed,#itemPop .cbtn.armed{animation:none}}
 
-/* Brandon 2026-12-28: performance pass + post-game menu + Board page silver/black/white 3D pop futuristic HUD */
+/* Brandon 2026-12-28: performance pass + post-game menu silver/black/white 3D pop futuristic HUD (Board page reverted to original 2026-12-28) */
 html.doc-hidden #clashPop *,html.doc-hidden #view-board *{animation-play-state:paused!important}
 .aurafx{filter:saturate(1.5)}
 .chargefx{filter:saturate(1.6)}
@@ -1465,22 +1447,6 @@ html.doc-hidden #clashPop *,html.doc-hidden #view-board *{animation-play-state:p
 .clashpanel .reslose{font-family:Bungee,'Archivo Black',sans-serif;background:linear-gradient(180deg,#fff 0%,#9aa3b4 48%,#3a3f4a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 16px rgba(255,255,255,.45));letter-spacing:1px}
 .clashpanel .clashresult .clashsub{background:rgba(5,6,8,.72);border:1.5px solid #d7dce5;color:#e8ecf2;border-radius:0;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);padding:10px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .clashpanel .clashresult .clashmeta{background:linear-gradient(160deg,#f2f4f8,#9aa3b4 65%,#565e6d);border:2px solid #fff;color:#0b0c10;font-weight:800;border-radius:0;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);padding:9px 12px;box-shadow:inset 0 2px 0 #fff,inset 0 -4px 9px rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(255,255,255,.7)}
-#view-board{background:radial-gradient(130% 70% at 50% 0%,#565e6d 0%,#23262e 38%,#050608 78%);border:2px solid #d7dce5;border-radius:0;clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -22px 40px rgba(0,0,0,.65);padding:16px 14px 22px;margin:10px 8px 18px}
-#view-board h2{font-family:Bungee,'Archivo Black',sans-serif;font-size:19px;letter-spacing:.6px;color:#0b0c10;background:linear-gradient(180deg,#fff,#aeb8c8 55%,#6b7484);border:2px solid #fff;border-bottom:3px solid #000;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);padding:8px 14px;margin:18px 0 12px;filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 16px rgba(255,255,255,.5));text-shadow:0 1px 0 rgba(255,255,255,.75)}
-#view-board .sub{color:#d7dce5}
-#view-board .sectoggle,#view-board .openbtn,#view-board .freeopen,#view-board .csbtn,#view-board .mini{background:linear-gradient(160deg,#ffffff 0%,#d7dce5 38%,#8b94a6 74%,#565e6d 100%);border:2px solid #fff;color:#0b0c10;font-weight:900;border-radius:0;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);filter:drop-shadow(0 5px 0 #000) drop-shadow(0 0 13px rgba(255,255,255,.5));box-shadow:inset 0 2px 0 #fff,inset 0 -4px 9px rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(255,255,255,.7)}
-#view-board .openbtn:active:not(:disabled),#view-board .freeopen:active,#view-board .sectoggle:active{transform:translateY(3px);filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 18px rgba(255,255,255,.85))}
-#view-board .openbtn:disabled{opacity:.42;filter:grayscale(.9) drop-shadow(0 3px 0 #000)}
-#view-board .packpromo,#view-board .clashad,#view-board .card{background:linear-gradient(160deg,#3a3f4a 0%,#14161c 58%,#050608 100%);border:2px solid #e8ecf2;border-radius:0;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -14px 28px rgba(0,0,0,.6);color:#e8ecf2}
-#view-board .clashrec{background:#050608;border:1.5px solid #d7dce5;color:#e8ecf2;font-weight:800;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);padding:8px 12px;margin-top:10px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 14px rgba(255,255,255,.3)}
-#view-board .cardsec{background:rgba(5,6,8,.55);border:1.5px solid #8b94a6;border-radius:0;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
-#view-board .cardsec-h{color:#fff;text-shadow:0 2px 0 #000}
-#view-board .charstrip img{border:2px solid #8b94a6;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);filter:drop-shadow(0 4px 0 #000)}
-#view-board .charstrip img.on{border-color:#fff;filter:drop-shadow(0 4px 0 #000) drop-shadow(0 0 16px rgba(255,255,255,.9))}
-#view-board .tiercard{filter:drop-shadow(0 8px 0 rgba(0,0,0,.75)) drop-shadow(0 0 14px rgba(255,255,255,.32))}
-#view-board .foilghdr{color:#e8ecf2}
-#view-board .freestrip{background:rgba(5,6,8,.7);border:1.5px solid #d7dce5;color:#e8ecf2}
-#view-board .freeready{background:#fff;color:#0b0c10;border:1.5px solid #000}
 .stretcharm{position:fixed;height:30px;border-radius:999px;z-index:998;pointer-events:none;transform-origin:0 50%;background:linear-gradient(180deg,#f2c184 0%,#e0a458 38%,#b97a35 78%,#8f5a24 100%);border:2px solid rgba(90,50,16,.55);box-shadow:0 14px 18px rgba(0,0,0,.55),0 4px 0 rgba(124,58,237,.45),inset 0 5px 6px rgba(255,255,255,.55),inset 0 -7px 9px rgba(90,50,16,.5)}
 .stretcharm::before{content:"";position:absolute;left:-4px;top:-7px;width:24%;min-width:34px;height:40px;border-radius:14px;background:linear-gradient(180deg,#a78bfa,#7c3aed 55%,#4c1d95);border:2px solid rgba(255,255,255,.35);box-shadow:0 10px 14px rgba(0,0,0,.5),inset 0 4px 5px rgba(255,255,255,.45)}
 .stretchfist{position:fixed;z-index:999;pointer-events:none;font-size:66px;line-height:1;filter:drop-shadow(0 5px 0 rgba(124,58,237,.8)) drop-shadow(0 16px 16px rgba(0,0,0,.7)) drop-shadow(0 0 24px rgba(245,185,66,.95))}
