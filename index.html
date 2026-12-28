@@ -6499,7 +6499,7 @@ function ensureClashPop(){
   el.querySelector("#clashZoom").addEventListener("click", function(e){ var card = e.target.closest ? e.target.closest(".tiercard") : null; if (card) card.classList.toggle("flipped"); else closeZoom(); });
   el.querySelector("#itemPop").addEventListener("click", function(e){ if (e.target === el.querySelector("#itemPop")) closeItemView(); });
 }
-function openClashMenu(){ ensureClashPop(); PICKSHOW = 0; MUS.mode = "menu"; $("clashPop").classList.add("open"); musicStart(); clashMenu(); }
+function openClashMenu(){ try { primeRefStart(); } catch (e) {} ensureClashPop(); PICKSHOW = 0; MUS.mode = "menu"; $("clashPop").classList.add("open"); musicStart(); clashMenu(); }
 var _clashIntroOn = false;
 function ensureClashIntro(){
   if (document.getElementById("clashIntro")) return;
@@ -6611,7 +6611,7 @@ function ensureRefStart(){
   if (document.getElementById("refStart")) return;
   var el = document.createElement("div");
   el.id = "refStart";
-  el.innerHTML = '<video id="refStartVid" playsinline preload="none"></video><button id="refStartSkip" type="button">SKIP \u25B8</button>';
+  el.innerHTML = '<video id="refStartVid" playsinline preload="auto"></video><button id="refStartSkip" type="button">SKIP \u25B8</button>';
   document.body.appendChild(el);
   el.querySelector("#refStartVid").addEventListener("ended", function(){ finishRefStart(); });
   el.querySelector("#refStartVid").addEventListener("error", function(){ finishRefStart(); });
@@ -6631,6 +6631,22 @@ function primeRefEnd(){
     if (ep && ep.catch) ep.catch(function(){ try { ev.muted = false; } catch (e) {} });
   } catch (e) {}
 }
+var _refStartPrimed = false;
+function primeRefStart(){
+  try {
+    if (_refStartPrimed) return; _refStartPrimed = true;
+    ensureRefStart();
+    var v = $("refStartVid"); if (!v) return;
+    v.muted = true;
+    if (!v.src || v.src.indexOf("refstart&v=4") < 0) v.src = "/api/banners?s=refstart&v=4";
+    v.preload = "auto";
+    try { v.load(); } catch (e) {}
+    var p = null;
+    try { p = v.play(); } catch (e) {}
+    if (p && p.then) p.then(function(){ try { v.pause(); v.currentTime = 0; v.muted = false; } catch (e) {} });
+    if (p && p.catch) p.catch(function(){ try { v.muted = false; } catch (e) {} });
+  } catch (e) {}
+}
 function refStartPlay(){
   try {
     primeRefEnd();
@@ -6638,7 +6654,7 @@ function refStartPlay(){
     var ov = $("refStart"), v = $("refStartVid");
     if (!ov || !v) return;
     _refStartOn = true;
-    v.src = "/api/banners?s=refstart&v=3";
+    if (!v.src || v.src.indexOf("refstart&v=4") < 0) v.src = "/api/banners?s=refstart&v=4";
     ov.classList.add("open");
     try { v.currentTime = 0; } catch (e) {}
     var p = null;
