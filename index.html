@@ -1379,6 +1379,30 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}
 @keyframes hitshakeB{0%{transform:translateX(0) rotate(0)}18%{transform:translateX(-8px) rotate(-4.5deg) scale(.97);filter:brightness(1.6) saturate(1.8)}36%{transform:translateX(7px) rotate(3.5deg)}54%{transform:translateX(-5px) rotate(-2.5deg);filter:brightness(1.25)}72%{transform:translateX(4px) rotate(1.8deg)}88%{transform:translateX(-2px) rotate(-1deg)}100%{transform:translateX(0) rotate(0)}}
 .dmgfloat{font-size:32px}
 @media (prefers-reduced-motion: reduce){.fcard.active.idle,.fcard.bench.idle,.fcard.lowlife,.fcard.bench.lowlife,.aurafx,.hitflash,.lowlifetag{animation:none!important}}
+
+/* Brandon 2026-12-28 full animation pass batch 2: charge-up, KO finish (slow-mo/crack/shatter, NO confetti), tag flip, item fly-to-center */
+.fcard.charging{animation:chargeshake .11s linear infinite alternate;box-shadow:0 14px 22px rgba(0,0,0,.55),0 0 34px 6px var(--tc,#f5b942),inset 0 0 22px rgba(255,255,255,.35)}
+@keyframes chargeshake{from{transform:perspective(520px) rotateX(6deg) translate(-2px,1px) scale(1.03)}to{transform:perspective(520px) rotateX(4deg) translate(2px,-2px) scale(1.07)}}
+.chargefx{position:absolute;inset:-12px -8px;z-index:4;pointer-events:none;border-radius:16px;background:radial-gradient(55% 45% at 50% 85%,rgba(255,255,255,.85) 0%,var(--tc,#f5b942) 34%,transparent 68%);filter:blur(4px) saturate(1.6);animation:chargerise .32s ease-in-out infinite alternate}
+@keyframes chargerise{from{transform:scaleY(.82) translateY(8px);opacity:.55}to{transform:scaleY(1.18) translateY(-7px);opacity:1}}
+.fcard.kofinish{animation:kofinishA 1.05s ease-out .42s both}
+@keyframes kofinishA{0%{transform:perspective(520px) rotateX(6deg) scale(1);filter:grayscale(0) brightness(1.9)}22%{transform:perspective(520px) rotateX(2deg) rotate(-3deg) scale(1.09);filter:grayscale(.85) brightness(1.25) contrast(1.25)}55%{transform:perspective(520px) rotateX(8deg) rotate(2deg) scale(1.03);filter:grayscale(1) brightness(.95)}100%{transform:perspective(520px) rotateX(10deg) rotate(-1.5deg) scale(.98);filter:grayscale(1) brightness(.8)}}
+.kocrack{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:12px;opacity:0;animation:kocrackA .9s ease-out .42s both;background:linear-gradient(24deg,transparent 47%,rgba(255,255,255,.95) 48%,rgba(10,10,16,.9) 49.5%,transparent 51%),linear-gradient(-38deg,transparent 44%,rgba(255,255,255,.9) 45.5%,rgba(10,10,16,.9) 47%,transparent 48.5%),linear-gradient(78deg,transparent 58%,rgba(255,255,255,.85) 59%,rgba(10,10,16,.85) 60.5%,transparent 62%),linear-gradient(-72deg,transparent 30%,rgba(255,255,255,.8) 31%,rgba(10,10,16,.8) 32.5%,transparent 34%),radial-gradient(circle at 50% 42%,transparent 0 12%,rgba(255,255,255,.35) 13%,transparent 22%)}
+@keyframes kocrackA{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1.04)}100%{opacity:.92;transform:scale(1)}}
+.koshard{position:absolute;left:50%;top:42%;width:9px;height:13px;z-index:7;pointer-events:none;background:linear-gradient(160deg,#fff,#9aa3b4 55%,#2c303a);clip-path:polygon(50% 0,100% 78%,18% 100%,0 30%);opacity:0;animation:koshardA .85s cubic-bezier(.16,.8,.36,1) .5s both}
+@keyframes koshardA{0%{transform:translate(-50%,-50%) rotate(0deg) scale(.5);opacity:0}18%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)) scale(1);opacity:0}}
+.field3d.kofreeze{animation:kofieldfreeze 1.05s ease-out both}
+@keyframes kofieldfreeze{0%{transform:perspective(720px) rotateX(12deg) scale(1);filter:saturate(1) brightness(1.7)}24%{transform:perspective(720px) rotateX(9deg) scale(1.025);filter:saturate(.25) brightness(1.12) contrast(1.2)}60%{transform:perspective(720px) rotateX(11deg) scale(1.012);filter:saturate(.55)}100%{transform:perspective(720px) rotateX(12deg) scale(1);filter:saturate(1)}}
+.fcard.tagin{animation:tagflipA .6s cubic-bezier(.2,1.35,.36,1)}
+@keyframes tagflipA{0%{transform:perspective(620px) rotateY(92deg) scale(.72) translateY(12px);opacity:.25;filter:brightness(1.8)}55%{transform:perspective(620px) rotateY(-14deg) scale(1.08) translateY(-4px);opacity:1}100%{transform:perspective(620px) rotateY(0deg) scale(1) translateY(0);opacity:1}}
+.fcard.tagout{animation:tagoutA .55s ease-out}
+@keyframes tagoutA{0%{transform:perspective(520px) rotate(-2deg) rotateX(3deg) scale(1.06);opacity:1}100%{transform:perspective(520px) rotate(-10deg) rotateX(3deg) scale(1);opacity:.94}}
+.itemflyfx{position:fixed;left:50%;top:44%;width:104px;min-height:142px;z-index:590;pointer-events:none;border-radius:11px;border:2.5px solid #e8edf5;background:linear-gradient(160deg,#f4f6fa 0%,#c9d1de 18%,#5b6472 38%,#14161c 58%,#2a2f3a 82%,#e8edf5 100%);box-shadow:0 24px 50px rgba(0,0,0,.7),0 0 34px -2px var(--ic,#f5b942),inset 0 1px 0 #fff;display:flex;flex-direction:column;align-items:center;overflow:hidden;text-align:center}
+.itemflyfx .ifbanner{width:100%;padding:5px 6px 4px;background:linear-gradient(180deg,#fff,#aeb8c8 55%,#6b7484);color:#0b0d12;font-size:10px;font-weight:900;letter-spacing:.4px;border-bottom:1.5px solid #0b0d12}
+.itemflyfx .ifart{width:calc(100% - 14px);height:62px;margin-top:7px;display:flex;align-items:center;justify-content:center;font-size:38px;border:1.5px solid #e8edf5;border-radius:6px;background:radial-gradient(circle at 50% 38%,var(--ic,#f5b942) 0%,#10131c 96%);box-shadow:inset 0 0 16px rgba(0,0,0,.65),0 0 16px -2px var(--ic,#f5b942)}
+.itemflyfx .iftype{width:calc(100% - 14px);margin-top:6px;padding:2px 0;background:#0b0d12;color:#e8edf5;font-size:7.5px;font-weight:900;letter-spacing:1.8px;border:1px solid #8b95a8;border-radius:3px}
+.itemparticle{position:fixed;left:50%;top:44%;width:8px;height:8px;border-radius:50%;z-index:591;pointer-events:none;background:var(--ic,#f5b942);box-shadow:0 0 12px var(--ic,#f5b942)}
+@media (prefers-reduced-motion: reduce){.fcard.charging,.chargefx,.fcard.kofinish,.kocrack,.koshard,.field3d.kofreeze,.fcard.tagin,.fcard.tagout{animation:none!important}}
 .stretcharm{position:fixed;height:30px;border-radius:999px;z-index:998;pointer-events:none;transform-origin:0 50%;background:linear-gradient(180deg,#f2c184 0%,#e0a458 38%,#b97a35 78%,#8f5a24 100%);border:2px solid rgba(90,50,16,.55);box-shadow:0 14px 18px rgba(0,0,0,.55),0 4px 0 rgba(124,58,237,.45),inset 0 5px 6px rgba(255,255,255,.55),inset 0 -7px 9px rgba(90,50,16,.5)}
 .stretcharm::before{content:"";position:absolute;left:-4px;top:-7px;width:24%;min-width:34px;height:40px;border-radius:14px;background:linear-gradient(180deg,#a78bfa,#7c3aed 55%,#4c1d95);border:2px solid rgba(255,255,255,.35);box-shadow:0 10px 14px rgba(0,0,0,.5),inset 0 4px 5px rgba(255,255,255,.45)}
 .stretchfist{position:fixed;z-index:999;pointer-events:none;font-size:66px;line-height:1;filter:drop-shadow(0 5px 0 rgba(124,58,237,.8)) drop-shadow(0 16px 16px rgba(0,0,0,.7)) drop-shadow(0 0 24px rgba(245,185,66,.95))}
@@ -6953,6 +6977,7 @@ function itemPlayable(side, id){
 }
 function applyItem(side, id){
   var mine = side === "me", it = ITEM_MAP[id];
+  CL.lastItem = { id: id, side: side, n: (CL._itemFxN = (CL._itemFxN || 0) + 1) };
   /* Brandon 2026-11-20: JAMMER -- The Operator's power. The first item the enemy plays is jammed: useItem/cpuUseItem already moved the card to the discard, so returning here = discarded with NO effect, once per game. Reactive-power rule (same as SECOND SERVE / ISLAND CALM): it does not fire while the item player's active fighter is The Boss with AUTHORITY unspent -- and is not spent then. The Operator must be alive; active or benched both count as fielded. PvP: this runs on the item player's phone against the shared pair objects, and the used flag rides pvpSerialize, so both phones agree. */
   var foePairJ = mine ? CL.cpu : CL.mine, opJ = null;
   foePairJ.forEach(function(f){ if (!opJ && f.ci === 3 && !f.used.pwr && fAlive(f)) opJ = f; });
@@ -7069,8 +7094,8 @@ function fighterHTML(f, active, extra, fx, side){
   var t = TIERS[f.ti];
   var lowLife = fAlive(f) && (lifeOf(f) - f.hits) === 1;
   var charged = !!(active && side && fAlive(f) && (energyCount(side) >= 2 || (side === "me" ? CL.myFreeHit : CL.cpuFreeHit)));
-  return '<div class="fcard' + (active ? ' active' : ' bench') + (fAlive(f) ? ' idle' : ' ko') + (lowLife ? ' lowlife' : '') + (charged ? ' charged' : '') + (CL.lastRevive === f ? ' revived' : '') + (extra || '') + (fx === "tag" ? ' tagin' : '') + '" data-zci="' + f.ci + '" data-zti="' + f.ti + '" style="border-color:' + t.color + ';--tc:' + t.color + '">'
-    + (charged ? '<div class="aurafx"></div>' : '') + (lowLife ? '<div class="lowlifetag">⚠️ 1 LIFE</div>' : '') + (fx === "pain" ? '<div class="hitflash"></div>' : '')
+  return '<div class="fcard' + (active ? ' active' : ' bench') + (fAlive(f) ? ' idle' : ' ko') + (lowLife ? ' lowlife' : '') + (charged ? ' charged' : '') + (CL.lastKO === f ? ' kofinish' : '') + (CL.lastRevive === f ? ' revived' : '') + (extra || '') + (fx === "tag" ? ' tagin' : '') + '" data-zci="' + f.ci + '" data-zti="' + f.ti + '" style="border-color:' + t.color + ';--tc:' + t.color + '">'
+    + (charged ? '<div class="aurafx"></div>' : '') + ((extra || '').indexOf('charging') >= 0 ? '<div class="chargefx"></div>' : '') + (CL.lastKO === f ? '<div class="kocrack"></div>' + [[-72,-58,-140],[-44,-84,-70],[8,-96,25],[58,-72,95],[84,-28,160],[70,42,215],[18,78,285],[-58,62,-215]].map(function(v){ return '<i class="koshard" style="--dx:' + v[0] + 'px;--dy:' + v[1] + 'px;--r:' + v[2] + 'deg"></i>'; }).join("") : '') + (lowLife ? '<div class="lowlifetag">⚠️ 1 LIFE</div>' : '') + (fx === "pain" ? '<div class="hitflash"></div>' : '')
     + '<img src="' + cardArtUrl(f.ci, f.ti) + '" alt=""' + (fx === "pain" ? ' class="imgflinch"' : fx === "rage" ? ' class="imgpunch"' : '') + '>'
     + '<div class="fcnm">' + fName(f) + '</div>'
     + '<div class="fcst" style="color:' + t.color + '">' + t.name + ' ' + "★".repeat(f.ti + 1) + '</div>'
@@ -7152,8 +7177,8 @@ var me = CL.mine[CL.myActive], mp = CL.mine[1 - CL.myActive];
   CL.cpuDrawn = null;
   var intel = "";
   var scoutHtml = CL.scoutText ? '<div class="intel">' + CL.scoutText + '</div>' : "";
-  var meExtra = CL.lastHit === "me" ? " hitshake" : (CL.lastWin === "me" ? " lunge" : "");
-  var cpExtra = CL.lastHit === "cpu" ? " hitshake" : (CL.lastWin === "cpu" ? " lunge" : "");
+  var meExtra = (CL.lastHit === "me" ? " hitshake" : (CL.lastWin === "me" ? " lunge" : "")) + (CL.charging === "me" ? " charging" : "");
+  var cpExtra = (CL.lastHit === "cpu" ? " hitshake" : (CL.lastWin === "cpu" ? " lunge" : "")) + (CL.charging === "cpu" ? " charging" : "");
   var myE = energyCount("me");
   var hasItem2 = CL.itemUsedRound !== CL.turnNo && CL.myHand.some(function(x){ return x !== "energy" && !itemPlayable("me", x); });
   var atkBroke = myE < hitCost(me) && !CL.myFreeHit;
@@ -7178,9 +7203,9 @@ var me = CL.mine[CL.myActive], mp = CL.mine[1 - CL.myActive];
   var phase = !CL.busy && !CL.over && !CL.placing && !CL.abilityPick;
   clashPanel('<div class="clashround">' + (CL.mode === "ladder" ? '🏆 BOSS ' + CL.boss + ' · ' : '') + 'ROUND ' + CL.round + (CL.round >= 60 ? ' · <span style="color:#ff6b6b">⏰ SUDDEN DEATH</span>' : '') + '</div>'
     + guide
-    + '<div class="field3d' + (CL.lastHit ? ' shakehit' : '') + (CL.placing === "me" ? ' placingme' : '') + '">' + turnSplashHTML() + '<div class="side cpu"><div class="sidetag">CPU \u00B7 \uD83D\uDD2E\u00D7' + energyCount("cpu") + ' \u00B7 \uD83C\uDCB4\u00D7' + itemCount("cpu") + ' \u00B7 DECK ' + CL.cpuDeck.length + '</div><div class="frow">' + fighterHTML(cp, true, cpExtra, fxFor("cpu", cp), "cpu") + fighterHTML(cpp, false, "", "", "cpu") + '</div>' + cpuFly + '</div>'
+    + '<div class="field3d' + (CL.lastKO ? ' kofreeze' : (CL.lastHit ? ' shakehit' : '')) + (CL.placing === "me" ? ' placingme' : '') + '">' + turnSplashHTML() + '<div class="side cpu"><div class="sidetag">CPU \u00B7 \uD83D\uDD2E\u00D7' + energyCount("cpu") + ' \u00B7 \uD83C\uDCB4\u00D7' + itemCount("cpu") + ' \u00B7 DECK ' + CL.cpuDeck.length + '</div><div class="frow">' + fighterHTML(cp, true, cpExtra, fxFor("cpu", cp), "cpu") + fighterHTML(cpp, false, CL.lastTag === "cpu" ? " tagout" : "", "", "cpu") + '</div>' + cpuFly + '</div>'
     + '<div class="clashmid"><span class="vsbadge">VS</span><div class="zonelab">CLASH GRID · 3 IN A ROW = ABILITY</div>' + ttHTML() + '<div class="clashnums" id="clashNums"></div>' + intel + scoutHtml + '</div>'
-    + '<div class="side me"><div class="sidetag">YOU \u00B7 \uD83D\uDD2E\u00D7' + energyCount("me") + ' \u00B7 \uD83C\uDCB4\u00D7' + itemCount("me") + '</div><div class="frow">' + fighterHTML(me, true, meExtra, fxFor("me", me), "me") + fighterHTML(mp, false, "", "", "me") + '</div></div></div>'
+    + '<div class="side me"><div class="sidetag">YOU \u00B7 \uD83D\uDD2E\u00D7' + energyCount("me") + ' \u00B7 \uD83C\uDCB4\u00D7' + itemCount("me") + '</div><div class="frow">' + fighterHTML(me, true, meExtra, fxFor("me", me), "me") + fighterHTML(mp, false, CL.lastTag === "me" ? " tagout" : "", "", "me") + '</div></div></div>'
     + itemHTML()
     + abilityHTML()
     + turnBannerHTML()
@@ -7193,6 +7218,33 @@ var me = CL.mine[CL.myActive], mp = CL.mine[1 - CL.myActive];
     );
   if (CL.log && CL.log.length) { if (CL._toastSeen == null) CL._toastSeen = 0; if (CL.log.length > CL._toastSeen) { CL._toastSeen = CL.log.length; clashToast(CL.log[CL.log.length - 1]); } }
   launchStretchPunch();
+  launchItemFx();
+}
+function launchItemFx(){
+  try {
+    if (!CL || !CL.lastItem || !ITEM_MAP[CL.lastItem.id]) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var key = CL.lastItem.n + "|" + CL.lastItem.id + "|" + CL.lastItem.side;
+    if (CL._itemFxSeen === key) return;
+    CL._itemFxSeen = key;
+    var it = ITEM_MAP[CL.lastItem.id], fromY = CL.lastItem.side === "me" ? 46 : -46;
+    requestAnimationFrame(function(){
+      if (!document.body) return;
+      var card = document.createElement("div"); card.className = "itemflyfx"; card.style.setProperty("--ic", it.color);
+      card.innerHTML = '<div class="ifbanner">' + it.name + '</div><div class="ifart">' + it.icon + '</div><div class="iftype">ITEM CARD</div>';
+      document.body.appendChild(card);
+      card.animate([
+        { transform: "translate(-50%," + fromY + "vh) rotateY(70deg) scale(.55)", opacity: 0, offset: 0 },
+        { transform: "translate(-50%,-58%) rotateY(-12deg) scale(1.14)", opacity: 1, offset: .38 },
+        { transform: "translate(-50%,-50%) rotateY(0deg) scale(1.04)", opacity: 1, offset: .62 },
+        { transform: "translate(-50%,-50%) rotateY(0deg) scale(1.22)", opacity: 0, offset: 1 }
+      ], { duration: 920, easing: "cubic-bezier(.2,.9,.3,1)", fill: "forwards" });
+      setTimeout(function(){
+        for (var i = 0; i < 12; i++) { var pt = document.createElement("div"); pt.className = "itemparticle"; pt.style.setProperty("--ic", it.color); document.body.appendChild(pt); var ang = i / 12 * Math.PI * 2, dist = 74 + Math.random() * 54; pt.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: "translate(calc(-50% + " + Math.cos(ang) * dist + "px),calc(-50% + " + Math.sin(ang) * dist + "px)) scale(.25)", opacity: 0 }], { duration: 520, easing: "ease-out", fill: "forwards" }); (function(el){ setTimeout(function(){ el.remove(); }, 560); })(pt); }
+      }, 560);
+      setTimeout(function(){ card.remove(); }, 970);
+    });
+  } catch (e) {}
 }
 
 function cpuPlan(){
@@ -7293,7 +7345,7 @@ async function clashRound(stance){
   if (stance === "def" && energyCount("me") < 2) return;
   if (stance === "atk" && CL.turnNo === 1 && CL.firstPlayer === "me") return;
   if (stance === "atk" && !CL.myFreeHit && energyCount("me") < hitCost(me)) return;
-  CL.busy = true; CL.lastHit = null; CL.lastWin = null; CL.lastBlock = null; CL.lastDmg = null; CL.lastKO = null; CL.lastRevive = null; CL.lastTag = null;
+  CL.busy = true; CL.charging = null; CL.lastHit = null; CL.lastWin = null; CL.lastBlock = null; CL.lastDmg = null; CL.lastKO = null; CL.lastRevive = null; CL.lastTag = null;
   CL.pulledMe = []; CL.pulledCpu = [];
   if (stance === "tag") {
     CL.myActive = 1 - CL.myActive; CL.tagged = true; CL.lastTag = "me"; sfx("tag");
@@ -7314,9 +7366,10 @@ async function clashRound(stance){
   }
   if (CL.myFreeHit) { CL.myFreeHit = false; CL.log.push("🎟️ FREE HIT TOKEN — your attack costs 0 Energy!"); }
   else { payEnergy("me", hitCost(me)); CL.log.push("⚔️ You pay " + hitCost(me) + " 🔮 Energy to ATTACK."); }
-  sfx("charge");
+  sfx("charge"); CL.charging = "me";
   clashArena();
   await clashSleep(650); if (CL !== B) return;
+  CL.charging = null;
   await resolveAttack("me", B);
   if (CL !== B || CL.over) return;
   return endTurn(B);
@@ -7363,7 +7416,7 @@ async function cpuTurn(B){
   CL.planned = false;
   var plan = CL.plan || { stance: "atk", tag: false };
   CL.plan = null;
-  CL.lastHit = null; CL.lastWin = null; CL.lastBlock = null; CL.lastDmg = null; CL.lastKO = null; CL.lastRevive = null; CL.lastTag = null;
+  CL.charging = null; CL.lastHit = null; CL.lastWin = null; CL.lastBlock = null; CL.lastDmg = null; CL.lastKO = null; CL.lastRevive = null; CL.lastTag = null;
   CL.pulledMe = []; CL.pulledCpu = [];
   if (plan.tag) {
     CL.cpuActive = 1 - CL.cpuActive; CL.lastTag = "cpu"; sfx("tag");
@@ -7382,9 +7435,10 @@ async function cpuTurn(B){
   if (CL.cpuFreeHit) { CL.cpuFreeHit = false; CL.log.push("🎟️ CPU uses a FREE HIT TOKEN!"); }
   else if (energyCount("cpu") >= hitCost(cp)) { payEnergy("cpu", hitCost(cp)); CL.log.push("⚔️ CPU pays " + hitCost(cp) + " 🔮 Energy to ATTACK."); }
   else { CL.log.push("⏭️ CPU can't afford to attack — it ends its turn."); clashArena(); await clashSleep(450); if (CL !== B) return; return endTurn(B); }
-  sfx("charge");
+  sfx("charge"); CL.charging = "cpu";
   clashArena();
   await clashSleep(650); if (CL !== B) return;
+  CL.charging = null;
   await resolveAttack("cpu", B);
   if (CL !== B || CL.over) return;
   return endTurn(B);
@@ -8572,7 +8626,7 @@ function pvpSerialize(){
     myBonus: c.myBonus, cpuBonus: c.cpuBonus, myGuard: c.myGuard, cpuGuard: c.cpuGuard, myTemp: c.myTemp, cpuTemp: c.cpuTemp,
     firstPlayer: c.firstPlayer, phase: c.phase, flip: c.flip, myDeck: c.myDeck, cpuDeck: c.cpuDeck, myHand: c.myHand, cpuHand: c.cpuHand,
     myPile: c.myPile, cpuPile: c.cpuPile, turnNo: c.turnNo, myDef: c.myDef, cpuDef: c.cpuDef, myFreeHit: c.myFreeHit, cpuFreeHit: c.cpuFreeHit,
-    itemUsedRound: c.itemUsedRound, cpuItemRound: c.cpuItemRound, myReviveUsed: !!c.myReviveUsed, cpuReviveUsed: !!c.cpuReviveUsed, statSurge: c.statSurge, lastHit: c.lastHit, lastWin: c.lastWin, lastBlock: c.lastBlock, lastTag: c.lastTag, turn: c.turn };
+    itemUsedRound: c.itemUsedRound, cpuItemRound: c.cpuItemRound, myReviveUsed: !!c.myReviveUsed, cpuReviveUsed: !!c.cpuReviveUsed, statSurge: c.statSurge, lastHit: c.lastHit, lastWin: c.lastWin, lastBlock: c.lastBlock, lastTag: c.lastTag, lastItem: c.lastItem || null, turn: c.turn };
 }
 function pvpMirror(o){
   function sw(v){ return v === "me" ? "cpu" : v === "cpu" ? "me" : v; }
@@ -8583,7 +8637,7 @@ function pvpMirror(o){
     myDeck: o.cpuDeck, cpuDeck: o.myDeck, myHand: o.cpuHand, cpuHand: o.myHand, myPile: o.cpuPile, cpuPile: o.myPile,
     turnNo: o.turnNo, myDef: o.cpuDef, cpuDef: o.myDef, myFreeHit: o.cpuFreeHit, cpuFreeHit: o.myFreeHit,
     itemUsedRound: o.cpuItemRound, cpuItemRound: o.itemUsedRound, myReviveUsed: !!o.cpuReviveUsed, cpuReviveUsed: !!o.myReviveUsed, statSurge: o.statSurge,
-    lastHit: sw(o.lastHit), lastWin: sw(o.lastWin), lastBlock: sw(o.lastBlock), lastTag: sw(o.lastTag), turn: sw(o.turn) };
+    lastHit: sw(o.lastHit), lastWin: sw(o.lastWin), lastBlock: sw(o.lastBlock), lastTag: sw(o.lastTag), lastItem: o.lastItem ? { id: o.lastItem.id, side: sw(o.lastItem.side), n: o.lastItem.n } : null, turn: sw(o.turn) };
 }
 function pvpLegacyCard(id){ return id === "power" ? "switch" : id; }
 function pvpInstall(o){
@@ -8591,7 +8645,7 @@ function pvpInstall(o){
   var P = CL.pvp, keepLog = (CL.log || []).slice();
   if (!keepLog.length && o.mine && o.cpu) keepLog = ["🥊 Head-to-head vs " + (P.oppName || "your friend") + " — FIGHT!"];
   CL = { mode: "pvp", boss: 0, sel: 0, mine: o.mine, cpu: o.cpu, myActive: o.myActive, cpuActive: o.cpuActive, round: o.round, busy: false, over: !!o.over, tagged: false,
-    lastHit: o.lastHit, lastWin: o.lastWin, lastBlock: o.lastBlock, lastTag: o.lastTag, lastKO: null, log: keepLog, grid: o.grid,
+    lastHit: o.lastHit, lastWin: o.lastWin, lastBlock: o.lastBlock, lastTag: o.lastTag, lastItem: o.lastItem || null, _itemFxSeen: CL._itemFxSeen || null, _itemFxN: (o.lastItem && o.lastItem.n) || 0, lastKO: null, log: keepLog, grid: o.grid,
     myBonus: o.myBonus, cpuBonus: o.cpuBonus, myGuard: o.myGuard, cpuGuard: o.cpuGuard, myTemp: o.myTemp, cpuTemp: o.cpuTemp,
     placing: null, abilityPick: null, ttLine: null, ttResolve: null, abResolve: null, phase: o.phase, flip: o.flip, firstPlayer: o.firstPlayer,
     myDeck: o.myDeck, cpuDeck: o.cpuDeck, myHand: o.myHand, cpuHand: o.cpuHand, myPile: o.myPile, cpuPile: o.cpuPile,
