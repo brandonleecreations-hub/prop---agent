@@ -1269,6 +1269,12 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}
 .itemcard .inm{font-size:8.5px;font-weight:900;letter-spacing:.3px;text-align:center;line-height:1.25}
 .itemcard .istk{position:absolute;top:3px;right:3px;background:#f5b942;color:#111;font-size:9px;font-weight:900;border-radius:999px;padding:1px 5px;z-index:1}
 .itemcard:disabled{opacity:.45;filter:grayscale(.6);cursor:default}
+.itemcard.spentitem{opacity:.45;filter:grayscale(.85)}
+.itemcard .ispent{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);background:#111;color:#e5e7eb;border:1px solid #c0c0c0;font-size:7.5px;font-weight:900;letter-spacing:.5px;border-radius:999px;padding:1px 5px;z-index:1;white-space:nowrap}
+.fcard.revived{animation:revivepop .95s ease-out;box-shadow:0 0 0 2px #fff,0 0 26px 6px rgba(255,255,255,.85),0 0 46px 14px rgba(192,192,192,.55),0 14px 22px rgba(0,0,0,.55)}
+@keyframes revivepop{0%{transform:perspective(520px) rotateX(6deg) scale(.8);filter:brightness(2.6)}45%{transform:perspective(520px) rotateX(6deg) scale(1.15);filter:brightness(1.8)}100%{transform:perspective(520px) rotateX(6deg) scale(1);filter:brightness(1)}}
+.revivefloat{position:absolute;top:30%;left:0;right:0;text-align:center;font-family:Bungee,'Archivo Black',sans-serif;font-size:19px;color:#fff;text-shadow:0 2px 0 #333,0 0 16px rgba(255,255,255,.95),0 0 30px rgba(192,192,192,.8);z-index:7;pointer-events:none;animation:dmgfloatA 1.4s ease-out forwards}
+@media (prefers-reduced-motion: reduce){.fcard.revived{animation:none}}
 @media (prefers-reduced-motion: reduce){.eorb,.ecard::after,.coin3d.idle,.flipfield::before,.itemcard::after{animation:none}}
 .pips{display:flex;gap:4px;justify-content:center;margin-top:4px}
 .pips i{width:14px;height:8px;border-radius:4px;background:#2fbf71;display:block}
@@ -6127,6 +6133,7 @@ function sfx(kind){ try {
   else if (kind === "gridwin") { [660, 880, 1320].forEach(function(f, i){ tone(f, f, 0.16, "triangle", 0.42, i * 0.08); }); }
   else if (kind === "ability") tone(240, 1250, 0.2, "sawtooth", 0.22);
   else if (kind === "heal") tone(520, 790, 0.3, "sine", 0.32);
+  else if (kind === "revive") { tone(196, 880, 0.55, "sawtooth", 0.16); tone(98, 440, 0.55, "square", 0.08); noiseHit(0.5, 0.20, 0, 700, 3400); [880, 1175, 1568, 2093].forEach(function(f, i){ tone(f, f * 1.01, 0.22, "sine", 0.26, 0.42 + i * 0.09); }); tone(1568, 1568, 0.5, "triangle", 0.20, 0.72); }
   else if (kind === "shuffle") { for (var si = 0; si < 9; si++) { tone(2300 + Math.random() * 900, 1300, 0.045, "square", 0.09, si * 0.075); tone(850 + Math.random() * 350, 480, 0.05, "triangle", 0.11, si * 0.075 + 0.02); } tone(660, 990, 0.12, "triangle", 0.18, 0.72); }
 } catch(e){} }
 
@@ -6685,7 +6692,7 @@ function clashMenu(){
     + '<div class="clashmeta">🪙 <b>' + coinsGet() + '</b> Clash Coins · Record <b>' + (b.w || 0) + 'W – ' + (b.l || 0) + 'L</b><br>Wins pay Clash Coins — spend them on packs (1 pack = ' + CLASH_PACK_COST + ' 🪙, in My Packs below)</div>'
     + '<button class="openbtn" data-guide' + (guideOn() ? 'off' : 'on') + '="1" style="width:100%;margin-top:8px">Guide is ' + (guideOn() ? 'ON — tap to turn off' : 'OFF — tap to turn on') + '</button>'
     + '<button class="openbtn" data-clashclose="1" style="width:100%;margin-top:10px">Close</button>'
-    + '<details class="clashhelp"><summary>How to play</summary><div>🪙 <b>Coin flip first:</b> pick 🔴 RED or 🔵 BLUE — winner goes first, but the first player <b>can\'t strike on Turn 1</b> (item or defend only). The second player can strike right away.<br>⭐ Stars are just your card\'s tier level — they do NOT decide attacks. Turns alternate: only the player whose turn it is can swing, and an attack lands unless it\'s blocked. Tiers set a card\'s DAMAGE and LIFE.<br>🎴 <b>ONE DECK — 44 cards:</b> 20 🔮 Energy + 24 items (12 items × 2), shuffled ONCE at the start — both players get the same mix. Card backs carry the Stat Agent logo. Both players start with EMPTY hands — no Energy, no items. After the coin flip everyone makes an opening pull (1 random card), and every turn starts with a random pull from the deck (1 card). If your deck runs out, your discard pile shuffles back in. Round 60+: ⏰ SUDDEN DEATH — both fighters take 1 damage a round.<br>🔮 <b>ATTACK COSTS 2 ENERGY — PAID UP FRONT:</b> on your turn, pay 2 Energy cards and your attack LANDS for its damage — unless the enemy blocked on their turn. Same price for every card, Rookie to Legend. Can\'t pay? Attack locks — defend, tag, play an item, or end your turn while your pulls build Energy back up.<br>🎴 <b>ITEMS:</b> you can play ONE item per turn from your hand AND still attack or defend — the item is a bonus play, then it\'s discarded. They help — energy, heals, shields, grid tricks — never overpowered. Duplicates stack in your hand.<br>🕵️ <b>DEFEND IS SECRET:</b> you pay for your block on YOUR turn and it stays armed for the enemy\'s turn — nobody sees it coming, and it only reveals itself when it stops a hit.<br>💥 <b>DAMAGE + LIFE scale with tier:</b> higher tiers hit harder (Rookie 1 damage → Legend 3) and live longer (Rookie 3 life → Legend 6). A card is OUT when its life is gone — knock out both enemy cards to win.<br>⚡ <b>CARD POWERS fire ONCE per game</b> — the first time they trigger, then they are spent. After that your weapons are 🎴 items and ✖ grid abilities. And the CPU never fields a card of a higher tier than your best card.<br>👥 <b>ONE OF EACH TIER:</b> Your two fighters must be different tiers — no two of the same tier on a team (no Diamond + Diamond). ⭐ <b>Starter exception:</b> two Rookie starter cards CAN battle together.<br>🎖️ <b>TIER CLASH:</b> battle in tier pairs — your two fighters must be ONE of each tier in the pair (one Rookie + one Gold, one Gold + one Diamond, or one Diamond + one Legend), and the CPU fields one of each too. Rookie–Gold is open to everyone; the higher pairs unlock as you own those cards. Higher tier battles pay more points: a win earns +5 tier points in Rookie-Gold, +6 in Gold-Diamond, and +7 in Diamond-Legend.<br>🛡️ <b>DEFEND costs 2 🔮 Energy:</b> on your turn you can DEFEND instead of attacking — pay 2 Energy cards and your block stays armed: the enemy\'s next attack is fully blocked. If you don\'t block, their attack takes your health. The CPU plays by the same rules.<br>✖ Land a hit and you place a ✖ on the Clash Grid. 3 in a row wins an ABILITY — 6 of them: ⭐ Overdrive · 💥 Sneak Strike · ❤️ Second Wind · 🛡️ Iron Guard · 🔥 Momentum · 🎯 Head Start.<br>⚡ Two-in-a-row threatens the line — finish 3 in a row to win the ability.<br>🚫 <b>NO TIES, NO SIMULTANEOUS SWINGS:</b> fighters take turns — only the player whose turn it is attacks, so attacks never cancel out. Only landed hits earn grid squares.<br>⏭️ <b>END TURN</b> passes your move — the next player goes. Careful: if they attack and you didn\'t block, you can lose health.<br>🔁 Tag swaps your fighter before a round. Hits stick to a card.<br>🔍 Tap any fighter card to zoom in and read its power.<br>🎵 The trailer rock track plays on the menu and fighter select; the classic battle songs play during fights — the 🎵 button (top right) mutes all music.<br>🏆 <b>Every agent climbs their own ladder:</b> ticket wins and battle wins add points to the agent set on your tier bar \u2014 right now that\u2019s <b>' + CHARNAMES[tierCharIdx() - 1] + '</b> (' + charWins(tierCharIdx()) + ' pts). Switch the bar on the Board tab to feed a different agent. Each agent\u2019s cards and battle tier unlock with their own points.</div></details>');
+    + '<details class="clashhelp"><summary>How to play</summary><div>🪙 <b>Coin flip first:</b> pick 🔴 RED or 🔵 BLUE — winner goes first, but the first player <b>can\'t strike on Turn 1</b> (item or defend only). The second player can strike right away.<br>⭐ Stars are just your card\'s tier level — they do NOT decide attacks. Turns alternate: only the player whose turn it is can swing, and an attack lands unless it\'s blocked. Tiers set a card\'s DAMAGE and LIFE.<br>🎴 <b>ONE DECK — 52 cards:</b> 26 🔮 Energy + 26 items (13 items × 2), shuffled ONCE at the start — both players get the same mix. Card backs carry the Stat Agent logo. Both players start with EMPTY hands — no Energy, no items. After the coin flip everyone makes an opening pull (1 random card), and every turn starts with a random pull from the deck (1 card). If your deck runs out, your discard pile shuffles back in. Round 60+: ⏰ SUDDEN DEATH — both fighters take 1 damage a round.<br>🔮 <b>ATTACK COSTS 2 ENERGY — PAID UP FRONT:</b> on your turn, pay 2 Energy cards and your attack LANDS for its damage — unless the enemy blocked on their turn. Same price for every card, Rookie to Legend. Can\'t pay? Attack locks — defend, tag, play an item, or end your turn while your pulls build Energy back up.<br>🎴 <b>ITEMS:</b> you can play ONE item per turn from your hand AND still attack or defend — the item is a bonus play, then it\'s discarded. They help — energy, heals, shields, grid tricks — never overpowered. Duplicates stack in your hand.<br>🕊️ <b>REVIVE TOKEN:</b> bring your KO\'d fighter back at 1 LIFE — once per game, so time it right. The second copy can\'t be played after you\'ve revived.<br>🕵️ <b>DEFEND IS SECRET:</b> you pay for your block on YOUR turn and it stays armed for the enemy\'s turn — nobody sees it coming, and it only reveals itself when it stops a hit.<br>💥 <b>DAMAGE + LIFE scale with tier:</b> higher tiers hit harder (Rookie 1 damage → Legend 3) and live longer (Rookie 3 life → Legend 6). A card is OUT when its life is gone — knock out both enemy cards to win.<br>⚡ <b>CARD POWERS fire ONCE per game</b> — the first time they trigger, then they are spent. After that your weapons are 🎴 items and ✖ grid abilities. And the CPU never fields a card of a higher tier than your best card.<br>👥 <b>ONE OF EACH TIER:</b> Your two fighters must be different tiers — no two of the same tier on a team (no Diamond + Diamond). ⭐ <b>Starter exception:</b> two Rookie starter cards CAN battle together.<br>🎖️ <b>TIER CLASH:</b> battle in tier pairs — your two fighters must be ONE of each tier in the pair (one Rookie + one Gold, one Gold + one Diamond, or one Diamond + one Legend), and the CPU fields one of each too. Rookie–Gold is open to everyone; the higher pairs unlock as you own those cards. Higher tier battles pay more points: a win earns +5 tier points in Rookie-Gold, +6 in Gold-Diamond, and +7 in Diamond-Legend.<br>🛡️ <b>DEFEND costs 2 🔮 Energy:</b> on your turn you can DEFEND instead of attacking — pay 2 Energy cards and your block stays armed: the enemy\'s next attack is fully blocked. If you don\'t block, their attack takes your health. The CPU plays by the same rules.<br>✖ Land a hit and you place a ✖ on the Clash Grid. 3 in a row wins an ABILITY — 6 of them: ⭐ Overdrive · 💥 Sneak Strike · ❤️ Second Wind · 🛡️ Iron Guard · 🔥 Momentum · 🎯 Head Start.<br>⚡ Two-in-a-row threatens the line — finish 3 in a row to win the ability.<br>🚫 <b>NO TIES, NO SIMULTANEOUS SWINGS:</b> fighters take turns — only the player whose turn it is attacks, so attacks never cancel out. Only landed hits earn grid squares.<br>⏭️ <b>END TURN</b> passes your move — the next player goes. Careful: if they attack and you didn\'t block, you can lose health.<br>🔁 Tag swaps your fighter before a round. Hits stick to a card.<br>🔍 Tap any fighter card to zoom in and read its power.<br>🎵 The trailer rock track plays on the menu and fighter select; the classic battle songs play during fights — the 🎵 button (top right) mutes all music.<br>🏆 <b>Every agent climbs their own ladder:</b> ticket wins and battle wins add points to the agent set on your tier bar \u2014 right now that\u2019s <b>' + CHARNAMES[tierCharIdx() - 1] + '</b> (' + charWins(tierCharIdx()) + ' pts). Switch the bar on the Board tab to feed a different agent. Each agent\u2019s cards and battle tier unlock with their own points.</div></details>');
   var cp2 = $("clashPanel"); if (cp2) cp2.classList.add("startbg"); cp2.classList.add("menufit");
 }
 /* ---------- Tier Clash: battle in tier pairs, one of each tier (Brandon 2026-11-19) ---------- */
@@ -6709,7 +6716,7 @@ function clashSetup(mode){
   if (mode === "pvp") { pvpLobbyFlow(); return; }
   if (mode === "tierclash") { clashTierMenu(); return; }
   var boss = mode === "ladder" ? Math.min(ladderGet() + 1, 7) : 0;
-  CL = { mode: mode, boss: boss, pair: (mode.indexOf("tier") === 0 ? (TIER_PAIRS[parseInt(mode.slice(4), 10)] || null) : null), sel: 0, mine: [null, null], cpu: null, myActive: 0, cpuActive: 0, round: 1, busy: false, over: false, tagged: false, lastHit: null, lastWin: null, lastBlock: null, log: [], grid: ["", "", "", "", "", "", "", "", ""], myBonus: 0, cpuBonus: 0, myGuard: 0, cpuGuard: 0, myTemp: 0, cpuTemp: 0, placing: null, abilityPick: null, ttLine: null, ttResolve: null, abResolve: null, phase: null, flip: null, firstPlayer: null, myDeck: [], cpuDeck: [], myHand: [], cpuHand: [], myPile: [], cpuPile: [], drawPop: 0, statSurge: 0, justShuffled: false, itemUsedRound: 0, cpuItemRound: 0, myFreeHit: false, cpuFreeHit: false, planned: false, scoutText: null, turn: null, turnNo: 0, myDef: false, cpuDef: false, plan: null };
+  CL = { mode: mode, boss: boss, pair: (mode.indexOf("tier") === 0 ? (TIER_PAIRS[parseInt(mode.slice(4), 10)] || null) : null), sel: 0, mine: [null, null], cpu: null, myActive: 0, cpuActive: 0, round: 1, busy: false, over: false, tagged: false, lastHit: null, lastWin: null, lastBlock: null, log: [], grid: ["", "", "", "", "", "", "", "", ""], myBonus: 0, cpuBonus: 0, myGuard: 0, cpuGuard: 0, myTemp: 0, cpuTemp: 0, placing: null, abilityPick: null, ttLine: null, ttResolve: null, abResolve: null, phase: null, flip: null, firstPlayer: null, myDeck: [], cpuDeck: [], myHand: [], cpuHand: [], myPile: [], cpuPile: [], drawPop: 0, statSurge: 0, justShuffled: false, itemUsedRound: 0, cpuItemRound: 0, myFreeHit: false, cpuFreeHit: false, myReviveUsed: false, cpuReviveUsed: false, lastRevive: null, planned: false, scoutText: null, turn: null, turnNo: 0, myDef: false, cpuDef: false, plan: null };
   clashPickRender();
 }
 /* Brandon 2026-11-19: ONE OF EACH TIER on a team - the two fighters must be
@@ -6837,7 +6844,7 @@ function clashCpuPair(){
 function clashStartFight(){
   CL.cpu = CL.mode === "pvp" ? (CL.cpu || clashCpuPair()) : clashCpuPair();
   CL.myActive = 0; CL.cpuActive = 0; CL.round = 1; CL.busy = false; CL.over = false; CL.tagged = false; CL.lastHit = null; CL.lastWin = null; CL.lastBlock = null; CL.lastTag = null; CL.grid = ["", "", "", "", "", "", "", "", ""]; CL.myBonus = 0; CL.cpuBonus = 0; CL.myGuard = 0; CL.cpuGuard = 0; CL.myTemp = 0; CL.cpuTemp = 0; CL.placing = null; CL.abilityPick = null; CL.ttLine = null; CL.ttResolve = null; CL.abResolve = null;
-  CL.phase = "flip"; CL.flip = null; CL.firstPlayer = null; CL.myDeck = buildDeck(); CL.cpuDeck = buildDeck(); CL.myHand = []; CL.cpuHand = []; CL.myPile = []; CL.cpuPile = []; CL.pulledMe = []; CL.pulledCpu = []; CL.drawPop = 0; CL.statSurge = 0; CL.justShuffled = true; CL.itemUsedRound = 0; CL.cpuItemRound = 0; CL.myFreeHit = false; CL.cpuFreeHit = false; CL.planned = false; CL.scoutText = null; CL.lastDrawn = []; CL.turn = null; CL.turnNo = 0; CL.myDef = false; CL.cpuDef = false; CL.plan = null; CL._turnKey = null; CL._sdSplash = 0;
+  CL.phase = "flip"; CL.flip = null; CL.firstPlayer = null; CL.myDeck = buildDeck(); CL.cpuDeck = buildDeck(); CL.myHand = []; CL.cpuHand = []; CL.myPile = []; CL.cpuPile = []; CL.pulledMe = []; CL.pulledCpu = []; CL.drawPop = 0; CL.statSurge = 0; CL.justShuffled = true; CL.itemUsedRound = 0; CL.cpuItemRound = 0; CL.myFreeHit = false; CL.cpuFreeHit = false; CL.myReviveUsed = false; CL.cpuReviveUsed = false; CL.lastRevive = null; CL.planned = false; CL.scoutText = null; CL.lastDrawn = []; CL.turn = null; CL.turnNo = 0; CL.myDef = false; CL.cpuDef = false; CL.plan = null; CL._turnKey = null; CL._sdSplash = 0;
   CL.log = ["🥊 " + fName(CL.mine[0]) + " & " + fName(CL.mine[1]) + " vs " + fName(CL.cpu[0]) + " & " + fName(CL.cpu[1]) + " — FIGHT!"];
   aiClashHype();
   clashArena();
@@ -6855,10 +6862,11 @@ var ITEMS = [
   { id: "sabotage", icon: "🧨", name: "SABOTAGE", color: "#a3e635", desc: "Enemy discards a random card from their hand" },
   { id: "supply", icon: "📦", name: "SUPPLY DROP", color: "#f5b942", desc: "Draw 2 cards" },
   { id: "reset", icon: "⏪", name: "GRID RESET", color: "#9aa7bd", desc: "Clear every mark off the grid" },
-  { id: "token", icon: "🎟️", name: "FREE HIT TOKEN", color: "#ffd700", desc: "Your next landed hit costs 0 Energy" }
+  { id: "token", icon: "🎟️", name: "FREE HIT TOKEN", color: "#ffd700", desc: "Your next landed hit costs 0 Energy" },
+  { id: "revive", icon: "🕊️", name: "REVIVE TOKEN", color: "#e5e7eb", desc: "Bring your KO'd fighter back at 1 LIFE — once per game" }
 ];
 var ITEM_MAP = {}; ITEMS.forEach(function(it){ ITEM_MAP[it.id] = it; });
-var ENERGY_IN_DECK = 20;
+var ENERGY_IN_DECK = 26;
 function buildDeck(){ var d = []; ITEMS.forEach(function(it){ d.push(it.id, it.id); }); for (var e = 0; e < ENERGY_IN_DECK; e++) d.push("energy"); for (var i = d.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = d[i]; d[i] = d[j]; d[j] = t; } return d; }
 function energyCount(side){ var hand = side === "me" ? CL.myHand : CL.cpuHand; return hand.filter(function(id){ return id === "energy"; }).length; }
 function itemCount(side){ var hand = side === "me" ? CL.myHand : CL.cpuHand; return hand.filter(function(id){ return id !== "energy"; }).length; }
@@ -6879,6 +6887,8 @@ function itemPlayable(side, id){
   if (id === "token" && (mine ? CL.myFreeHit : CL.cpuFreeHit)) return "Free Hit already saved";
   if (id === "sabotage" && !(mine ? CL.cpuHand : CL.myHand).length) return "Enemy hand is empty";
   if (id === "sneak" && !fAlive(foePair[foeAct])) return "No target";
+  if (id === "revive" && (mine ? CL.myReviveUsed : CL.cpuReviveUsed)) return "Revive Token already used this game";
+  if (id === "revive" && !myPair.some(function(f){ return !fAlive(f); })) return "No KO'd fighter to revive";
   return "";
 }
 function applyItem(side, id){
@@ -6900,6 +6910,7 @@ function applyItem(side, id){
   else if (id === "reset") { CL.grid = ["", "", "", "", "", "", "", "", ""]; CL.log.push("⏪ GRID RESET — the board is wiped clean!"); }
   else if (id === "token") { if (mine) CL.myFreeHit = true; else CL.cpuFreeHit = true; CL.log.push("🎟️ Next landed hit costs 0 Energy for " + (mine ? "you" : "CPU") + "."); }
   else if (id === "sabotage") { var fh2 = mine ? CL.cpuHand : CL.myHand, fp2 = mine ? CL.cpuPile : CL.myPile; if (fh2.length) { var ri = Math.floor(Math.random() * fh2.length), gone = fh2.splice(ri, 1)[0]; fp2.push(gone); var gi = gone === "energy" ? null : ITEM_MAP[gone]; CL.log.push("🧨 SABOTAGE — " + (mine ? "the CPU" : "you") + " must discard " + (gone === "energy" ? "1 \uD83D\uDD2E Energy card" : (gi ? gi.icon + " " + gi.name : "a card")) + "!"); } }
+  else if (id === "revive") { var rpair = mine ? CL.mine : CL.cpu, rf = null; rpair.forEach(function(f){ if (!rf && !fAlive(f)) rf = f; }); if (rf) { if (mine) CL.myReviveUsed = true; else CL.cpuReviveUsed = true; rf.hits = lifeOf(rf) - 1; if (CL.lastKO === rf) CL.lastKO = null; CL.lastRevive = rf; sfx("revive"); CL.log.push("🕊️ REVIVE TOKEN — " + fName(rf) + " is BACK at 1 LIFE!"); } }
 }
 function useItem(id){
   if (!CL || CL.over || CL.busy || CL.turn !== "me" || CL.placing || CL.abilityPick || CL.phase === "flip") return;
@@ -6919,6 +6930,7 @@ function cpuUseItem(){
   function use(id){ CL.cpuHand.splice(CL.cpuHand.indexOf(id), 1); CL.cpuPile.push(id); CL.cpuItemRound = CL.turnNo; applyItem("cpu", id); return true; }
   var r = Math.random();
   if (has("sneak") && lifeOf(foe) - foe.hits <= dmgOf(a) && r < 0.75) return use("sneak");
+  if (has("revive") && (a.hits >= lifeOf(a) - 2 || r < 0.55)) return use("revive");
   if (has("patch") && r < 0.55) return use("patch");
   if ((has("surge") || has("drain")) && energyCount("cpu") < hitCost(a) && r < 0.65) return use(has("surge") ? "surge" : "drain");
   if (has("aegis") && a.hits >= lifeOf(a) - 2 && r < 0.45) return use("aegis");
@@ -6933,7 +6945,7 @@ var ITEMS_OPEN = true;
 function itemHTML(){
   var canPlay = !CL.busy && !CL.over && CL.turn === "me" && !CL.placing && !CL.abilityPick && CL.phase !== "flip" && CL.itemUsedRound !== CL.turnNo;
   var counts = {}; CL.myHand.forEach(function(id){ if (id !== "energy") counts[id] = (counts[id] || 0) + 1; });
-  var cards = Object.keys(counts).map(function(id){ var it = ITEM_MAP[id]; return '<button class="itemcard' + (canPlay && guideOn() ? ' guideglow' : '') + '" data-item="' + id + '" style="--ic:' + it.color + '" title="' + it.desc + '"' + (canPlay ? '' : ' disabled') + '><span class="iic">' + it.icon + '</span><span class="inm">' + it.name + '</span>' + (counts[id] > 1 ? '<span class="istk">×' + counts[id] + '</span>' : '') + '</button>'; }).join("");
+  var cards = Object.keys(counts).map(function(id){ var it = ITEM_MAP[id]; var spent = id === "revive" && CL.myReviveUsed; return '<button class="itemcard' + (canPlay && guideOn() && !spent ? ' guideglow' : '') + (spent ? ' spentitem' : '') + '" data-item="' + id + '" style="--ic:' + it.color + '" title="' + it.desc + '"' + (canPlay ? '' : ' disabled') + '><span class="iic">' + it.icon + '</span><span class="inm">' + it.name + '</span>' + (counts[id] > 1 ? '<span class="istk">×' + counts[id] + '</span>' : '') + (spent ? '<span class="ispent">USED</span>' : '') + '</button>'; }).join("");
   if (!cards) cards = '<span class="enone">No items right now — draws come every round</span>';
   var ec = energyCount("me");
   var orbs = ""; var shown = Math.min(ec, 6); for (var oi = 0; oi < shown; oi++) orbs += '<span class="eorb"></span>';
@@ -6987,13 +6999,13 @@ function pipsHTML(f){ var s = '<span class="pips">'; for (var i = 0; i < lifeOf(
 function fxFor(side, f){ if (!CL || !f) return ""; if (CL.lastKO === f) return "ko"; if (CL.lastHit === side) return "pain"; if (CL.lastBlock === side) return "smug"; if ((CL.lastHit || CL.lastBlock) && CL.lastWin === side) return "rage"; if (CL.lastTag === side) return "tag"; return ""; }
 function fighterHTML(f, active, extra, fx, side){
   var t = TIERS[f.ti];
-  return '<div class="fcard' + (active ? ' active' : ' bench') + (fAlive(f) ? '' : ' ko') + (extra || '') + (fx === "tag" ? ' tagin' : '') + '" data-zci="' + f.ci + '" data-zti="' + f.ti + '" style="border-color:' + t.color + '">'
+  return '<div class="fcard' + (active ? ' active' : ' bench') + (fAlive(f) ? '' : ' ko') + (CL.lastRevive === f ? ' revived' : '') + (extra || '') + (fx === "tag" ? ' tagin' : '') + '" data-zci="' + f.ci + '" data-zti="' + f.ti + '" style="border-color:' + t.color + '">'
     + '<img src="' + cardArtUrl(f.ci, f.ti) + '" alt=""' + (fx === "pain" ? ' class="imgflinch"' : fx === "rage" ? ' class="imgpunch"' : '') + '>'
     + '<div class="fcnm">' + fName(f) + '</div>'
     + '<div class="fcst" style="color:' + t.color + '">' + t.name + ' ' + "★".repeat(f.ti + 1) + '</div>'
     + '<div class="fcpw' + ((f.used.pwr || f.used.hail || f.used.island) ? ' spent' : '') + '">⚡ ' + POWERS[f.ci - 1].name + ((f.used.pwr || f.used.hail || f.used.island) ? ' · USED' : '') + '</div><div class="fcatk">\uD83D\uDCA5 DMG ' + dmgOf(f) + ' · \u2764\uFE0F ' + (lifeOf(f) - f.hits) + '/' + lifeOf(f) + ' · cost \u00D7' + hitCost(f) + '</div>' + pipsHTML(f)
     + (fAlive(f) ? '' : '<div class="kotag">ELIMINATED</div>')
-    + (fx === "pain" ? '<div class="hitburst"></div><div class="facepop">\uD83D\uDE16</div>' : (fx === "smug" ? '<div class="fxpop shield">\uD83D\uDEE1\uFE0F</div><div class="facepop">\uD83D\uDE0F</div>' : (fx === "ko" ? '<div class="facepop ko">\uD83D\uDE35</div>' : (fx === "rage" ? '<div class="facepop">\uD83D\uDE24</div>' : (fx === "tag" ? '<div class="facepop">\uD83E\uDD29</div>' : ''))))) + (fx === "pain" && CL.lastDmg ? '<div class="dmgfloat">-' + CL.lastDmg + '</div>' : '') + (CL.lastKO === f ? '<div class="kofloat">KO!</div>' : '')
+    + (fx === "pain" ? '<div class="hitburst"></div><div class="facepop">\uD83D\uDE16</div>' : (fx === "smug" ? '<div class="fxpop shield">\uD83D\uDEE1\uFE0F</div><div class="facepop">\uD83D\uDE0F</div>' : (fx === "ko" ? '<div class="facepop ko">\uD83D\uDE35</div>' : (fx === "rage" ? '<div class="facepop">\uD83D\uDE24</div>' : (fx === "tag" ? '<div class="facepop">\uD83E\uDD29</div>' : ''))))) + (fx === "pain" && CL.lastDmg ? '<div class="dmgfloat">-' + CL.lastDmg + '</div>' : '') + (CL.lastKO === f ? '<div class="kofloat">KO!</div>' : '') + (CL.lastRevive === f ? '<div class="revivefloat">✨ REVIVED!</div>' : '')
     + '</div>';
 }
 function launchStretchPunch(){
@@ -7210,7 +7222,7 @@ async function clashRound(stance){
   if (stance === "def" && energyCount("me") < 2) return;
   if (stance === "atk" && CL.turnNo === 1 && CL.firstPlayer === "me") return;
   if (stance === "atk" && !CL.myFreeHit && energyCount("me") < hitCost(me)) return;
-  CL.busy = true; CL.lastHit = null; CL.lastWin = null; CL.lastBlock = null; CL.lastDmg = null; CL.lastKO = null; CL.lastTag = null;
+  CL.busy = true; CL.lastHit = null; CL.lastWin = null; CL.lastBlock = null; CL.lastDmg = null; CL.lastKO = null; CL.lastRevive = null; CL.lastTag = null;
   CL.pulledMe = []; CL.pulledCpu = [];
   if (stance === "tag") {
     CL.myActive = 1 - CL.myActive; CL.tagged = true; CL.lastTag = "me"; sfx("tag");
@@ -7280,7 +7292,7 @@ async function cpuTurn(B){
   CL.planned = false;
   var plan = CL.plan || { stance: "atk", tag: false };
   CL.plan = null;
-  CL.lastHit = null; CL.lastWin = null; CL.lastBlock = null; CL.lastDmg = null; CL.lastKO = null; CL.lastTag = null;
+  CL.lastHit = null; CL.lastWin = null; CL.lastBlock = null; CL.lastDmg = null; CL.lastKO = null; CL.lastRevive = null; CL.lastTag = null;
   CL.pulledMe = []; CL.pulledCpu = [];
   if (plan.tag) {
     CL.cpuActive = 1 - CL.cpuActive; CL.lastTag = "cpu"; sfx("tag");
@@ -8288,7 +8300,7 @@ var _pvpTimer = null;
 function pvpActive(){ return !!(CL && CL.mode === "pvp" && CL.pvp); }
 function pvpMyName(){ try { return (typeof profile !== "undefined" && profile && profile.name) || "Guest Agent"; } catch (e) { return "Guest Agent"; } }
 function pvpNewCL(role, code, oppName){
-  CL = { mode: "pvp", boss: 0, sel: 0, mine: [null, null], cpu: null, myActive: 0, cpuActive: 0, round: 1, busy: false, over: false, tagged: false, lastHit: null, lastWin: null, lastBlock: null, lastTag: null, log: [], grid: ["", "", "", "", "", "", "", "", ""], myBonus: 0, cpuBonus: 0, myGuard: 0, cpuGuard: 0, myTemp: 0, cpuTemp: 0, placing: null, abilityPick: null, ttLine: null, ttResolve: null, abResolve: null, phase: null, flip: null, firstPlayer: null, myDeck: [], cpuDeck: [], myHand: [], cpuHand: [], myPile: [], cpuPile: [], drawPop: 0, statSurge: 0, justShuffled: false, itemUsedRound: 0, cpuItemRound: 0, myFreeHit: false, cpuFreeHit: false, planned: false, scoutText: null, turn: null, turnNo: 0, myDef: false, cpuDef: false, plan: null,
+  CL = { mode: "pvp", boss: 0, sel: 0, mine: [null, null], cpu: null, myActive: 0, cpuActive: 0, round: 1, busy: false, over: false, tagged: false, lastHit: null, lastWin: null, lastBlock: null, lastTag: null, log: [], grid: ["", "", "", "", "", "", "", "", ""], myBonus: 0, cpuBonus: 0, myGuard: 0, cpuGuard: 0, myTemp: 0, cpuTemp: 0, placing: null, abilityPick: null, ttLine: null, ttResolve: null, abResolve: null, phase: null, flip: null, firstPlayer: null, myDeck: [], cpuDeck: [], myHand: [], cpuHand: [], myPile: [], cpuPile: [], drawPop: 0, statSurge: 0, justShuffled: false, itemUsedRound: 0, cpuItemRound: 0, myFreeHit: false, cpuFreeHit: false, myReviveUsed: false, cpuReviveUsed: false, lastRevive: null, planned: false, scoutText: null, turn: null, turnNo: 0, myDef: false, cpuDef: false, plan: null,
     pvp: { code: code, role: role, oppName: oppName || null, seq: 0, stage: "picking", myPicksIn: false, oppPicked: false, battleMade: false, finSent: false } };
 }
 /* ---- Clash lobby: challenge players who are in the lobby right now ---- */
@@ -8489,7 +8501,7 @@ function pvpSerialize(){
     myBonus: c.myBonus, cpuBonus: c.cpuBonus, myGuard: c.myGuard, cpuGuard: c.cpuGuard, myTemp: c.myTemp, cpuTemp: c.cpuTemp,
     firstPlayer: c.firstPlayer, phase: c.phase, flip: c.flip, myDeck: c.myDeck, cpuDeck: c.cpuDeck, myHand: c.myHand, cpuHand: c.cpuHand,
     myPile: c.myPile, cpuPile: c.cpuPile, turnNo: c.turnNo, myDef: c.myDef, cpuDef: c.cpuDef, myFreeHit: c.myFreeHit, cpuFreeHit: c.cpuFreeHit,
-    itemUsedRound: c.itemUsedRound, cpuItemRound: c.cpuItemRound, statSurge: c.statSurge, lastHit: c.lastHit, lastWin: c.lastWin, lastBlock: c.lastBlock, lastTag: c.lastTag, turn: c.turn };
+    itemUsedRound: c.itemUsedRound, cpuItemRound: c.cpuItemRound, myReviveUsed: !!c.myReviveUsed, cpuReviveUsed: !!c.cpuReviveUsed, statSurge: c.statSurge, lastHit: c.lastHit, lastWin: c.lastWin, lastBlock: c.lastBlock, lastTag: c.lastTag, turn: c.turn };
 }
 function pvpMirror(o){
   function sw(v){ return v === "me" ? "cpu" : v === "cpu" ? "me" : v; }
@@ -8499,7 +8511,7 @@ function pvpMirror(o){
     firstPlayer: sw(o.firstPlayer), phase: o.phase, flip: o.flip ? { call: o.flip.call, result: o.flip.result, winner: sw(o.flip.winner) } : null,
     myDeck: o.cpuDeck, cpuDeck: o.myDeck, myHand: o.cpuHand, cpuHand: o.myHand, myPile: o.cpuPile, cpuPile: o.myPile,
     turnNo: o.turnNo, myDef: o.cpuDef, cpuDef: o.myDef, myFreeHit: o.cpuFreeHit, cpuFreeHit: o.myFreeHit,
-    itemUsedRound: o.cpuItemRound, cpuItemRound: o.itemUsedRound, statSurge: o.statSurge,
+    itemUsedRound: o.cpuItemRound, cpuItemRound: o.itemUsedRound, myReviveUsed: !!o.cpuReviveUsed, cpuReviveUsed: !!o.myReviveUsed, statSurge: o.statSurge,
     lastHit: sw(o.lastHit), lastWin: sw(o.lastWin), lastBlock: sw(o.lastBlock), lastTag: sw(o.lastTag), turn: sw(o.turn) };
 }
 function pvpLegacyCard(id){ return id === "power" ? "switch" : id; }
@@ -8512,7 +8524,7 @@ function pvpInstall(o){
     myBonus: o.myBonus, cpuBonus: o.cpuBonus, myGuard: o.myGuard, cpuGuard: o.cpuGuard, myTemp: o.myTemp, cpuTemp: o.cpuTemp,
     placing: null, abilityPick: null, ttLine: null, ttResolve: null, abResolve: null, phase: o.phase, flip: o.flip, firstPlayer: o.firstPlayer,
     myDeck: o.myDeck, cpuDeck: o.cpuDeck, myHand: o.myHand, cpuHand: o.cpuHand, myPile: o.myPile, cpuPile: o.cpuPile,
-    drawPop: 0, statSurge: o.statSurge, justShuffled: false, itemUsedRound: o.itemUsedRound, cpuItemRound: o.cpuItemRound,
+    drawPop: 0, statSurge: o.statSurge, justShuffled: false, itemUsedRound: o.itemUsedRound, cpuItemRound: o.cpuItemRound, myReviveUsed: !!o.myReviveUsed, cpuReviveUsed: !!o.cpuReviveUsed, lastRevive: null,
     myFreeHit: o.myFreeHit, cpuFreeHit: o.cpuFreeHit, planned: false, scoutText: null, turn: o.turn, turnNo: o.turnNo, myDef: o.myDef, cpuDef: o.cpuDef, plan: null,
     pulledMe: [], pulledCpu: [], cpuDrawn: [], lastDrawn: [], _turnKey: null, _sdSplash: 0, pvp: P };
 }
