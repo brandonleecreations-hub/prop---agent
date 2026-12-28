@@ -6559,7 +6559,7 @@ function clashKoPlay(ci){
       if (!ov || !v || _koVidOn) { res(); return; }
       _koVidOn = true; _koVidDone = res;
       v.poster = "/api/banners?s=sel" + ci + "&v=1";
-      v.src = "/api/banners?s=kp" + ci + "&v=3"; try { v.muted = false; v.volume = 1; } catch (e) {}
+      v.src = "/api/banners?s=kp" + ci + "&v=4"; try { v.muted = false; v.volume = 1; } catch (e) {}
       ov.classList.add("open");
       try { v.currentTime = 0; } catch (e) {}
       var p = null; try { p = v.play(); } catch (e) {}
