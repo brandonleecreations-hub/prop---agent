@@ -1276,14 +1276,14 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}
 .kotag{position:absolute;top:34px;left:0;right:0;font-weight:900;color:#ff5d5d;letter-spacing:1px;font-size:12px;text-shadow:0 2px 8px #000;transform:rotate(-8deg)}
 .fcard.lunge{animation:lungeA .45s ease}
 .fcard.hitshake{animation:hitshakeA .5s ease}
-@keyframes lungeA{30%{transform:scale(1.07) translateY(-4px)}}
+@keyframes lungeA{0%{transform:perspective(520px) scale(1)}32%{transform:perspective(520px) scale(1.13) translateY(-6px) rotateX(-7deg);filter:drop-shadow(0 16px 14px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(245,185,66,.65))}62%{transform:perspective(520px) scale(1.05) translateY(-2px) rotateX(3deg)}100%{transform:perspective(520px) scale(1)}}
 @keyframes hitshakeA{15%,45%,75%{transform:translateX(-5px) rotate(-2deg)}30%,60%,90%{transform:translateX(5px) rotate(2deg)}}
 .fcard.active img{animation:artmove 2.6s ease-in-out infinite alternate}
 @keyframes artmove{0%{transform:scale(1.07) translateY(0) rotate(-.7deg)}50%{transform:scale(1.17) translateY(-1.5px) rotate(.7deg)}100%{transform:scale(1.1) translateY(0) rotate(0deg)}}
 .fcard.active img.imgflinch{animation:flinchA .55s ease}
 @keyframes flinchA{0%{transform:translateX(0)}25%{transform:translateX(-5px) rotate(-5deg) scale(1.06);filter:brightness(1.7) sepia(1) hue-rotate(-55deg) saturate(3)}60%{transform:translateX(2px)}100%{transform:translateX(0)}}
 .fcard.active img.imgpunch{animation:punchA .5s ease}
-@keyframes punchA{0%{transform:scale(1.06)}35%{transform:scale(1.4) translateY(1px);filter:brightness(1.25)}100%{transform:scale(1.12)}}
+@keyframes punchA{0%{transform:perspective(520px) scale(1.06) rotateY(0deg)}35%{transform:perspective(520px) scale(1.48) translateY(1px) rotateY(-9deg);filter:brightness(1.35) drop-shadow(0 12px 12px rgba(0,0,0,.6))}100%{transform:perspective(520px) scale(1.12)}}
 .facepop{position:absolute;top:-3px;left:50%;transform:translateX(-50%);font-size:26px;z-index:7;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));animation:facepopA .95s ease forwards}
 .fcard.bench .facepop{font-size:14px}
 .facepop.ko{animation:facekoA 1.5s ease forwards}
@@ -1297,7 +1297,18 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}
 @keyframes fxpopA{0%{transform:perspective(500px) scale(.2) rotate(-26deg) translateZ(-80px);opacity:0}40%{transform:perspective(500px) scale(1.35) rotate(8deg) translateZ(60px);opacity:1}65%{transform:perspective(500px) scale(1.02) rotate(0deg) translateZ(20px)}100%{transform:perspective(500px) scale(1.15) translateZ(30px)}}
 .fxpop.shield{font-size:50px;filter:drop-shadow(0 0 20px rgba(96,165,250,.9)) drop-shadow(0 12px 16px rgba(0,0,0,.6));animation-name:fxpopB}
 @keyframes fxpopB{0%{transform:perspective(500px) scale(.2) rotateY(-70deg);opacity:0}45%{transform:perspective(500px) scale(1.3) rotateY(12deg);opacity:1}70%{transform:perspective(500px) scale(1.03) rotateY(0deg)}100%{transform:perspective(500px) scale(1.12)}}
-@media (prefers-reduced-motion: reduce){ .fxpop{animation:none} }
+.fxpop.atkfist{font-size:66px;z-index:8;filter:drop-shadow(0 4px 0 rgba(124,58,237,.85)) drop-shadow(0 14px 14px rgba(0,0,0,.7)) drop-shadow(0 0 22px rgba(245,185,66,.95))}
+.fxpop.atkfist::before{content:"\1F4A5";position:absolute;left:50%;top:50%;font-size:92px;transform:translate(-50%,-50%);opacity:0;animation:fistburstA .65s ease-out forwards;pointer-events:none}
+.fxpop.atkfist::after{content:"";position:absolute;left:50%;top:50%;width:118px;height:118px;border-radius:50%;transform:translate(-50%,-50%) scale(.3);background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(245,185,66,.75) 34%,rgba(229,72,77,.35) 58%,transparent 72%);opacity:0;animation:fistglowA .65s ease-out forwards;pointer-events:none;z-index:-1}
+.fxpop.atkfist.up{animation:fistPopUp .68s cubic-bezier(.18,1.7,.32,1) forwards}
+.fxpop.atkfist.dn{animation:fistPopDn .68s cubic-bezier(.18,1.7,.32,1) forwards}
+@keyframes fistPopUp{0%{transform:perspective(520px) translateY(34px) scale(.25) rotate(-24deg) rotateX(38deg);opacity:0}38%{transform:perspective(520px) translateY(-18px) scale(1.55) rotate(9deg) rotateX(-12deg);opacity:1}58%{transform:perspective(520px) translateY(-8px) scale(1.08) rotate(-4deg)}78%{transform:perspective(520px) translateY(-13px) scale(1.28) rotate(4deg);opacity:1}100%{transform:perspective(520px) translateY(-16px) scale(1.18) rotate(0deg);opacity:0}}
+@keyframes fistPopDn{0%{transform:perspective(520px) translateY(-34px) scale(.25) rotate(24deg) rotateX(-38deg);opacity:0}38%{transform:perspective(520px) translateY(18px) scale(1.55) rotate(-9deg) rotateX(12deg);opacity:1}58%{transform:perspective(520px) translateY(8px) scale(1.08) rotate(4deg)}78%{transform:perspective(520px) translateY(13px) scale(1.28) rotate(-4deg);opacity:1}100%{transform:perspective(520px) translateY(16px) scale(1.18) rotate(0deg);opacity:0}}
+@keyframes fistburstA{0%{transform:translate(-50%,-50%) scale(.25) rotate(-18deg);opacity:0}35%{opacity:.95}100%{transform:translate(-50%,-50%) scale(1.45) rotate(14deg);opacity:0}}
+@keyframes fistglowA{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}35%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+.hitburst{position:absolute;inset:8% 4%;border-radius:50%;z-index:5;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(255,84,112,.65) 36%,rgba(229,72,77,.28) 58%,transparent 72%);animation:hitburstA .6s ease-out forwards}
+@keyframes hitburstA{0%{transform:scale(.35);opacity:0}30%{opacity:1}100%{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion: reduce){ .fxpop,.hitburst{animation:none} }
 .fcpw.spent{opacity:.45}
 .pips{flex-wrap:wrap}
 .pips i{width:9px;height:7px}
@@ -6834,8 +6845,8 @@ async function flipResolve(call){
   if (CL.mode === "pvp" && CL.firstPlayer === "me") pvpUploadFor(CL.pvp.role);
 }
 function pipsHTML(f){ var s = '<span class="pips">'; for (var i = 0; i < lifeOf(f); i++) s += '<i class="' + (i < f.hits ? 'hit' : '') + '"></i>'; return s + '</span>'; }
-function fxFor(side, f){ if (!CL || !f) return ""; if (CL.lastKO === f) return "ko"; if (CL.lastHit === side) return "pain"; if (CL.lastBlock === side) return "smug"; if (CL.lastHit && CL.lastWin === side) return "rage"; if (CL.lastTag === side) return "tag"; return ""; }
-function fighterHTML(f, active, extra, fx){
+function fxFor(side, f){ if (!CL || !f) return ""; if (CL.lastKO === f) return "ko"; if (CL.lastHit === side) return "pain"; if (CL.lastBlock === side) return "smug"; if ((CL.lastHit || CL.lastBlock) && CL.lastWin === side) return "rage"; if (CL.lastTag === side) return "tag"; return ""; }
+function fighterHTML(f, active, extra, fx, side){
   var t = TIERS[f.ti];
   return '<div class="fcard' + (active ? ' active' : ' bench') + (fAlive(f) ? '' : ' ko') + (extra || '') + (fx === "tag" ? ' tagin' : '') + '" data-zci="' + f.ci + '" data-zti="' + f.ti + '" style="border-color:' + t.color + '">'
     + '<img src="' + cardArtUrl(f.ci, f.ti) + '" alt=""' + (fx === "pain" ? ' class="imgflinch"' : fx === "rage" ? ' class="imgpunch"' : '') + '>'
@@ -6843,7 +6854,7 @@ function fighterHTML(f, active, extra, fx){
     + '<div class="fcst" style="color:' + t.color + '">' + t.name + ' ' + "★".repeat(f.ti + 1) + '</div>'
     + '<div class="fcpw' + ((f.used.pwr || f.used.hail || f.used.island) ? ' spent' : '') + '">⚡ ' + POWERS[f.ci - 1].name + ((f.used.pwr || f.used.hail || f.used.island) ? ' · USED' : '') + '</div><div class="fcatk">\uD83D\uDCA5 DMG ' + dmgOf(f) + ' · \u2764\uFE0F ' + (lifeOf(f) - f.hits) + '/' + lifeOf(f) + ' · cost \u00D7' + hitCost(f) + '</div>' + pipsHTML(f)
     + (fAlive(f) ? '' : '<div class="kotag">ELIMINATED</div>')
-    + (fx === "pain" ? '<div class="fxpop fist">\uD83D\uDC4A</div><div class="facepop">\uD83D\uDE16</div>' : (fx === "smug" ? '<div class="fxpop shield">\uD83D\uDEE1\uFE0F</div><div class="facepop">\uD83D\uDE0F</div>' : (fx === "ko" ? '<div class="facepop ko">\uD83D\uDE35</div>' : (fx === "rage" ? '<div class="facepop">\uD83D\uDE24</div>' : (fx === "tag" ? '<div class="facepop">\uD83E\uDD29</div>' : ''))))) + (fx === "pain" && CL.lastDmg ? '<div class="dmgfloat">-' + CL.lastDmg + '</div>' : '') + (CL.lastKO === f ? '<div class="kofloat">KO!</div>' : '')
+    + (fx === "pain" ? '<div class="hitburst"></div><div class="facepop">\uD83D\uDE16</div>' : (fx === "smug" ? '<div class="fxpop shield">\uD83D\uDEE1\uFE0F</div><div class="facepop">\uD83D\uDE0F</div>' : (fx === "ko" ? '<div class="facepop ko">\uD83D\uDE35</div>' : (fx === "rage" ? '<div class="fxpop atkfist ' + (side === "cpu" ? "dn" : "up") + '">\uD83D\uDC4A</div><div class="facepop">\uD83D\uDE24</div>' : (fx === "tag" ? '<div class="facepop">\uD83E\uDD29</div>' : ''))))) + (fx === "pain" && CL.lastDmg ? '<div class="dmgfloat">-' + CL.lastDmg + '</div>' : '') + (CL.lastKO === f ? '<div class="kofloat">KO!</div>' : '')
     + '</div>';
 }
 function clashArena(){
@@ -6888,9 +6899,9 @@ var me = CL.mine[CL.myActive], mp = CL.mine[1 - CL.myActive];
   var phase = !CL.busy && !CL.over && !CL.placing && !CL.abilityPick;
   clashPanel('<div class="clashround">' + (CL.mode === "ladder" ? '🏆 BOSS ' + CL.boss + ' · ' : '') + 'ROUND ' + CL.round + (CL.round >= 60 ? ' · <span style="color:#ff6b6b">⏰ SUDDEN DEATH</span>' : '') + '</div>'
     + guide
-    + '<div class="field3d' + (CL.lastHit ? ' shakehit' : '') + (CL.placing === "me" ? ' placingme' : '') + '">' + turnSplashHTML() + '<div class="side cpu"><div class="sidetag">CPU \u00B7 \uD83D\uDD2E\u00D7' + energyCount("cpu") + ' \u00B7 \uD83C\uDCB4\u00D7' + itemCount("cpu") + ' \u00B7 DECK ' + CL.cpuDeck.length + '</div><div class="frow">' + fighterHTML(cp, true, cpExtra, fxFor("cpu", cp)) + fighterHTML(cpp, false, "") + '</div>' + cpuFly + '</div>'
+    + '<div class="field3d' + (CL.lastHit ? ' shakehit' : '') + (CL.placing === "me" ? ' placingme' : '') + '">' + turnSplashHTML() + '<div class="side cpu"><div class="sidetag">CPU \u00B7 \uD83D\uDD2E\u00D7' + energyCount("cpu") + ' \u00B7 \uD83C\uDCB4\u00D7' + itemCount("cpu") + ' \u00B7 DECK ' + CL.cpuDeck.length + '</div><div class="frow">' + fighterHTML(cp, true, cpExtra, fxFor("cpu", cp), "cpu") + fighterHTML(cpp, false, "") + '</div>' + cpuFly + '</div>'
     + '<div class="clashmid"><span class="vsbadge">VS</span><div class="zonelab">CLASH GRID · 3 IN A ROW = ABILITY</div>' + ttHTML() + '<div class="clashnums" id="clashNums"></div>' + intel + scoutHtml + '</div>'
-    + '<div class="side me"><div class="sidetag">YOU \u00B7 \uD83D\uDD2E\u00D7' + energyCount("me") + ' \u00B7 \uD83C\uDCB4\u00D7' + itemCount("me") + '</div><div class="frow">' + fighterHTML(me, true, meExtra, fxFor("me", me)) + fighterHTML(mp, false, "") + '</div></div></div>'
+    + '<div class="side me"><div class="sidetag">YOU \u00B7 \uD83D\uDD2E\u00D7' + energyCount("me") + ' \u00B7 \uD83C\uDCB4\u00D7' + itemCount("me") + '</div><div class="frow">' + fighterHTML(me, true, meExtra, fxFor("me", me), "me") + fighterHTML(mp, false, "") + '</div></div></div>'
     + itemHTML()
     + abilityHTML()
     + turnBannerHTML()
