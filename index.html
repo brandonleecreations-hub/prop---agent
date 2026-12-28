@@ -6397,7 +6397,7 @@ function ensureClashIntro(){
   if (document.getElementById("clashIntro")) return;
   var el = document.createElement("div");
   el.id = "clashIntro";
-  el.innerHTML = '<video id="clashIntroVid" src="/api/banners?s=clashintro&v=5" playsinline preload="none"></video><button id="clashIntroSkip" type="button">SKIP \u25B8</button>';
+  el.innerHTML = '<video id="clashIntroVid" src="/api/banners?s=clashintro&v=6" playsinline preload="none"></video><button id="clashIntroSkip" type="button">SKIP \u25B8</button>';
   document.body.appendChild(el);
   el.querySelector("#clashIntroVid").addEventListener("ended", function(){ finishClashIntro(true); });
   el.querySelector("#clashIntroVid").addEventListener("error", function(){ finishClashIntro(true); });
@@ -6530,7 +6530,7 @@ function refStartPlay(){
     var ov = $("refStart"), v = $("refStartVid");
     if (!ov || !v) return;
     _refStartOn = true;
-    v.src = "/api/banners?s=refstart&v=2";
+    v.src = "/api/banners?s=refstart&v=3";
     ov.classList.add("open");
     try { v.currentTime = 0; } catch (e) {}
     var p = null;
