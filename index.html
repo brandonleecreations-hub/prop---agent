@@ -1450,7 +1450,37 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}
 .clashpanel button[data-clashquit]{background:linear-gradient(160deg,#6b7484 0%,#2c303a 55%,#0b0c10 100%)!important;border:2px solid #d7dce5!important;color:#e8ecf2!important;border-radius:0!important;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 12px rgba(255,255,255,.4));text-shadow:0 2px 0 #000}
 .clashpanel button[data-clashquit]:disabled{opacity:.42;filter:grayscale(.9) drop-shadow(0 3px 0 #000)}
 .clashpanel .guideoff,.clashpanel .guideonbar{background:linear-gradient(160deg,#f2f4f8,#9aa3b4 65%,#565e6d);border:1.5px solid #fff;color:#0b0c10;font-weight:900;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);filter:drop-shadow(0 4px 0 #000) drop-shadow(0 0 10px rgba(255,255,255,.45))}
-@media (prefers-reduced-motion: reduce){.clashpanel .cbtn,#itemPop .cbtn.armed{animation:none}}
+@media (prefers-reduced-motion: reduce){.clashpanel .cbtn.armed,#itemPop .cbtn.armed{animation:none}}
+
+/* Brandon 2026-12-28: performance pass + post-game menu + Board page silver/black/white 3D pop futuristic HUD */
+html.doc-hidden #clashPop *,html.doc-hidden #view-board *{animation-play-state:paused!important}
+.aurafx{filter:saturate(1.5)}
+.chargefx{filter:saturate(1.6)}
+.field3d{animation:none}
+.fcard.active,.fcard.active img,.stretcharm,.stretchfist,.itemflyfx{will-change:transform}
+.clashpanel .clashresult{background:radial-gradient(130% 100% at 50% 0%,#c9ced8 0%,#565e6d 34%,#14161c 68%,#050608 100%);border:2px solid #fff;border-radius:0;clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -18px 34px rgba(0,0,0,.65);padding:20px 16px 18px;position:relative;overflow:hidden}
+.clashpanel .clashresult::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 5px);pointer-events:none}
+.clashpanel .clashresult>*{position:relative;z-index:1}
+.clashpanel .reswin{font-family:Bungee,'Archivo Black',sans-serif;background:linear-gradient(180deg,#fff 0%,#d7dce5 42%,#8b94a6 72%,#e8ecf2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 20px rgba(255,255,255,.75));letter-spacing:1px}
+.clashpanel .reslose{font-family:Bungee,'Archivo Black',sans-serif;background:linear-gradient(180deg,#fff 0%,#9aa3b4 48%,#3a3f4a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 16px rgba(255,255,255,.45));letter-spacing:1px}
+.clashpanel .clashresult .clashsub{background:rgba(5,6,8,.72);border:1.5px solid #d7dce5;color:#e8ecf2;border-radius:0;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);padding:10px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.clashpanel .clashresult .clashmeta{background:linear-gradient(160deg,#f2f4f8,#9aa3b4 65%,#565e6d);border:2px solid #fff;color:#0b0c10;font-weight:800;border-radius:0;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);padding:9px 12px;box-shadow:inset 0 2px 0 #fff,inset 0 -4px 9px rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+#view-board{background:radial-gradient(130% 70% at 50% 0%,#565e6d 0%,#23262e 38%,#050608 78%);border:2px solid #d7dce5;border-radius:0;clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -22px 40px rgba(0,0,0,.65);padding:16px 14px 22px;margin:10px 8px 18px}
+#view-board h2{font-family:Bungee,'Archivo Black',sans-serif;font-size:19px;letter-spacing:.6px;color:#0b0c10;background:linear-gradient(180deg,#fff,#aeb8c8 55%,#6b7484);border:2px solid #fff;border-bottom:3px solid #000;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);padding:8px 14px;margin:18px 0 12px;filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 16px rgba(255,255,255,.5));text-shadow:0 1px 0 rgba(255,255,255,.75)}
+#view-board .sub{color:#d7dce5}
+#view-board .sectoggle,#view-board .openbtn,#view-board .freeopen,#view-board .csbtn,#view-board .mini{background:linear-gradient(160deg,#ffffff 0%,#d7dce5 38%,#8b94a6 74%,#565e6d 100%);border:2px solid #fff;color:#0b0c10;font-weight:900;border-radius:0;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);filter:drop-shadow(0 5px 0 #000) drop-shadow(0 0 13px rgba(255,255,255,.5));box-shadow:inset 0 2px 0 #fff,inset 0 -4px 9px rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+#view-board .openbtn:active:not(:disabled),#view-board .freeopen:active,#view-board .sectoggle:active{transform:translateY(3px);filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 18px rgba(255,255,255,.85))}
+#view-board .openbtn:disabled{opacity:.42;filter:grayscale(.9) drop-shadow(0 3px 0 #000)}
+#view-board .packpromo,#view-board .clashad,#view-board .card{background:linear-gradient(160deg,#3a3f4a 0%,#14161c 58%,#050608 100%);border:2px solid #e8ecf2;border-radius:0;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -14px 28px rgba(0,0,0,.6);color:#e8ecf2}
+#view-board .clashrec{background:#050608;border:1.5px solid #d7dce5;color:#e8ecf2;font-weight:800;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);padding:8px 12px;margin-top:10px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 14px rgba(255,255,255,.3)}
+#view-board .cardsec{background:rgba(5,6,8,.55);border:1.5px solid #8b94a6;border-radius:0;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+#view-board .cardsec-h{color:#fff;text-shadow:0 2px 0 #000}
+#view-board .charstrip img{border:2px solid #8b94a6;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);filter:drop-shadow(0 4px 0 #000)}
+#view-board .charstrip img.on{border-color:#fff;filter:drop-shadow(0 4px 0 #000) drop-shadow(0 0 16px rgba(255,255,255,.9))}
+#view-board .tiercard{filter:drop-shadow(0 8px 0 rgba(0,0,0,.75)) drop-shadow(0 0 14px rgba(255,255,255,.32))}
+#view-board .foilghdr{color:#e8ecf2}
+#view-board .freestrip{background:rgba(5,6,8,.7);border:1.5px solid #d7dce5;color:#e8ecf2}
+#view-board .freeready{background:#fff;color:#0b0c10;border:1.5px solid #000}
 .stretcharm{position:fixed;height:30px;border-radius:999px;z-index:998;pointer-events:none;transform-origin:0 50%;background:linear-gradient(180deg,#f2c184 0%,#e0a458 38%,#b97a35 78%,#8f5a24 100%);border:2px solid rgba(90,50,16,.55);box-shadow:0 14px 18px rgba(0,0,0,.55),0 4px 0 rgba(124,58,237,.45),inset 0 5px 6px rgba(255,255,255,.55),inset 0 -7px 9px rgba(90,50,16,.5)}
 .stretcharm::before{content:"";position:absolute;left:-4px;top:-7px;width:24%;min-width:34px;height:40px;border-radius:14px;background:linear-gradient(180deg,#a78bfa,#7c3aed 55%,#4c1d95);border:2px solid rgba(255,255,255,.35);box-shadow:0 10px 14px rgba(0,0,0,.5),inset 0 4px 5px rgba(255,255,255,.45)}
 .stretchfist{position:fixed;z-index:999;pointer-events:none;font-size:66px;line-height:1;filter:drop-shadow(0 5px 0 rgba(124,58,237,.8)) drop-shadow(0 16px 16px rgba(0,0,0,.7)) drop-shadow(0 0 24px rgba(245,185,66,.95))}
@@ -6813,9 +6843,37 @@ function finishRefStart(){
   if (v) { try { v.pause(); } catch (e) {} }
   if (ov) ov.classList.remove("open");
 }
-function closeClash(){ if (LOB) pvpLobbyCleanup(); if (CL && CL.mode === "pvp") { pvpPollStop(); if (CL.pvp.stage === "battle" && !CL.over) { CL.pvp.finSent = true; pvpSendFinal(false); var bb = battlesGet(); bb.l = (bb.l || 0) + 1; lsSet("pa_battles", bb); lsSet("pa_clash_last", Date.now()); cloudSave(); } } var p = $("clashPop"); if (p) p.classList.remove("open"); if (CL && CL.ttResolve) CL.ttResolve(-1); if (CL && CL.abResolve) CL.abResolve(""); musicStop(); closeZoom(); closeItemView(); closePickPop(); CL = null; renderClash(); renderPacks(); }
-function clashPanel(html){ var p = $("clashPanel"); if (p) { p.classList.remove("startbg"); p.classList.remove("menufit"); p.classList.remove("silverpick"); p.innerHTML = html; p.scrollTop = 0; } }
+function closeClash(){ clashFxCleanup(); _clashPanelHtml = null; if (LOB) pvpLobbyCleanup(); if (CL && CL.mode === "pvp") { pvpPollStop(); if (CL.pvp.stage === "battle" && !CL.over) { CL.pvp.finSent = true; pvpSendFinal(false); var bb = battlesGet(); bb.l = (bb.l || 0) + 1; lsSet("pa_battles", bb); lsSet("pa_clash_last", Date.now()); cloudSave(); } } var p = $("clashPop"); if (p) p.classList.remove("open"); if (CL && CL.ttResolve) CL.ttResolve(-1); if (CL && CL.abResolve) CL.abResolve(""); musicStop(); closeZoom(); closeItemView(); closePickPop(); CL = null; renderClash(); renderPacks(); }
+var _clashPanelHtml = null;
+function clashPanel(html){ var p = $("clashPanel"); if (!p) return; if (html === _clashPanelHtml && p.innerHTML) return; _clashPanelHtml = html; p.classList.remove("startbg"); p.classList.remove("menufit"); p.classList.remove("silverpick"); p.innerHTML = html; p.scrollTop = 0; }
+function clashFxCleanup(){ try { document.querySelectorAll(".stretcharm,.stretchfist,.stretchburst,.itemflyfx,.itemparticle,.arenalightflash").forEach(function(el){ el.remove(); }); } catch (e) {} }
+var _battlePreloaded = {};
+function preloadBattleAssets(){
+  try {
+    if (!CL || !CL.mine || !CL.cpu) return;
+    var idle = window.requestIdleCallback || function(fn){ return setTimeout(fn, 350); };
+    idle(function(){
+      try {
+        CL.mine.concat(CL.cpu).forEach(function(f){
+          if (!f) return;
+          var art = cardArtUrl(f.ci, f.ti);
+          if (!_battlePreloaded[art]) { _battlePreloaded[art] = 1; var im = new Image(); im.decoding = "async"; im.src = art; }
+          var kp = "/api/banners?s=kp" + f.ci + "&v=4";
+          if (!_battlePreloaded[kp]) { _battlePreloaded[kp] = 1; var v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "metadata"; v.src = kp; }
+        });
+      } catch (e) {}
+    });
+  } catch (e) {}
+}
+if (!window._clashVisBound) { window._clashVisBound = true; document.addEventListener("visibilitychange", function(){
+  try {
+    document.documentElement.classList.toggle("doc-hidden", !!document.hidden);
+    if (document.hidden) { if (MUS.on) { MUS._wasOn = true; MUS.on = false; if (MUS.timer) { clearInterval(MUS.timer); MUS.timer = null; } if (MUS.el) { try { MUS.el.pause(); } catch (e) {} } } }
+    else if (MUS._wasOn) { MUS._wasOn = false; var pop = $("clashPop"); if (pop && pop.classList.contains("open") && lsGet("pa_music", 1) !== 0) musicStart(); }
+  } catch (e) {}
+}); }
 function clashMenu(){
+  clashFxCleanup();
   CL = null;
   musicSetMode("menu");
   var b = battlesGet(), lad = ladderGet();
@@ -6981,6 +7039,7 @@ function clashStartFight(){
   CL.phase = "flip"; CL.flip = null; CL.firstPlayer = null; CL.myDeck = buildDeck(); CL.cpuDeck = buildDeck(); CL.myHand = []; CL.cpuHand = []; CL.myPile = []; CL.cpuPile = []; CL.pulledMe = []; CL.pulledCpu = []; CL.drawPop = 0; CL.statSurge = 0; CL.justShuffled = true; CL.itemUsedRound = 0; CL.cpuItemRound = 0; CL.myFreeHit = false; CL.cpuFreeHit = false; CL.myReviveUsed = false; CL.cpuReviveUsed = false; CL.lastRevive = null; CL.planned = false; CL.scoutText = null; CL.lastDrawn = []; CL.turn = null; CL.turnNo = 0; CL.myDef = false; CL.cpuDef = false; CL.plan = null; CL._turnKey = null; CL._sdSplash = 0;
   CL.log = ["🥊 " + fName(CL.mine[0]) + " & " + fName(CL.mine[1]) + " vs " + fName(CL.cpu[0]) + " & " + fName(CL.cpu[1]) + " — FIGHT!"];
   aiClashHype();
+  preloadBattleAssets();
   clashArena();
   refStartPlay();
 }
@@ -7146,7 +7205,7 @@ function fighterHTML(f, active, extra, fx, side){
   var charged = !!(active && side && fAlive(f) && (energyCount(side) >= 2 || (side === "me" ? CL.myFreeHit : CL.cpuFreeHit)));
   return '<div class="fcard' + (active ? ' active' : ' bench') + (fAlive(f) ? ' idle' : ' ko') + (lowLife ? ' lowlife' : '') + (charged ? ' charged' : '') + (CL.lastKO === f ? ' kofinish' : '') + (CL.lastRevive === f ? ' revived' : '') + (extra || '') + (fx === "tag" ? ' tagin' : '') + '" data-zci="' + f.ci + '" data-zti="' + f.ti + '" style="border-color:' + t.color + ';--tc:' + t.color + '">'
     + (charged ? '<div class="aurafx"></div>' : '') + ((extra || '').indexOf('charging') >= 0 ? '<div class="chargefx"></div>' : '') + (CL.lastKO === f ? '<div class="kocrack"></div>' + [[-72,-58,-140],[-44,-84,-70],[8,-96,25],[58,-72,95],[84,-28,160],[70,42,215],[18,78,285],[-58,62,-215]].map(function(v){ return '<i class="koshard" style="--dx:' + v[0] + 'px;--dy:' + v[1] + 'px;--r:' + v[2] + 'deg"></i>'; }).join("") : '') + (lowLife ? '<div class="lowlifetag">⚠️ 1 LIFE</div>' : '') + (fx === "pain" ? '<div class="hitflash"></div>' : '')
-    + '<img src="' + cardArtUrl(f.ci, f.ti) + '" alt=""' + (fx === "pain" ? ' class="imgflinch"' : fx === "rage" ? ' class="imgpunch"' : '') + '>'
+    + '<img src="' + cardArtUrl(f.ci, f.ti) + '" alt="" decoding="async" loading="' + (active ? 'eager' : 'lazy') + '"' + (fx === "pain" ? ' class="imgflinch"' : fx === "rage" ? ' class="imgpunch"' : '') + '>'
     + '<div class="fcnm">' + fName(f) + '</div>'
     + '<div class="fcst" style="color:' + t.color + '">' + t.name + ' ' + "★".repeat(f.ti + 1) + '</div>'
     + '<div class="fcpw' + ((f.used.pwr || f.used.hail || f.used.island) ? ' spent' : '') + '">⚡ ' + POWERS[f.ci - 1].name + ((f.used.pwr || f.used.hail || f.used.island) ? ' · USED' : '') + '</div><div class="fcatk">\uD83D\uDCA5 DMG ' + dmgOf(f) + ' · \u2764\uFE0F ' + (lifeOf(f) - f.hits) + '/' + lifeOf(f) + ' · cost \u00D7' + hitCost(f) + '</div>' + pipsHTML(f)
