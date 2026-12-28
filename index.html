@@ -2127,6 +2127,28 @@ var PROP_LEAGUES = ["nba","nfl","cfb","cbb","wbb","nhl"];
 /* ---------- storage ---------- */
 function lsGet(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
 function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+/* FULL FRESH RESTART epoch (Brandon 2026-12-27): accounts, leaderboards,
+   coins and cards were wiped server-side; every device clears its old local
+   game progress + login exactly once when it first loads this epoch, then
+   starts fresh (starter Closer Gold + all Rookies, 0 coins, new sign-up).
+   Personal ticket-tracker data (sa_*) and app preferences are kept. */
+var PA_EPOCH = 2;
+(function epochReset(){
+  try {
+    if (parseInt(lsGet("pa_epoch", 0), 10) === PA_EPOCH) return;
+    ["pa_auth","pa_uid","pa_device_uid","pa_profile","pa_follows",
+     "pa_coins","pa_coin_base","pa_packs","pa_pack_base","pa_freepack",
+     "pa_packunlock","pa_foils","pa_ring","pa_playercards","pa_special",
+     "pa_stamps","pa_cardchar","pa_tierchar","pa_battles","pa_battlewins",
+     "pa_charwins","pa_bonuswins","pa_maxwins","pa_ladder","pa_clash_last",
+     "pa_winbank","pa_lossbank","pa_lb_base","pa_lb_pending","pa_pickem",
+     "pa_pickem2","pa_daily_day","pa_share_day","pa_lockday","pa_slip",
+     "pa_slipub","pa_tickets","pa_manual","pa_manualfin","pa_fin_results",
+     "pa_attrib"
+    ].forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
+    lsSet("pa_epoch", PA_EPOCH);
+  } catch(e){}
+})();
 var profile  = lsGet("pa_profile", {name:"", email:""});
 var slip     = lsGet("pa_slip", []);              // [{id,player,team,league,stat,line,dir,matchup,starts,src,custom}]
 var tickets  = lsGet("pa_tickets", []);           // [{id,ts,entry,mult,legs:[...],manual:{legId:val}}]
