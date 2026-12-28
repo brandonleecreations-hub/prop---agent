@@ -8713,7 +8713,7 @@ function openPackPop(demo, free){
     } else {
       var p = packsGet();
       if (!(p.n > 0)) return; p.n--;
-      packsSet(p); renderPacks();
+      packsSet(p); renderPacks(); cloudSave();
     }
   }
   window._packPulls = pullPack(demo); window._packOpened = false; window._packDemo = !!demo;
@@ -8740,7 +8740,7 @@ document.addEventListener("click", function(e){
   } else if (c.hasAttribute("data-demopack")) {
     openPackPop(true);
   } else if (c.hasAttribute("data-sharepack")) {
-    var grant = function(){ if (lsGet("pa_share_day", "") !== dayStr()) { lsSet("pa_share_day", dayStr()); var p2 = packsGet(); p2.n = (p2.n || 0) + 1; packsSet(p2); } renderPacks(); };
+    var grant = function(){ if (lsGet("pa_share_day", "") !== dayStr()) { lsSet("pa_share_day", dayStr()); var p2 = packsGet(); p2.n = (p2.n || 0) + 1; packsSet(p2); cloudSave(); } renderPacks(); };
     if (navigator.share) { navigator.share({ title: "Stat Agent", text: "Play Stat Agent — live scores, player stats and the Agent Clash card game:", url: "https://prop-agent-bre.vercel.app/?dl=1" }).then(grant).catch(function(){}); }
     else if (navigator.clipboard) { navigator.clipboard.writeText("https://prop-agent-bre.vercel.app/?dl=1").then(grant).catch(function(){}); }
   }
@@ -9159,10 +9159,19 @@ function renderAuth(){
 }
 function authCall(p){ return fetch("/api/auth", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(p)}).then(function(r){ return r.json(); }); }
 function authSignedIn(j, msg){
+  /* Loss-proof login (2026-12-27): NEVER cloudSave local state over the
+     account before loading it — on a fresh device local coins/cards are
+     defaults and that save wiped the server copy. Capture guest progress
+     for merge, switch identity, then cloudInit loads + merges + saves. */
+  var prevUid = cloudUid;
+  if (prevUid && prevUid !== j.uid && !lsGet("pa_device_uid", "")) lsSet("pa_device_uid", prevUid);
+  if (prevUid !== j.uid && coinBaseGet(j.uid) === null) {
+    window._paMergeAdd = { coins: coinsGet(), packs: (packsGet().n || 0) };
+  }
   lsSet("pa_auth", {email:j.email, uid:j.uid, access_token:j.session.access_token, refresh_token:j.session.refresh_token, exp:j.session.expires_at});
   cloudUid = j.uid; lsSet("pa_uid", cloudUid);
   profile.email = j.email; lsSet("pa_profile", profile);
-  renderAuth(); cloudSave(); authNote(msg);
+  renderAuth(); authNote(msg); cloudInit();
 }
 function authCreds(){
   var em = ($("agEmail").value || "").trim(), pw = $("agPass").value || "";
@@ -9199,9 +9208,10 @@ $("agSetPass").addEventListener("click", function(){
   }).catch(function(){ authNote("Couldn't reach the account service \u2014 try again in a moment."); });
 });
 $("agLogout").addEventListener("click", function(){
+  cloudSaveNow(); /* flush coins/profile to the account before switching */
   lsSet("pa_auth", null);
   cloudUid = lsGet("pa_device_uid", "") || uuid4(); lsSet("pa_uid", cloudUid);
-  renderAuth(); cloudSave(); authNote("Logged out. You're playing as a guest on this device now \u2014 your account progress is saved in your account.");
+  renderAuth(); authNote("Logged out. You're playing as a guest on this device now \u2014 your account progress is saved in your account.");
 });
 
 /* ---------- avatar picker ---------- */
@@ -9474,33 +9484,79 @@ var cloudUid = lsGet("pa_uid", "");
 if (!cloudUid) { cloudUid = uuid4(); lsSet("pa_uid", cloudUid); }
 var cloudAgents = null;
 var cloudSaveTimer = null;
+var cloudSaveRetry = null;
+/* Loss-proof coin/pack sync (Brandon 2026-12-27, "no coins get lost"):
+   pa_coin_base / pa_pack_base remember, per account uid, the balance the
+   server last acknowledged. Saves send the balance AND that baseline, so
+   the server merges by delta (server + local change since last sync):
+   a stale device can never reduce the balance, a legitimate spend still
+   sticks, and offline earns survive. No baseline (old client / first
+   sync) => server keeps the max. */
+function coinBaseGet(uid){ var m = lsGet("pa_coin_base", {}); return (m && typeof m[uid] === "number") ? m[uid] : null; }
+function coinBaseSet(uid, v){ var m = lsGet("pa_coin_base", {}); if (!m || typeof m !== "object" || Array.isArray(m)) m = {}; m[uid] = v; lsSet("pa_coin_base", m); }
+function packBaseGet(uid){ var m = lsGet("pa_pack_base", {}); return (m && typeof m[uid] === "number") ? m[uid] : null; }
+function packBaseSet(uid, v){ var m = lsGet("pa_pack_base", {}); if (!m || typeof m !== "object" || Array.isArray(m)) m = {}; m[uid] = v; lsSet("pa_pack_base", m); }
+function cloudPayload(){
+  return {
+    uid: cloudUid,
+    display_name: profile.name || "Guest Agent",
+    avatar_url: profile.avatar || "",
+    featured_card: profile.featured || "",
+    wins: myWins(),
+    lb_ticket_wins: lbTicketWins(),
+    coins: coinsGet(),
+    coins_base: coinBaseGet(cloudUid),
+    packs: (packsGet().n || 0),
+    packs_base: packBaseGet(cloudUid),
+    ring_owned: lsGet("pa_ring", 0) ? 1 : 0,
+    battle_w: battlesGet().w || 0,
+    battle_l: battlesGet().l || 0,
+    ladder: ladderGet(),
+    clash_last: parseInt(lsGet("pa_clash_last", 0), 10) || 0,
+    charwins: charWinsMap(),
+    packunlock: packUnlocksGet(),
+    foils: foilsGet(),
+    tickets: tickets.map(function(t){ return {legs: t.legs, status: t.result || "pending", is_public: t.pub !== false}; })
+  };
+}
+function cloudSaveNow(){
+  if (cloudSaveTimer) { clearTimeout(cloudSaveTimer); cloudSaveTimer = null; }
+  var uidAtSend = cloudUid, coinsAtSend = coinsGet(), packsAtSend = (packsGet().n || 0);
+  fetch("/api/profile", {method:"POST", headers:{"Content-Type":"application/json"}, keepalive:true, body: JSON.stringify(cloudPayload())}).then(function(r){ return r.json(); }).then(function(j){
+    if (!j || !j.ok) throw new Error("save failed");
+    if (j.uid && j.uid !== cloudUid) { cloudUid = j.uid; lsSet("pa_uid", cloudUid); }
+    /* Adopt the server-merged balances, preserving anything earned/spent
+       while the save was in flight. */
+    if (typeof j.coins === "number") { coinsSet(j.coins + (coinsGet() - coinsAtSend)); coinBaseSet(cloudUid, j.coins); }
+    if (typeof j.packs === "number") { var p = packsGet(); p.n = Math.max(0, j.packs + ((p.n || 0) - packsAtSend)); packsSet(p); packBaseSet(cloudUid, j.packs); }
+    if (lsGet("pa_lb_pending", 0)) lsSet("pa_lb_pending", 0);
+    lsSet("pa_cloud_dirty", 0);
+    fetchBoard();
+  }).catch(function(){
+    lsSet("pa_cloud_dirty", 1);
+    if (cloudSaveRetry) clearTimeout(cloudSaveRetry);
+    cloudSaveRetry = setTimeout(cloudSaveNow, 5000); /* queued retry, coins not dropped */
+  });
+}
 function cloudSave(){
   if (cleanupTickets()) { renderTickets(); renderBoard(); }
+  lsSet("pa_cloud_dirty", 1);
   if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
-  cloudSaveTimer = setTimeout(function(){
-    fetch("/api/profile", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
-      uid: cloudUid,
-      display_name: profile.name || "Guest Agent",
-      avatar_url: profile.avatar || "",
-      featured_card: profile.featured || "",
-      wins: myWins(),
-      lb_ticket_wins: lbTicketWins(),
-      coins: coinsGet(),
-      battle_w: battlesGet().w || 0,
-      battle_l: battlesGet().l || 0,
-      ladder: ladderGet(),
-      clash_last: parseInt(lsGet("pa_clash_last", 0), 10) || 0,
-      charwins: charWinsMap(),
-      packunlock: packUnlocksGet(),
-      foils: foilsGet(),
-      tickets: tickets.map(function(t){ return {legs: t.legs, status: t.result || "pending", is_public: t.pub !== false}; })
-    })}).then(function(r){ return r.json(); }).then(function(j){
-      if (j && j.uid && j.uid !== cloudUid) { cloudUid = j.uid; lsSet("pa_uid", cloudUid); }
-      if (j && j.ok && lsGet("pa_lb_pending", 0)) lsSet("pa_lb_pending", 0);
-      fetchBoard();
-    }).catch(function(){});
-  }, 600);
+  cloudSaveTimer = setTimeout(cloudSaveNow, 300);
 }
+/* Flush on app close / tab hide / reconnect so a kill right after an
+   earn or spend cannot lose it. sendBeacon survives page teardown. */
+function cloudFlushBeacon(){
+  if (!lsGet("pa_cloud_dirty", 0)) return;
+  try {
+    var blob = new Blob([JSON.stringify(cloudPayload())], {type:"application/json"});
+    if (navigator.sendBeacon && navigator.sendBeacon("/api/profile", blob)) return;
+  } catch (e) {}
+  cloudSaveNow();
+}
+window.addEventListener("pagehide", cloudFlushBeacon);
+document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") cloudFlushBeacon(); });
+window.addEventListener("online", function(){ if (lsGet("pa_cloud_dirty", 0)) cloudSaveNow(); });
 function fetchBoard(){
   fetch("/api/profile?board=1").then(function(r){ return r.json(); }).then(function(j){
     if (j && j.ok && Array.isArray(j.board)) { cloudAgents = j.board; renderBoard(); }
@@ -9541,7 +9597,26 @@ function cloudInit(){
     var restored = false;
     if (j.profile && j.profile.display_name && !profile.name) { profile.name = j.profile.display_name; lsSet("pa_profile", profile); refreshAgentBtn(); restored = true; }
     if (j.profile && j.profile.avatar_url && !profile.avatar) { profile.avatar = j.profile.avatar_url; profile.featured = String(j.profile.featured_card || "").replace(/^[^A-Za-z0-9]+/, ""); lsSet("pa_profile", profile); refreshAgentBtn(); restored = true; }
-    if (j.profile && typeof j.profile.coins === "number") { coinsSet(j.profile.coins); if (!lsGet("pa_lb_pending", 0)) lsSet("pa_battles", { w: j.profile.battle_w || 0, l: j.profile.battle_l || 0 }); if ((j.profile.ladder || 0) > ladderGet()) lsSet("pa_ladder", j.profile.ladder || 0); restored = true; }
+    if (j.profile && typeof j.profile.coins === "number") {
+      /* Loss-proof merge: server balance + local change since last sync.
+         No baseline yet => max(local, server) so neither side can lose
+         coins. Guest progress captured at login adds on top. */
+      var add = window._paMergeAdd || null; window._paMergeAdd = null;
+      var cBase = coinBaseGet(cloudUid);
+      var mergedCoins = (cBase !== null) ? Math.max(0, j.profile.coins + (coinsGet() - cBase))
+        : (add ? j.profile.coins + (add.coins || 0) : Math.max(coinsGet(), j.profile.coins));
+      coinsSet(mergedCoins); coinBaseSet(cloudUid, j.profile.coins);
+      if (typeof j.profile.packs === "number") {
+        var pBase = packBaseGet(cloudUid), pk = packsGet();
+        pk.n = (pBase !== null) ? Math.max(0, j.profile.packs + ((pk.n || 0) - pBase))
+          : (add ? j.profile.packs + (add.packs || 0) : Math.max(pk.n || 0, j.profile.packs));
+        packsSet(pk); packBaseSet(cloudUid, j.profile.packs);
+      }
+      if (j.profile.ring_owned) lsSet("pa_ring", 1);
+      if (!lsGet("pa_lb_pending", 0)) { var bt = battlesGet(); lsSet("pa_battles", { w: Math.max(bt.w || 0, j.profile.battle_w || 0), l: Math.max(bt.l || 0, j.profile.battle_l || 0) }); }
+      if ((j.profile.ladder || 0) > ladderGet()) lsSet("pa_ladder", j.profile.ladder || 0);
+      restored = true;
+    } else if (window._paMergeAdd) { window._paMergeAdd = null; }
     if (j.profile && mergeCloudExtras(j.profile)) restored = true;
     if ((!tickets || !tickets.length) && j.tickets && j.tickets.length) {
       tickets = j.tickets.map(function(ct, i){
@@ -9559,6 +9634,7 @@ function cloudInit(){
       if (rebuiltBw > 0) { lsSet("pa_battlewins", rebuiltBw); restored = true; }
     }
     if (restored) { renderAllSlips(); renderTickets(); renderBoard(); renderTicker(); }
+    cloudSave(); /* push the merged balance/progress back to the account */
   }).catch(function(){});
 }
 

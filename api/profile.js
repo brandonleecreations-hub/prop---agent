@@ -140,7 +140,7 @@ module.exports = async (req, res) => {
     if (req.method === "GET" && req.query && req.query.uid) {
       const uid = String(req.query.uid);
       if (!UUID_RE.test(uid)) { res.status(200).json({ ok: false, error: "bad uid" }); return; }
-      let p = await rest("profiles?select=id,display_name,wins,avatar_url,featured_card,coins,battle_w,battle_l,ladder,charwins,packunlock,foils&id=eq." + uid, { headers: sbHeaders() });
+      let p = await rest("profiles?select=id,display_name,wins,avatar_url,featured_card,coins,battle_w,battle_l,ladder,charwins,packunlock,foils,packs,ring_owned&id=eq." + uid, { headers: sbHeaders() });
       if (p.status >= 300) p = await rest("profiles?select=id,display_name,wins,avatar_url,featured_card,coins,battle_w,battle_l,ladder&id=eq." + uid, { headers: sbHeaders() });
       if (p.status >= 300) p = await rest("profiles?select=id,display_name,wins,avatar_url,featured_card&id=eq." + uid, { headers: sbHeaders() });
       const t = await rest("tickets?select=legs,status,created_at&user_id=eq." + uid + "&order=created_at.desc&limit=200", { headers: sbHeaders() });
@@ -153,20 +153,45 @@ module.exports = async (req, res) => {
       body = body || {};
       let uid = String(body.uid || "");
       if (!UUID_RE.test(uid)) { res.status(200).json({ ok: false, error: "bad uid" }); return; }
-      const name = String(body.display_name || "Guest Agent").slice(0, 60);
-      const avatarUrl = String(body.avatar_url || "").slice(0, 500);
-      const featuredCard = String(body.featured_card || "").slice(0, 80);
-      const wins = Math.max(0, parseInt(body.wins, 10) || 0);
-      const coins = Math.max(0, parseInt(body.coins, 10) || 0);
-      const battleW = Math.max(0, parseInt(body.battle_w, 10) || 0);
-      const battleL = Math.max(0, parseInt(body.battle_l, 10) || 0);
-      const ladderN = Math.max(0, Math.min(7, parseInt(body.ladder, 10) || 0));
+      let name = String(body.display_name || "Guest Agent").slice(0, 60);
+      let avatarUrl = String(body.avatar_url || "").slice(0, 500);
+      let featuredCard = String(body.featured_card || "").slice(0, 80);
+      let wins = Math.max(0, parseInt(body.wins, 10) || 0);
+      let coins = Math.max(0, parseInt(body.coins, 10) || 0);
+      let battleW = Math.max(0, parseInt(body.battle_w, 10) || 0);
+      let battleL = Math.max(0, parseInt(body.battle_l, 10) || 0);
+      let ladderN = Math.max(0, Math.min(7, parseInt(body.ladder, 10) || 0));
+      let packsN = Math.max(0, parseInt(body.packs, 10) || 0);
+      let ringN = body.ring_owned ? 1 : 0;
+      /* Loss-proof merge (Brandon 2026-12-27, "no coins get lost"): a save
+         can never reduce coins/packs/wins/record/cards below what the
+         server already has. Coins/packs merge by delta against the
+         client's last-acknowledged baseline (coins_base/packs_base), so
+         legitimate spends stick while stale devices cannot wipe the
+         balance; no baseline (old client) => keep the max. Empty
+         name/avatar never overwrite a real one. */
+      const existRes = await rest("profiles?select=display_name,avatar_url,featured_card,wins,coins,battle_w,battle_l,ladder,packs,ring_owned,charwins,packunlock,foils&id=eq." + uid, { headers: sbHeaders() });
+      const exist = (Array.isArray(existRes.json) && existRes.json[0]) || null;
+      if (exist) {
+        const cBase = (typeof body.coins_base === "number" && isFinite(body.coins_base)) ? body.coins_base : null;
+        coins = cBase !== null ? Math.max(0, (exist.coins || 0) + (coins - cBase)) : Math.max(exist.coins || 0, coins);
+        const pBase = (typeof body.packs_base === "number" && isFinite(body.packs_base)) ? body.packs_base : null;
+        packsN = pBase !== null ? Math.max(0, (exist.packs || 0) + (packsN - pBase)) : Math.max(exist.packs || 0, packsN);
+        ringN = Math.max(exist.ring_owned || 0, ringN);
+        wins = Math.max(exist.wins || 0, wins);
+        battleW = Math.max(exist.battle_w || 0, battleW);
+        battleL = Math.max(exist.battle_l || 0, battleL);
+        ladderN = Math.max(exist.ladder || 0, ladderN);
+        if ((name === "Guest Agent" || !name) && exist.display_name) name = exist.display_name;
+        if (!avatarUrl && exist.avatar_url) avatarUrl = exist.avatar_url;
+        if (!featuredCard && exist.featured_card) featuredCard = exist.featured_card;
+      }
       const rows = Array.isArray(body.tickets) ? body.tickets.slice(0, 200) : [];
       const upsertProfile = (id, full) => rest("profiles", {
         method: "POST",
         headers: sbHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
         body: JSON.stringify(full
-          ? { id: id, display_name: name, wins: wins, avatar_url: avatarUrl, featured_card: featuredCard, coins: coins, battle_w: battleW, battle_l: battleL, ladder: ladderN }
+          ? { id: id, display_name: name, wins: wins, avatar_url: avatarUrl, featured_card: featuredCard, coins: coins, battle_w: battleW, battle_l: battleL, ladder: ladderN, packs: packsN, ring_owned: ringN }
           : { id: id, display_name: name, wins: wins, avatar_url: avatarUrl, featured_card: featuredCard }),
       });
       if (name !== "Guest Agent") {
@@ -194,9 +219,12 @@ module.exports = async (req, res) => {
       const clashLast = Math.max(0, parseInt(body.clash_last, 10) || 0);
       if (clashLast) { try { await rest("profiles?id=eq." + uid, { method: "PATCH", headers: sbHeaders({ Prefer: "return=minimal" }), body: JSON.stringify({ clash_last: clashLast }) }); } catch (e) {} }
       const extras = {};
-      if (body.charwins !== undefined) extras.charwins = cleanCharwins(body.charwins);
-      if (body.packunlock !== undefined) extras.packunlock = cleanKeyList(body.packunlock);
-      if (body.foils !== undefined) extras.foils = cleanKeyList(body.foils);
+      if (body.charwins !== undefined) {
+        extras.charwins = cleanCharwins(body.charwins);
+        if (exist && exist.charwins) Object.keys(cleanCharwins(exist.charwins)).forEach((k) => { extras.charwins[k] = Math.max(extras.charwins[k] || 0, cleanCharwins(exist.charwins)[k]); });
+      }
+      if (body.packunlock !== undefined) extras.packunlock = cleanKeyList([].concat(cleanKeyList(body.packunlock), exist ? cleanKeyList(exist.packunlock) : []));
+      if (body.foils !== undefined) extras.foils = cleanKeyList([].concat(cleanKeyList(body.foils), exist ? cleanKeyList(exist.foils) : []));
       if (Object.keys(extras).length) { try { await rest("profiles?id=eq." + uid, { method: "PATCH", headers: sbHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(extras) }); } catch (e) {} }
       const lbTw = parseInt(body.lb_ticket_wins, 10);
       if (isFinite(lbTw) && lbTw >= 0) {
@@ -212,7 +240,9 @@ module.exports = async (req, res) => {
         const by = (Array.isArray(r.legs) && r.legs[0] && Array.isArray(r.legs[0].__likedBy)) ? r.legs[0].__likedBy : [];
         if (by.length) likeMap[fpOf(r.legs)] = by;
       });
-      await rest("tickets?user_id=eq." + uid, { method: "DELETE", headers: sbHeaders({ Prefer: "return=minimal" }) });
+      if (rows.length || !(Array.isArray(prev.json) && prev.json.length)) {
+        await rest("tickets?user_id=eq." + uid, { method: "DELETE", headers: sbHeaders({ Prefer: "return=minimal" }) });
+      } /* empty save never wipes existing tickets (fresh-device guard) */
       if (rows.length) {
         const ins = await rest("tickets", {
           method: "POST",
@@ -233,7 +263,7 @@ module.exports = async (req, res) => {
         });
         if (ins.status >= 300) { res.status(200).json({ ok: false, step: "tickets", status: ins.status, detail: (ins.text || "").slice(0, 200) }); return; }
       }
-      res.status(200).json({ ok: true, uid });
+      res.status(200).json({ ok: true, uid, coins: coins, packs: packsN });
       return;
     }
     res.status(200).json({ ok: false, error: "method" });
