@@ -1403,6 +1403,28 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}
 .itemflyfx .iftype{width:calc(100% - 14px);margin-top:6px;padding:2px 0;background:#0b0d12;color:#e8edf5;font-size:7.5px;font-weight:900;letter-spacing:1.8px;border:1px solid #8b95a8;border-radius:3px}
 .itemparticle{position:fixed;left:50%;top:44%;width:8px;height:8px;border-radius:50%;z-index:591;pointer-events:none;background:var(--ic,#f5b942);box-shadow:0 0 12px var(--ic,#f5b942)}
 @media (prefers-reduced-motion: reduce){.fcard.charging,.chargefx,.fcard.kofinish,.kocrack,.koshard,.field3d.kofreeze,.fcard.tagin,.fcard.tagout{animation:none!important}}
+
+/* Brandon 2026-12-28 full animation pass batch 3: arena lights + heavy shake, grid claim trail + line explosion, silver turn sweep */
+.field3d.arenabig{animation:arenashakeA .55s ease-out .42s both}
+@keyframes arenashakeA{0%{transform:perspective(720px) rotateX(12deg) translate(0,0)}18%{transform:perspective(720px) rotateX(10deg) translate(-7px,3px) rotate(-.7deg)}38%{transform:perspective(720px) rotateX(13deg) translate(6px,-3px) rotate(.6deg)}58%{transform:perspective(720px) rotateX(11deg) translate(-4px,2px)}78%{transform:perspective(720px) rotateX(12deg) translate(3px,-1px)}100%{transform:perspective(720px) rotateX(12deg) translate(0,0)}}
+.arenalightflash{position:absolute;inset:0;z-index:9;pointer-events:none;background:radial-gradient(90% 70% at 50% 0%,rgba(255,255,255,.95) 0%,rgba(232,237,245,.55) 34%,transparent 68%),linear-gradient(180deg,rgba(255,255,255,.5),transparent 42%);opacity:0;animation:arenalightsA .7s ease-out .42s both}
+@keyframes arenalightsA{0%{opacity:0}22%{opacity:1}45%{opacity:.25}65%{opacity:.85}100%{opacity:0}}
+.ttcell{position:relative}
+.ttcell.fresh{animation:ttclaimA .65s cubic-bezier(.2,1.6,.36,1)}
+@keyframes ttclaimA{0%{transform:scale(.4) rotate(-14deg);filter:brightness(2.4)}55%{transform:scale(1.28) rotate(5deg);filter:brightness(1.7)}100%{transform:scale(1) rotate(0);filter:brightness(1)}}
+.ttcell.fresh::after{content:"";position:absolute;inset:-3px;border-radius:11px;border:2.5px solid #fff;box-shadow:0 0 16px rgba(255,255,255,.95),inset 0 0 12px rgba(255,255,255,.7);pointer-events:none;animation:tttrailA .8s ease-out forwards}
+@keyframes tttrailA{0%{transform:scale(.65);opacity:1}100%{transform:scale(1.75);opacity:0}}
+.ttcell.win{animation:ttwinburstA .8s ease-in-out 3;z-index:2}
+@keyframes ttwinburstA{0%,100%{transform:scale(1);box-shadow:0 0 12px rgba(245,197,24,.8),inset 0 2px 0 rgba(255,255,255,.35)}50%{transform:scale(1.22) rotate(-3deg);box-shadow:0 0 34px 8px rgba(245,197,24,1),0 0 52px 14px rgba(255,255,255,.65),inset 0 2px 0 rgba(255,255,255,.6)}}
+.ttcell.win::before{content:"";position:absolute;inset:-16px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(245,197,24,.75) 36%,transparent 68%);animation:ttwinringA .95s ease-out 2}
+.ttcell.win::after{content:"";position:absolute;inset:-5px;border-radius:13px;border:3px solid #ffd94d;box-shadow:0 0 22px rgba(245,197,24,.95);pointer-events:none;animation:tttrailA 1s ease-out 2}
+@keyframes ttwinringA{0%{transform:scale(.35);opacity:0}30%{opacity:1}100%{transform:scale(1.65);opacity:0}}
+.turnsplash{overflow:hidden}
+.turnsplash::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 34%,rgba(255,255,255,.75) 48%,rgba(192,192,192,.45) 54%,transparent 68%);transform:translateX(-130%);animation:silversweepA 1.05s ease-out forwards;pointer-events:none}
+@keyframes silversweepA{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.turnbanner{position:relative;overflow:hidden}
+.turnbanner::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.65) 49%,rgba(192,192,192,.35) 55%,transparent 68%);transform:translateX(-130%);animation:silversweepA 1.6s ease-in-out infinite;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.field3d.arenabig,.arenalightflash,.ttcell.fresh,.ttcell.fresh::after,.ttcell.win,.ttcell.win::before,.ttcell.win::after,.turnsplash::after,.turnbanner::after{animation:none!important}}
 .stretcharm{position:fixed;height:30px;border-radius:999px;z-index:998;pointer-events:none;transform-origin:0 50%;background:linear-gradient(180deg,#f2c184 0%,#e0a458 38%,#b97a35 78%,#8f5a24 100%);border:2px solid rgba(90,50,16,.55);box-shadow:0 14px 18px rgba(0,0,0,.55),0 4px 0 rgba(124,58,237,.45),inset 0 5px 6px rgba(255,255,255,.55),inset 0 -7px 9px rgba(90,50,16,.5)}
 .stretcharm::before{content:"";position:absolute;left:-4px;top:-7px;width:24%;min-width:34px;height:40px;border-radius:14px;background:linear-gradient(180deg,#a78bfa,#7c3aed 55%,#4c1d95);border:2px solid rgba(255,255,255,.35);box-shadow:0 10px 14px rgba(0,0,0,.5),inset 0 4px 5px rgba(255,255,255,.45)}
 .stretchfist{position:fixed;z-index:999;pointer-events:none;font-size:66px;line-height:1;filter:drop-shadow(0 5px 0 rgba(124,58,237,.8)) drop-shadow(0 16px 16px rgba(0,0,0,.7)) drop-shadow(0 0 24px rgba(245,185,66,.95))}
@@ -6425,10 +6447,12 @@ async function applyAbility(side, id, B){
 }
 function ttHTML(){
   var cells = "";
+  if (!CL._gridFxSeen || CL.grid.every(function(c){ return !c; })) CL._gridFxSeen = {};
   for (var i = 0; i < 9; i++) {
     var v = CL.grid[i];
     var win = CL.ttLine && CL.ttLine.indexOf(i) >= 0;
-    cells += '<button class="ttcell' + (v ? ' has ' + (v === "X" ? "x" : "o") : '') + (win ? ' win' : '') + (CL.placing === "me" && !v && guideOn() ? ' guideglow' : '') + '" data-ttcell="' + i + '"' + (CL.placing === "me" && !v ? '' : ' disabled') + '>' + (v === "X" ? "✖" : (v === "O" ? "⭕" : "")) + '</button>';
+    var fresh = !!(v && !CL._gridFxSeen[i]); if (v) CL._gridFxSeen[i] = v;
+    cells += '<button class="ttcell' + (v ? ' has ' + (v === "X" ? "x" : "o") : '') + (fresh ? ' fresh' : '') + (win ? ' win' : '') + (CL.placing === "me" && !v && guideOn() ? ' guideglow' : '') + '" data-ttcell="' + i + '"' + (CL.placing === "me" && !v ? '' : ' disabled') + '>' + (v === "X" ? "✖" : (v === "O" ? "⭕" : "")) + '</button>';
   }
   var msg = CL.abilityPick ? "🏆 GRID WON!" : (CL.placing === "me" ? "Your ✖ — tap a square!" : (CL.placing === "cpu" ? "CPU places its ⭕…" : "Land a hit → place a ✖ · 3 in a row = ABILITY"));
   return '<div class="ttwrap"><div class="ttt">' + cells + '</div><div class="ttmsg">' + msg + '</div></div>';
@@ -7203,7 +7227,7 @@ var me = CL.mine[CL.myActive], mp = CL.mine[1 - CL.myActive];
   var phase = !CL.busy && !CL.over && !CL.placing && !CL.abilityPick;
   clashPanel('<div class="clashround">' + (CL.mode === "ladder" ? '🏆 BOSS ' + CL.boss + ' · ' : '') + 'ROUND ' + CL.round + (CL.round >= 60 ? ' · <span style="color:#ff6b6b">⏰ SUDDEN DEATH</span>' : '') + '</div>'
     + guide
-    + '<div class="field3d' + (CL.lastKO ? ' kofreeze' : (CL.lastHit ? ' shakehit' : '')) + (CL.placing === "me" ? ' placingme' : '') + '">' + turnSplashHTML() + '<div class="side cpu"><div class="sidetag">CPU \u00B7 \uD83D\uDD2E\u00D7' + energyCount("cpu") + ' \u00B7 \uD83C\uDCB4\u00D7' + itemCount("cpu") + ' \u00B7 DECK ' + CL.cpuDeck.length + '</div><div class="frow">' + fighterHTML(cp, true, cpExtra, fxFor("cpu", cp), "cpu") + fighterHTML(cpp, false, CL.lastTag === "cpu" ? " tagout" : "", "", "cpu") + '</div>' + cpuFly + '</div>'
+    + '<div id="clashField" class="field3d' + (CL.lastKO ? ' kofreeze' : (CL.lastHit ? ' shakehit' : '')) + (CL.placing === "me" ? ' placingme' : '') + '">' + turnSplashHTML() + '<div class="side cpu"><div class="sidetag">CPU \u00B7 \uD83D\uDD2E\u00D7' + energyCount("cpu") + ' \u00B7 \uD83C\uDCB4\u00D7' + itemCount("cpu") + ' \u00B7 DECK ' + CL.cpuDeck.length + '</div><div class="frow">' + fighterHTML(cp, true, cpExtra, fxFor("cpu", cp), "cpu") + fighterHTML(cpp, false, CL.lastTag === "cpu" ? " tagout" : "", "", "cpu") + '</div>' + cpuFly + '</div>'
     + '<div class="clashmid"><span class="vsbadge">VS</span><div class="zonelab">CLASH GRID · 3 IN A ROW = ABILITY</div>' + ttHTML() + '<div class="clashnums" id="clashNums"></div>' + intel + scoutHtml + '</div>'
     + '<div class="side me"><div class="sidetag">YOU \u00B7 \uD83D\uDD2E\u00D7' + energyCount("me") + ' \u00B7 \uD83C\uDCB4\u00D7' + itemCount("me") + '</div><div class="frow">' + fighterHTML(me, true, meExtra, fxFor("me", me), "me") + fighterHTML(mp, false, CL.lastTag === "me" ? " tagout" : "", "", "me") + '</div></div></div>'
     + itemHTML()
@@ -7219,6 +7243,7 @@ var me = CL.mine[CL.myActive], mp = CL.mine[1 - CL.myActive];
   if (CL.log && CL.log.length) { if (CL._toastSeen == null) CL._toastSeen = 0; if (CL.log.length > CL._toastSeen) { CL._toastSeen = CL.log.length; clashToast(CL.log[CL.log.length - 1]); } }
   launchStretchPunch();
   launchItemFx();
+  launchArenaFx();
 }
 function launchItemFx(){
   try {
@@ -7247,6 +7272,22 @@ function launchItemFx(){
   } catch (e) {}
 }
 
+function launchArenaFx(){
+  try {
+    if (!CL || !CL.lastHit || !(CL.lastDmg >= 2)) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var defF = CL.lastHit === "me" ? CL.mine[CL.myActive] : CL.cpu[CL.cpuActive];
+    var key = [CL.round, CL.turnNo, CL.lastWin, CL.lastHit, CL.lastDmg, defF ? defF.hits : 0].join("|");
+    if (CL._arenaFxKey === key) return;
+    CL._arenaFxKey = key;
+    requestAnimationFrame(function(){
+      var field = document.getElementById("clashField"); if (!field) return;
+      field.classList.add("arenabig");
+      var flash = document.createElement("div"); flash.className = "arenalightflash"; field.appendChild(flash);
+      setTimeout(function(){ flash.remove(); field.classList.remove("arenabig"); }, 1150);
+    });
+  } catch (e) {}
+}
 function cpuPlan(){
   var a = CL.cpu[CL.cpuActive], p = CL.cpu[1 - CL.cpuActive];
   var plan = { stance: "atk", tag: false };
