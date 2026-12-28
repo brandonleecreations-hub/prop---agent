@@ -1425,6 +1425,32 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}
 .turnbanner{position:relative;overflow:hidden}
 .turnbanner::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.65) 49%,rgba(192,192,192,.35) 55%,transparent 68%);transform:translateX(-130%);animation:silversweepA 1.6s ease-in-out infinite;pointer-events:none}
 @media (prefers-reduced-motion: reduce){.field3d.arenabig,.arenalightflash,.ttcell.fresh,.ttcell.fresh::after,.ttcell.win,.ttcell.win::before,.ttcell.win::after,.turnsplash::after,.turnbanner::after{animation:none!important}}
+
+/* Brandon 2026-12-28: in-game buttons silver/black/white 3D pop futuristic HUD, same as Clash menu + character select */
+.clashpanel .cbtn,#itemPop .cbtn{position:relative;border:2px solid #fff;border-radius:0;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 14px rgba(255,255,255,.5));font-weight:900;letter-spacing:.3px;transition:transform .1s ease,filter .1s ease}
+.clashpanel .cbtn,#itemPop .cbtn:active:not(:disabled){transform:translateY(4px);filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 20px rgba(255,255,255,.85))}
+.clashpanel .cbtn,#itemPop .cbtn.atk{background:linear-gradient(160deg,#ffffff 0%,#d7dce5 38%,#8b94a6 74%,#565e6d 100%);color:#0b0c10;text-shadow:0 1px 0 rgba(255,255,255,.75);box-shadow:inset 0 2px 0 #fff,inset 0 -5px 10px rgba(0,0,0,.38)}
+.clashpanel .cbtn,#itemPop .cbtn.def{background:linear-gradient(160deg,#9aa3b4 0%,#565e6d 42%,#23262e 78%,#050608 100%);color:#fff;text-shadow:0 2px 0 #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -5px 10px rgba(0,0,0,.6)}
+.clashpanel .cbtn,#itemPop .cbtn.tag{background:linear-gradient(160deg,#3a3f4a 0%,#14161c 58%,#050608 100%);color:#e8ecf2;border-color:#d7dce5;text-shadow:0 2px 0 #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+.clashpanel .cbtn,#itemPop .cbtn.endturn{background:linear-gradient(160deg,#6b7484 0%,#2c303a 55%,#0b0c10 100%);color:#c9ced8;border-color:#8b94a6;text-shadow:0 2px 0 #000}
+.clashpanel .cbtn,#itemPop .cbtn.armed{background:linear-gradient(160deg,#ffffff 0%,#c9ced8 40%,#7d8595 100%);color:#0b0c10;border-color:#fff;filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 24px rgba(255,255,255,.95));animation:armedpulse 1s ease-in-out infinite alternate}
+@keyframes armedpulse{from{filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 14px rgba(255,255,255,.6))}to{filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 30px rgba(255,255,255,1))}}
+.clashpanel .cbtn,#itemPop .cbtn.flipred{border-color:#ff8fa3;filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 16px rgba(255,84,112,.75))}
+.clashpanel .cbtn,#itemPop .cbtn.flipblue{border-color:#93c5fd;filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 16px rgba(96,165,250,.75))}
+.clashpanel .cbtn,#itemPop .cbtn:disabled{opacity:.42;filter:grayscale(.9) drop-shadow(0 3px 0 #000);cursor:default}
+.clashpanel .cbtn,#itemPop .cbtn.guidepoint::after{top:1px;color:#0b0c10;text-shadow:0 0 6px #fff}
+.clashpanel .abcard{border:2.5px solid #e8ecf2;border-radius:0;clip-path:polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px);background:linear-gradient(160deg,#f4f6fa 0%,#c9d1de 20%,#5b6472 42%,#14161c 66%,#050608 100%);color:#fff;filter:drop-shadow(0 7px 0 #000) drop-shadow(0 0 16px var(--ab,#fff));box-shadow:inset 0 2px 0 #fff}
+.clashpanel .abcard:active{transform:translateY(4px)}
+.clashpanel .abcard .abnm{color:#0b0c10;background:linear-gradient(180deg,#fff,#aeb8c8);border-radius:4px;padding:2px 4px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.clashpanel .clashresult .clashbig{background:linear-gradient(160deg,#ffffff 0%,#d7dce5 38%,#8b94a6 74%,#565e6d 100%);border:2px solid #fff;color:#0b0c10;border-radius:0;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);filter:drop-shadow(0 8px 0 #000) drop-shadow(0 0 26px rgba(255,255,255,.65));box-shadow:inset 0 2px 0 #fff,inset 0 -5px 10px rgba(0,0,0,.38);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.clashpanel .clashresult .clashbig span{color:#23262e}
+.clashpanel .clashresult .clashbig.menubtn{background:linear-gradient(160deg,#3a3f4a 0%,#14161c 58%,#050608 100%);color:#fff;border-color:#e8ecf2;text-shadow:0 2px 0 #000}
+.clashpanel .clashresult .clashbig.menubtn span{color:#d7dce5}
+.clashpanel .clashresult .clashbig:active{transform:translateY(4px);filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 22px rgba(255,255,255,.9))}
+.clashpanel button[data-clashquit]{background:linear-gradient(160deg,#6b7484 0%,#2c303a 55%,#0b0c10 100%)!important;border:2px solid #d7dce5!important;color:#e8ecf2!important;border-radius:0!important;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 12px rgba(255,255,255,.4));text-shadow:0 2px 0 #000}
+.clashpanel button[data-clashquit]:disabled{opacity:.42;filter:grayscale(.9) drop-shadow(0 3px 0 #000)}
+.clashpanel .guideoff,.clashpanel .guideonbar{background:linear-gradient(160deg,#f2f4f8,#9aa3b4 65%,#565e6d);border:1.5px solid #fff;color:#0b0c10;font-weight:900;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);filter:drop-shadow(0 4px 0 #000) drop-shadow(0 0 10px rgba(255,255,255,.45))}
+@media (prefers-reduced-motion: reduce){.clashpanel .cbtn,#itemPop .cbtn.armed{animation:none}}
 .stretcharm{position:fixed;height:30px;border-radius:999px;z-index:998;pointer-events:none;transform-origin:0 50%;background:linear-gradient(180deg,#f2c184 0%,#e0a458 38%,#b97a35 78%,#8f5a24 100%);border:2px solid rgba(90,50,16,.55);box-shadow:0 14px 18px rgba(0,0,0,.55),0 4px 0 rgba(124,58,237,.45),inset 0 5px 6px rgba(255,255,255,.55),inset 0 -7px 9px rgba(90,50,16,.5)}
 .stretcharm::before{content:"";position:absolute;left:-4px;top:-7px;width:24%;min-width:34px;height:40px;border-radius:14px;background:linear-gradient(180deg,#a78bfa,#7c3aed 55%,#4c1d95);border:2px solid rgba(255,255,255,.35);box-shadow:0 10px 14px rgba(0,0,0,.5),inset 0 4px 5px rgba(255,255,255,.45)}
 .stretchfist{position:fixed;z-index:999;pointer-events:none;font-size:66px;line-height:1;filter:drop-shadow(0 5px 0 rgba(124,58,237,.8)) drop-shadow(0 16px 16px rgba(0,0,0,.7)) drop-shadow(0 0 24px rgba(245,185,66,.95))}
@@ -7190,7 +7216,7 @@ function clashArena(){
     if (CL.phase === "flip") {
     var fl = CL.flip, inner;
     var fguide = guideOn() ? '<div class="guidebar"><span class="gptr">👉</span><span>Call it — tap 🔴 RED or 🔵 BLUE. Winner goes first — but the first player can\'t strike on Turn 1.</span><button class="guideoff" data-guideoff="1">✕ TURN GUIDE OFF</button></div>' : '<button class="guideonbar" data-guideon="1">💡 Turn guide ON</button>';
-    if (!fl) inner = '<div class="coinwrap"><div class="coin3d idle"><div class="coinface red">★<span>RED</span></div><div class="coinface blue">★<span>BLUE</span></div></div></div><div class="clashsub" style="text-align:center">🪙 <b>COIN FLIP</b> — pick a side! Winner goes first — but the first player <b>can\'t strike on Turn 1</b> (item or defend only). The second player can strike right away.</div><div class="clashbtns"><button class="cbtn atk" data-flipcall="red">🔴 RED</button><button class="cbtn def" data-flipcall="blue">🔵 BLUE</button></div>';
+    if (!fl) inner = '<div class="coinwrap"><div class="coin3d idle"><div class="coinface red">★<span>RED</span></div><div class="coinface blue">★<span>BLUE</span></div></div></div><div class="clashsub" style="text-align:center">🪙 <b>COIN FLIP</b> — pick a side! Winner goes first — but the first player <b>can\'t strike on Turn 1</b> (item or defend only). The second player can strike right away.</div><div class="clashbtns"><button class="cbtn atk flipred" data-flipcall="red">🔴 RED</button><button class="cbtn def flipblue" data-flipcall="blue">🔵 BLUE</button></div>';
     else inner = '<div class="coinwrap"><div class="coin3d flipping ' + fl.result + '"><div class="coinface red">★<span>RED</span></div><div class="coinface blue">★<span>BLUE</span></div></div></div><div class="clashsub" style="text-align:center">You picked <b>' + fl.call.toUpperCase() + '</b> — flipping…</div>';
     clashPanel('<div class="clashround">🪙 COIN FLIP — WHO GOES FIRST?</div>' + fguide + '<div class="field3d flipfield">' + inner + '</div><button class="openbtn" data-clashquit="1" style="width:100%;margin-top:8px">Quit battle</button>');
     return;
@@ -7235,8 +7261,8 @@ var me = CL.mine[CL.myActive], mp = CL.mine[1 - CL.myActive];
     + turnBannerHTML()
     + '<div class="clashbtns">'
     + '<button class="cbtn atk' + (phase && g && !atkBroke && !(CL.turnNo === 1 && CL.firstPlayer === "me") ? ' guideglow guidepoint' : '') + '" data-clashact="atk"' + (CL.busy || CL.over || CL.turn !== "me" || atkBroke || (CL.turnNo === 1 && CL.firstPlayer === "me") ? ' disabled' : '') + '>⚔️ ATTACK \uD83D\uDD2E\u00D7' + hitCost(me) + '</button>'
-    + '<button class="cbtn def' + (phase && g && atkBroke && energyCount("me") >= 2 ? ' guideglow guidepoint' : '') + '" data-clashact="def"' + (CL.busy || CL.over || CL.turn !== "me" || energyCount("me") < 2 ? ' disabled' : '') + '>🛡️ DEFEND \uD83D\uDD2E\u00D72</button>'
-    + '<button class="cbtn tag" data-clashact="tag"' + (CL.busy || CL.over || CL.turn !== "me" || CL.tagged || !fAlive(mp) || (CL.turnNo === 1 && CL.firstPlayer === "me") ? ' disabled' : '') + '>🔁 TAG</button>' + '<button class="cbtn def" data-clashact="pass"' + (CL.busy || CL.over || CL.turn !== "me" ? ' disabled' : '') + '>⏭️ END TURN</button>' 
+    + '<button class="cbtn def' + (CL.myDef ? ' armed' : '') + (phase && g && atkBroke && energyCount("me") >= 2 ? ' guideglow guidepoint' : '') + '" data-clashact="def"' + (CL.busy || CL.over || CL.turn !== "me" || energyCount("me") < 2 ? ' disabled' : '') + '>' + (CL.myDef ? '🛡️ ARMED ✓' : '🛡️ DEFEND \uD83D\uDD2E\u00D72') + '</button>'
+    + '<button class="cbtn tag" data-clashact="tag"' + (CL.busy || CL.over || CL.turn !== "me" || CL.tagged || !fAlive(mp) || (CL.turnNo === 1 && CL.firstPlayer === "me") ? ' disabled' : '') + '>🔁 TAG</button>' + '<button class="cbtn def endturn" data-clashact="pass"' + (CL.busy || CL.over || CL.turn !== "me" ? ' disabled' : '') + '>⏭️ END TURN</button>' 
     + '</div>'
     + '<button class="openbtn" data-clashquit="1" style="width:100%;margin-top:8px"' + (CL.busy ? ' disabled' : '') + '>Quit battle</button>'
     );
