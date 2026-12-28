@@ -6525,7 +6525,7 @@ var _koVidOn = false, _koVidTimer = 0, _koVidDone = null;
 function ensureKoVid(){
   if (document.getElementById("koVid")) return;
   var ov = document.createElement("div"); ov.id = "koVid";
-  ov.innerHTML = '<video id="koVidEl" playsinline muted preload="auto"></video><button id="koVidSkip" type="button">SKIP \u25B8</button>';
+  ov.innerHTML = '<video id="koVidEl" playsinline preload="auto"></video><button id="koVidSkip" type="button">SKIP \u25B8</button>';
   document.body.appendChild(ov);
   ov.addEventListener("click", function(){ finishKoVid(); });
 }
@@ -6537,11 +6537,11 @@ function clashKoPlay(ci){
       if (!ov || !v || _koVidOn) { res(); return; }
       _koVidOn = true; _koVidDone = res;
       v.poster = "/api/banners?s=sel" + ci + "&v=1";
-      v.src = "/api/banners?s=kp" + ci + "&v=2";
+      v.src = "/api/banners?s=kp" + ci + "&v=3"; try { v.muted = false; v.volume = 1; } catch (e) {}
       ov.classList.add("open");
       try { v.currentTime = 0; } catch (e) {}
       var p = null; try { p = v.play(); } catch (e) {}
-      if (p && p.catch) p.catch(function(){ setTimeout(function(){ if (!_koVidOn) return; var p2 = null; try { p2 = v.play(); } catch (e) {} if (p2 && p2.catch) p2.catch(function(){ finishKoVid(); }); }, 600); });
+      if (p && p.catch) p.catch(function(){ try { v.muted = true; } catch (e) {} var p2 = null; try { p2 = v.play(); } catch (e) {} if (p2 && p2.catch) p2.catch(function(){ setTimeout(function(){ if (!_koVidOn) return; var p3 = null; try { p3 = v.play(); } catch (e) {} if (p3 && p3.catch) p3.catch(function(){ finishKoVid(); }); }, 600); }); });
       v.onended = function(){ finishKoVid(); };
       clearTimeout(_koVidTimer);
       _koVidTimer = setTimeout(function(){ finishKoVid(); }, 7000);
