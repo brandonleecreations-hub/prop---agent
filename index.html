@@ -1649,6 +1649,70 @@ body.aion [data-ai]{display:block}
 .clashmid .clashlog{font-size:11px;line-height:1.25;margin-top:2px}
 .ttmsg{margin-top:3px}
 
+/* Character select — silver/black/white 3D pop glow (Brandon 2026-12-27) */
+.stepbanner{background:linear-gradient(145deg,#f4f6f9 0%,#c9ced8 34%,#aeb7c6 62%,#7d8595 100%);border:2px solid #ffffff;color:#0b0c10;box-shadow:0 8px 0 #000,0 16px 30px rgba(0,0,0,.65),0 0 26px rgba(255,255,255,.55),inset 0 2px 0 #fff,inset 0 -4px 0 rgba(0,0,0,.45);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.stepbanner .stepn{background:#0b0c10;color:#fff;box-shadow:0 0 12px rgba(255,255,255,.8),inset 0 1px 0 rgba(255,255,255,.5)}
+.stepbanner .stepdim{color:#2c303a}
+.stepbanner .stepdown{color:#0b0c10}
+.stepbanner.done{background:linear-gradient(145deg,#ffffff 0%,#dfe4ec 40%,#c9ced8 72%,#8b94a6 100%);border-color:#fff;color:#0b0c10}
+@keyframes stepglow{0%,100%{box-shadow:0 8px 0 #000,0 16px 30px rgba(0,0,0,.65),0 0 14px rgba(255,255,255,.35),inset 0 2px 0 #fff,inset 0 -4px 0 rgba(0,0,0,.45)}50%{box-shadow:0 8px 0 #000,0 16px 34px rgba(0,0,0,.7),0 0 38px rgba(255,255,255,.9),inset 0 2px 0 #fff,inset 0 -4px 0 rgba(0,0,0,.45)}}
+.pickslot{background:linear-gradient(160deg,#3a3f4a 0%,#14161c 55%,#050608 100%);border:2px dashed #9aa3b4;color:#fff;box-shadow:0 10px 0 #000,0 20px 34px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.8)}
+.pickslot.on{border:2px solid #ffffff;background:linear-gradient(160deg,#eef1f6 0%,#b9c0cd 38%,#565e6d 72%,#101218 100%);color:#0b0c10;box-shadow:0 10px 0 #000,0 22px 40px rgba(0,0,0,.75),0 0 34px rgba(255,255,255,.85),inset 0 2px 0 #fff,inset 0 -6px 12px rgba(0,0,0,.55)}
+.pickslot img{border:2px solid #dfe4ec;box-shadow:0 6px 0 #000,0 0 20px rgba(255,255,255,.55)}
+.pickrole{color:#fff;text-shadow:0 2px 0 #000,0 0 14px rgba(255,255,255,.8);letter-spacing:1.4px}
+.pickslot.on .pickrole{color:#0b0c10;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.picknm{color:inherit;text-shadow:0 2px 0 rgba(0,0,0,.55)}
+.pickslot.on .picknm{text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.pickpw2{color:#e8ecf2 !important;text-shadow:0 1px 0 #000}
+.pickslot.on .pickpw2{color:#14161c !important;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.pickpw3{color:#c9ced8}
+.pickslot.on .pickpw3{color:#23262e}
+.pickempty{color:#c9ced8;font-weight:800}
+.agentpick{background:linear-gradient(160deg,#f2f4f8 0%,#c3c9d4 30%,#9aa3b4 68%,#6e7686 100%);border:2px solid #e8ecf2;color:#0b0c10;box-shadow:0 7px 0 #000,0 16px 28px rgba(0,0,0,.65),inset 0 2px 0 #fff,inset 0 -5px 10px rgba(0,0,0,.5)}
+.agentpick img{border:1.5px solid rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px #000,0 4px 10px rgba(0,0,0,.55)}
+.agentpick span{color:#0b0c10;text-shadow:0 1px 0 rgba(255,255,255,.75)}
+.agentpick:active{transform:perspective(600px) rotateX(0deg) scale(.97)}
+.agentpick.on{border-color:#ffffff;background:linear-gradient(160deg,#ffffff 0%,#eef1f6 34%,#c9ced8 72%,#8b94a6 100%);box-shadow:0 7px 0 #000,0 0 0 3px #fff,0 0 36px rgba(255,255,255,.95),0 20px 36px rgba(0,0,0,.7),inset 0 2px 0 #fff,inset 0 -5px 10px rgba(0,0,0,.45)}
+.agentpick:disabled{opacity:.34;filter:grayscale(.9) brightness(.75)}
+.agentpick .readbtn,.pickslot .readbtn{background:#0b0c10;border:2px solid #e8ecf2;box-shadow:0 4px 0 #000,0 0 14px rgba(255,255,255,.65)}
+.tierchips{color:#e8ecf2}
+.tierchip{background:linear-gradient(160deg,#2c303a,#0b0c10);color:#fff;border:2px solid #c9ced8;box-shadow:0 5px 0 #000,inset 0 1px 0 rgba(255,255,255,.45)}
+.tierchip.on{background:linear-gradient(160deg,#ffffff,#c9ced8 55%,#7d8595);color:#0b0c10;border-color:#fff;box-shadow:0 5px 0 #000,0 0 24px rgba(255,255,255,.9),inset 0 2px 0 #fff}
+.tierchip.blocked{opacity:.4;filter:grayscale(1)}
+.pickposter{border:2px solid #e8ecf2;box-shadow:0 10px 0 #000,0 0 30px rgba(255,255,255,.55)}
+@keyframes pickglow{0%,100%{box-shadow:0 10px 0 #000,0 0 18px rgba(255,255,255,.4);transform:scale(1)}50%{box-shadow:0 10px 0 #000,0 0 40px rgba(255,255,255,.9);transform:scale(1.012)}}
+@keyframes slotglow{0%,100%{box-shadow:0 10px 0 #000,0 20px 34px rgba(0,0,0,.7),0 0 18px rgba(255,255,255,.5),inset 0 2px 0 #fff,inset 0 -6px 12px rgba(0,0,0,.55)}50%{box-shadow:0 10px 0 #000,0 22px 40px rgba(0,0,0,.75),0 0 44px rgba(255,255,255,1),inset 0 2px 0 #fff,inset 0 -6px 12px rgba(0,0,0,.55)}}
+button[data-clashfight]{background:linear-gradient(160deg,#ffffff 0%,#d7dce5 36%,#aeb7c6 72%,#7d8595 100%) !important;border:2px solid #ffffff !important;color:#0b0c10 !important;box-shadow:0 9px 0 #000,0 20px 38px rgba(0,0,0,.7),0 0 32px rgba(255,255,255,.75),inset 0 2px 0 #fff,inset 0 -5px 10px rgba(0,0,0,.45);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+button[data-clashfight]:disabled{opacity:.45;box-shadow:0 9px 0 #000,inset 0 2px 0 #fff}
+@keyframes fightpulse{0%,100%{box-shadow:0 9px 0 #000,0 18px 34px rgba(0,0,0,.65),0 0 20px rgba(255,255,255,.5),inset 0 2px 0 #fff}50%{box-shadow:0 9px 0 #000,0 22px 42px rgba(0,0,0,.75),0 0 48px rgba(255,255,255,1),inset 0 2px 0 #fff}}
+#pickPop .ppbox{background:radial-gradient(120% 130% at 50% 0%,#4a505e 0%,#14161c 58%,#050608 100%);border:2px solid #e8ecf2;box-shadow:0 12px 0 #000,0 28px 54px rgba(0,0,0,.75),0 0 38px rgba(255,255,255,.6),inset 0 2px 0 rgba(255,255,255,.55)}
+#pickPop .ppttl{color:#fff;text-shadow:0 3px 0 #000,0 0 22px rgba(255,255,255,.85)}
+#pickPop .ppsub{color:#d7dce5}
+#pickPop .ppx{border:2px solid #e8ecf2;background:linear-gradient(160deg,#f2f4f8,#7d8595);color:#0b0c10;box-shadow:0 4px 0 #000,0 0 16px rgba(255,255,255,.7)}
+#pickPop .ppcard.cur .tiercard{box-shadow:0 0 0 3px #ffffff,0 0 38px rgba(255,255,255,.95),0 18px 34px rgba(0,0,0,.7)}
+#pickPop .ppcurtag{background:#ffffff;color:#0b0c10;box-shadow:0 0 18px rgba(255,255,255,.95)}
+#pickPop .ppopentag{background:linear-gradient(160deg,#ffffff,#aeb7c6);color:#0b0c10;box-shadow:0 0 16px rgba(255,255,255,.85)}
+#pickPop .pplocktag{background:#0b0c10;color:#fff;border:1.5px solid #e8ecf2;box-shadow:0 0 14px rgba(255,255,255,.55)}
+#pickPop .ppblocktag{background:#23262e;color:#d7dce5;border:1.5px solid #9aa3b4}
+#pickPop .ppzoom{border:2px solid #e8ecf2;background:rgba(5,6,8,.92);box-shadow:0 4px 0 #000,0 0 14px rgba(255,255,255,.6)}
+@media (prefers-reduced-motion: reduce){.stepbanner,.pickposter,.pickslot.on{animation:none}}
+/* Clash home/menu + select panel — silver/black/white 3D pop glow (Brandon 2026-12-27) */
+.clashpanel.startbg.menufit,.clashpanel.silverpick{background:linear-gradient(155deg,#eef1f6 0%,#9aa3b4 26%,#2c303a 58%,#050608 100%);border:2px solid #ffffff;box-shadow:0 24px 60px rgba(0,0,0,.75),0 0 40px rgba(255,255,255,.55),inset 0 2px 0 rgba(255,255,255,.7)}
+.clashpanel.silverpick{background:radial-gradient(130% 100% at 50% 0%,#c9ced8 0%,#565e6d 34%,#14161c 68%,#050608 100%)}
+.clashpanel.menufit .clashbgspace{border-bottom:3px solid #ffffff;box-shadow:0 14px 30px rgba(0,0,0,.65),0 0 30px rgba(255,255,255,.6)}
+.clashpanel.menufit .clashsub{background:#0b0c10;color:#fff;border:1.5px solid #e8ecf2;border-radius:999px;padding:7px 12px;font-weight:800;box-shadow:0 6px 0 #000,0 0 22px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.5);text-shadow:0 2px 0 #000}
+.clashpanel.menufit .clashbig{background:linear-gradient(160deg,#ffffff 0%,#d7dce5 36%,#8b94a6 72%,#565e6d 100%);border:2px solid #ffffff;color:#0b0c10;border-radius:16px;box-shadow:0 9px 0 #000,0 20px 38px rgba(0,0,0,.7),0 0 30px rgba(255,255,255,.7),inset 0 2px 0 #fff,inset 0 -5px 10px rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.clashpanel.menufit .clashbig span{color:#23262e}
+.clashpanel.menufit .clashbig.pvp{background:linear-gradient(160deg,#3a3f4a 0%,#14161c 58%,#050608 100%);border:2px solid #e8ecf2;color:#fff;box-shadow:0 9px 0 #000,0 20px 38px rgba(0,0,0,.75),0 0 30px rgba(255,255,255,.55),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 2px 0 #000}
+.clashpanel.menufit .clashbig.pvp span{color:#d7dce5}
+.clashpanel.menufit .clashbig.gold{background:linear-gradient(160deg,#ffffff,#c9ced8 55%,#7d8595);border-color:#fff;color:#0b0c10;box-shadow:0 9px 0 #000,0 0 34px rgba(255,255,255,.85),inset 0 2px 0 #fff}
+.clashpanel.menufit .clashbig.gold span{color:#23262e}
+.clashpanel.menufit .clashbig:active{box-shadow:0 4px 0 #000,0 10px 22px rgba(0,0,0,.65),0 0 22px rgba(255,255,255,.7),inset 0 1px 0 #fff}
+.clashpanel.menufit .clashmeta{color:#e8ecf2;text-shadow:0 2px 0 #000}
+.clashpanel.menufit .clashmeta b{color:#ffffff;text-shadow:0 0 14px rgba(255,255,255,.9)}
+.clashpanel.menufit .openbtn,.clashpanel.silverpick .openbtn{background:linear-gradient(160deg,#f2f4f8,#9aa3b4 65%,#565e6d);border:2px solid #ffffff;color:#0b0c10;font-weight:900;box-shadow:0 6px 0 #000,0 0 20px rgba(255,255,255,.55),inset 0 2px 0 #fff;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.clashpanel.menufit .clashhelp{color:#e8ecf2;border:1.5px solid #e8ecf2;background:rgba(5,6,8,.78);box-shadow:0 8px 0 #000,0 0 22px rgba(255,255,255,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+.clashpanel.menufit .clashhelp summary{color:#ffffff;text-shadow:0 2px 0 #000,0 0 14px rgba(255,255,255,.7)}
 /* Ticket Tracker tab — 3D pop glow */
 #view-ticket{padding-bottom:110px}.tt-head{text-align:center;margin:8px 0 16px}.tt-title{font-size:34px;font-weight:950;font-style:italic;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #4c1d95,0 0 28px #a855f7}.tt-money{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;font-weight:950;box-shadow:0 8px 0 #14532d,0 0 28px #22c55e88}.tt-upload{display:block;text-align:center;padding:18px;border-radius:24px;background:linear-gradient(145deg,#4c1d95,#1e1b4b);border:1px solid #c4b5fd88;color:#fff;font-weight:950;box-shadow:0 12px 0 #020617,0 0 30px #7c3aed66;cursor:pointer}.tt-upload small{display:block;margin-top:5px;color:#ddd6fe;font-weight:750}.tt-msg{text-align:center;color:#e9d5ff;font-weight:800;margin:12px 0}.tt-leg{position:relative;margin:16px 0;padding:18px;border-radius:26px;background:linear-gradient(145deg,#312e81e8,#0f172ae8 55%,#020617f2);border:1px solid #a78bfa77;box-shadow:0 14px 0 #020617,0 22px 38px #000a,inset 0 1px 0 #fff7;transform:perspective(800px) rotateX(2deg);overflow:hidden;color:#fff}.tt-game{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:950;margin-bottom:14px}.tt-clock{padding:6px 10px;border-radius:999px;background:#334155;font-size:12px;white-space:nowrap}.tt-clock.live{background:#ef4444;box-shadow:0 0 18px #ef4444}.tt-clock.final{background:#16a34a;box-shadow:0 0 18px #22c55e}.tt-row{display:flex;justify-content:space-between;gap:14px}.tt-name{font-size:24px;font-weight:950;line-height:1.05;text-shadow:0 3px 0 #0009}.tt-meta{color:#cbd5e1;font-weight:750;margin-top:5px}.tt-line{text-align:right;min-width:112px;padding:10px;border-radius:18px;background:#020617aa;border:1px solid #a78bfa77;box-shadow:inset 0 0 18px #7c3aed55}.tt-line b{font-size:25px;color:#e9d5ff;text-shadow:0 0 14px #a855f7}.tt-line span{display:block;color:#cbd5e1;font-size:11px;font-weight:850;text-transform:uppercase}.tt-current{display:flex;align-items:end;gap:10px;margin-top:16px}.tt-current b{font-size:48px;line-height:.9;text-shadow:0 4px 0 #312e81,0 0 24px #818cf8}.tt-current span{color:#e2e8f0;font-weight:850;padding-bottom:5px}.tt-bar{height:18px;margin-top:12px;border-radius:999px;background:#020617;box-shadow:inset 0 3px 8px #000;overflow:hidden}.tt-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#06b6d4,#a855f7,#ec4899);box-shadow:0 0 20px #a855f7;transition:width .7s}.tt-fill.hit{background:linear-gradient(90deg,#22c55e,#a3e635);box-shadow:0 0 24px #22c55e}.tt-fill.miss{background:linear-gradient(90deg,#f59e0b,#ef4444);box-shadow:0 0 24px #ef4444}.tt-status{margin-top:12px;font-weight:950}.tt-status.hit{color:#86efac;text-shadow:0 0 14px #22c55e}.tt-status.live{color:#fde68a}.tt-status.miss{color:#fca5a5}.tt-detail{color:#cbd5e1;font-weight:700;margin-top:5px;font-size:14px}.tt-updated{text-align:center;color:#94a3b8;font-weight:700;margin-top:18px}
 
@@ -6397,7 +6461,7 @@ function ensureClashIntro(){
   if (document.getElementById("clashIntro")) return;
   var el = document.createElement("div");
   el.id = "clashIntro";
-  el.innerHTML = '<video id="clashIntroVid" src="/api/banners?s=clashintro&v=7" playsinline preload="none"></video><button id="clashIntroSkip" type="button">SKIP \u25B8</button>';
+  el.innerHTML = '<video id="clashIntroVid" src="/api/banners?s=clashintro&v=6" playsinline preload="none"></video><button id="clashIntroSkip" type="button">SKIP \u25B8</button>';
   document.body.appendChild(el);
   el.querySelector("#clashIntroVid").addEventListener("ended", function(){ finishClashIntro(true); });
   el.querySelector("#clashIntroVid").addEventListener("error", function(){ finishClashIntro(true); });
@@ -6549,7 +6613,7 @@ function finishRefStart(){
   if (ov) ov.classList.remove("open");
 }
 function closeClash(){ if (LOB) pvpLobbyCleanup(); if (CL && CL.mode === "pvp") { pvpPollStop(); if (CL.pvp.stage === "battle" && !CL.over) { CL.pvp.finSent = true; pvpSendFinal(false); var bb = battlesGet(); bb.l = (bb.l || 0) + 1; lsSet("pa_battles", bb); lsSet("pa_clash_last", Date.now()); cloudSave(); } } var p = $("clashPop"); if (p) p.classList.remove("open"); if (CL && CL.ttResolve) CL.ttResolve(-1); if (CL && CL.abResolve) CL.abResolve(""); musicStop(); closeZoom(); closeItemView(); closePickPop(); CL = null; renderClash(); renderPacks(); }
-function clashPanel(html){ var p = $("clashPanel"); if (p) { p.classList.remove("startbg"); p.classList.remove("menufit"); p.innerHTML = html; p.scrollTop = 0; } }
+function clashPanel(html){ var p = $("clashPanel"); if (p) { p.classList.remove("startbg"); p.classList.remove("menufit"); p.classList.remove("silverpick"); p.innerHTML = html; p.scrollTop = 0; } }
 function clashMenu(){
   CL = null;
   musicSetMode("menu");
@@ -6693,6 +6757,7 @@ function clashPickRender(){
     + '<div class="pickslots">' + slots + '</div>' + grid + tiers
     + '<button class="clashbig gold' + (ready ? ' ready' : '') + '" data-clashfight="1"' + (ready ? '' : ' disabled') + '>🥊 FIGHT!<span>' + (ready ? 'Your pair is ready' : 'Pick both fighters first') + '</span></button>'
     + '<button class="openbtn" data-clashmenu="1" style="width:100%;margin-top:8px">← Back</button>' + '<div class="pickposter"><img src="' + (PICKSHOW ? "/api/banners?s=sel" + PICKSHOW + "&v=1" : "/api/banners?s=clashbg&v=1") + '" alt="Agent Clash"></div>');
+  var cp3 = $("clashPanel"); if (cp3) cp3.classList.add("silverpick");
 }
 var LADDER_TIERS = [[0, 1], [0, 2], [1, 2], [0, 3], [1, 3], [2, 3], [2, 3]];
 function clashCpuPair(){
