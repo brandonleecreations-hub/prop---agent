@@ -1308,17 +1308,6 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}
 @keyframes fistglowA{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}35%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
 .hitburst{position:absolute;inset:8% 4%;border-radius:50%;z-index:5;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(255,84,112,.65) 36%,rgba(229,72,77,.28) 58%,transparent 72%);animation:hitburstA .6s ease-out forwards}
 @keyframes hitburstA{0%{transform:scale(.35);opacity:0}30%{opacity:1}100%{transform:scale(1.35);opacity:0}}
-.fcard.hitshake{animation-delay:.42s;animation-fill-mode:both}
-.fcard.active img.imgflinch{animation-delay:.42s;animation-fill-mode:both}
-.dmgfloat{animation-delay:.42s;animation-fill-mode:both}
-.hitburst{animation-delay:.42s;animation-fill-mode:both}
-.fxpop.shield{animation-delay:.42s;animation-fill-mode:both}
-.stretcharm{position:fixed;height:30px;border-radius:999px;z-index:998;pointer-events:none;transform-origin:0 50%;background:linear-gradient(180deg,#f2c184 0%,#e0a458 38%,#b97a35 78%,#8f5a24 100%);border:2px solid rgba(90,50,16,.55);box-shadow:0 14px 18px rgba(0,0,0,.55),0 4px 0 rgba(124,58,237,.45),inset 0 5px 6px rgba(255,255,255,.55),inset 0 -7px 9px rgba(90,50,16,.5)}
-.stretcharm::before{content:"";position:absolute;left:-4px;top:-7px;width:24%;min-width:34px;height:40px;border-radius:14px;background:linear-gradient(180deg,#a78bfa,#7c3aed 55%,#4c1d95);border:2px solid rgba(255,255,255,.35);box-shadow:0 10px 14px rgba(0,0,0,.5),inset 0 4px 5px rgba(255,255,255,.45)}
-.stretchfist{position:fixed;z-index:999;pointer-events:none;font-size:66px;line-height:1;filter:drop-shadow(0 5px 0 rgba(124,58,237,.8)) drop-shadow(0 16px 16px rgba(0,0,0,.7)) drop-shadow(0 0 24px rgba(245,185,66,.95))}
-.stretchburst{position:fixed;z-index:999;pointer-events:none;font-size:96px;line-height:1;filter:drop-shadow(0 0 26px rgba(245,185,66,.95)) drop-shadow(0 14px 16px rgba(0,0,0,.65))}
-.fcard.fistimpact{animation:fistImpactShake .45s ease}
-@keyframes fistImpactShake{15%,45%,75%{transform:translateX(-7px) rotate(-3deg) scale(1.04)}30%,60%,90%{transform:translateX(7px) rotate(3deg) scale(1.04)}}
 @media (prefers-reduced-motion: reduce){ .fxpop,.hitburst{animation:none} }
 .fcpw.spent{opacity:.45}
 .pips{flex-wrap:wrap}
@@ -6394,7 +6383,7 @@ function ensureClashIntro(){
   if (document.getElementById("clashIntro")) return;
   var el = document.createElement("div");
   el.id = "clashIntro";
-  el.innerHTML = '<video id="clashIntroVid" src="/api/banners?s=clashintro&v=3" playsinline preload="none"></video><button id="clashIntroSkip" type="button">SKIP \u25B8</button>';
+  el.innerHTML = '<video id="clashIntroVid" src="/api/banners?s=clashintro&v=4" playsinline preload="none"></video><button id="clashIntroSkip" type="button">SKIP \u25B8</button>';
   document.body.appendChild(el);
   el.querySelector("#clashIntroVid").addEventListener("ended", function(){ finishClashIntro(true); });
   el.querySelector("#clashIntroVid").addEventListener("error", function(){ finishClashIntro(true); });
@@ -6527,7 +6516,7 @@ function refStartPlay(){
     var ov = $("refStart"), v = $("refStartVid");
     if (!ov || !v) return;
     _refStartOn = true;
-    v.src = "/api/banners?s=refstart&v=1";
+    v.src = "/api/banners?s=refstart&v=2";
     ov.classList.add("open");
     try { v.currentTime = 0; } catch (e) {}
     var p = null;
@@ -6865,65 +6854,8 @@ function fighterHTML(f, active, extra, fx, side){
     + '<div class="fcst" style="color:' + t.color + '">' + t.name + ' ' + "★".repeat(f.ti + 1) + '</div>'
     + '<div class="fcpw' + ((f.used.pwr || f.used.hail || f.used.island) ? ' spent' : '') + '">⚡ ' + POWERS[f.ci - 1].name + ((f.used.pwr || f.used.hail || f.used.island) ? ' · USED' : '') + '</div><div class="fcatk">\uD83D\uDCA5 DMG ' + dmgOf(f) + ' · \u2764\uFE0F ' + (lifeOf(f) - f.hits) + '/' + lifeOf(f) + ' · cost \u00D7' + hitCost(f) + '</div>' + pipsHTML(f)
     + (fAlive(f) ? '' : '<div class="kotag">ELIMINATED</div>')
-    + (fx === "pain" ? '<div class="hitburst"></div><div class="facepop">\uD83D\uDE16</div>' : (fx === "smug" ? '<div class="fxpop shield">\uD83D\uDEE1\uFE0F</div><div class="facepop">\uD83D\uDE0F</div>' : (fx === "ko" ? '<div class="facepop ko">\uD83D\uDE35</div>' : (fx === "rage" ? '<div class="facepop">\uD83D\uDE24</div>' : (fx === "tag" ? '<div class="facepop">\uD83E\uDD29</div>' : ''))))) + (fx === "pain" && CL.lastDmg ? '<div class="dmgfloat">-' + CL.lastDmg + '</div>' : '') + (CL.lastKO === f ? '<div class="kofloat">KO!</div>' : '')
+    + (fx === "pain" ? '<div class="hitburst"></div><div class="facepop">\uD83D\uDE16</div>' : (fx === "smug" ? '<div class="fxpop shield">\uD83D\uDEE1\uFE0F</div><div class="facepop">\uD83D\uDE0F</div>' : (fx === "ko" ? '<div class="facepop ko">\uD83D\uDE35</div>' : (fx === "rage" ? '<div class="fxpop atkfist ' + (side === "cpu" ? "dn" : "up") + '">\uD83D\uDC4A</div><div class="facepop">\uD83D\uDE24</div>' : (fx === "tag" ? '<div class="facepop">\uD83E\uDD29</div>' : ''))))) + (fx === "pain" && CL.lastDmg ? '<div class="dmgfloat">-' + CL.lastDmg + '</div>' : '') + (CL.lastKO === f ? '<div class="kofloat">KO!</div>' : '')
     + '</div>';
-}
-function launchStretchPunch(){
-  try {
-    if (!CL || !CL.lastWin || !(CL.lastHit || CL.lastBlock)) return;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var defSide = CL.lastHit || CL.lastBlock;
-    var defF = defSide === "me" ? CL.mine[CL.myActive] : CL.cpu[CL.cpuActive];
-    var key = [CL.round, CL.turnNo, CL.lastWin, defSide, CL.lastDmg || 0, defF ? defF.hits : 0].join("|");
-    if (CL._punchKey === key) return;
-    CL._punchKey = key;
-    requestAnimationFrame(function(){
-      var atkEl = document.querySelector(".side." + CL.lastWin + " .fcard.active");
-      var defEl = document.querySelector(".side." + defSide + " .fcard.active");
-      if (!atkEl || !defEl || !document.body) return;
-      var a = atkEl.getBoundingClientRect(), d = defEl.getBoundingClientRect();
-      var ax = a.left + a.width / 2, ay = a.top + a.height * 0.42;
-      var dx = d.left + d.width / 2, dy = d.top + d.height * 0.42;
-      var dist = Math.hypot(dx - ax, dy - ay), ang = Math.atan2(dy - ay, dx - ax) * 180 / Math.PI;
-      var arm = document.createElement("div"); arm.className = "stretcharm";
-      arm.style.left = ax + "px"; arm.style.top = (ay - 15) + "px"; arm.style.width = dist + "px";
-      document.body.appendChild(arm);
-      var fist = document.createElement("div"); fist.className = "stretchfist"; fist.textContent = "\uD83D\uDC4A";
-      fist.style.left = ax + "px"; fist.style.top = ay + "px";
-      document.body.appendChild(fist);
-      var T = 840;
-      arm.animate([
-        { transform: "rotate(" + ang + "deg) scaleX(0)", opacity: 1, offset: 0 },
-        { transform: "rotate(" + ang + "deg) scaleX(.55)", opacity: 1, offset: .34 },
-        { transform: "rotate(" + ang + "deg) scaleX(1.05)", opacity: 1, offset: .52 },
-        { transform: "rotate(" + ang + "deg) scaleX(.96)", opacity: 1, offset: .63 },
-        { transform: "rotate(" + ang + "deg) scaleX(1)", opacity: 1, offset: .72 },
-        { transform: "rotate(" + ang + "deg) scaleX(0)", opacity: 0, offset: 1 }
-      ], { duration: T, easing: "cubic-bezier(.22,.9,.32,1)", fill: "forwards" });
-      var mx = ax + (dx - ax) * .55, my = ay + (dy - ay) * .55 - 26;
-      fist.animate([
-        { transform: "translate(-50%,-50%) scale(.35) rotate(-24deg)", opacity: 0, offset: 0 },
-        { transform: "translate(calc(-50% + " + (mx - ax) + "px),calc(-50% + " + (my - ay) + "px)) scale(1.15) rotate(10deg)", opacity: 1, offset: .34 },
-        { transform: "translate(calc(-50% + " + (dx - ax) + "px),calc(-50% + " + (dy - ay) + "px)) scale(1.65) rotate(-7deg)", opacity: 1, offset: .52 },
-        { transform: "translate(calc(-50% + " + (dx - ax) + "px),calc(-50% + " + (dy - ay) + "px)) scale(1.35) rotate(4deg)", opacity: 1, offset: .72 },
-        { transform: "translate(-50%,-50%) scale(.4) rotate(-18deg)", opacity: 0, offset: 1 }
-      ], { duration: T, easing: "cubic-bezier(.22,.9,.32,1)", fill: "forwards" });
-      setTimeout(function(){
-        var burst = document.createElement("div"); burst.className = "stretchburst"; burst.textContent = "\uD83D\uDCA5";
-        burst.style.left = dx + "px"; burst.style.top = dy + "px";
-        document.body.appendChild(burst);
-        burst.animate([
-          { transform: "translate(-50%,-50%) scale(.3) rotate(-16deg)", opacity: 0 },
-          { transform: "translate(-50%,-50%) scale(1.35) rotate(10deg)", opacity: 1, offset: .4 },
-          { transform: "translate(-50%,-50%) scale(1.7) rotate(18deg)", opacity: 0 }
-        ], { duration: 420, easing: "ease-out", fill: "forwards" });
-        setTimeout(function(){ burst.remove(); }, 460);
-        var liveDef = document.querySelector(".side." + defSide + " .fcard.active");
-        if (liveDef) { liveDef.classList.add("fistimpact"); setTimeout(function(){ liveDef.classList.remove("fistimpact"); }, 480); }
-      }, 437);
-      setTimeout(function(){ arm.remove(); fist.remove(); }, T + 60);
-    });
-  } catch (e) {}
 }
 function clashArena(){
   if (CL && CL.over && CL._resultShown) return;
@@ -6981,7 +6913,6 @@ var me = CL.mine[CL.myActive], mp = CL.mine[1 - CL.myActive];
     + '<button class="openbtn" data-clashquit="1" style="width:100%;margin-top:8px"' + (CL.busy ? ' disabled' : '') + '>Quit battle</button>'
     );
   if (CL.log && CL.log.length) { if (CL._toastSeen == null) CL._toastSeen = 0; if (CL.log.length > CL._toastSeen) { CL._toastSeen = CL.log.length; clashToast(CL.log[CL.log.length - 1]); } }
-  launchStretchPunch();
 }
 
 function cpuPlan(){
