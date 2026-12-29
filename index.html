@@ -6354,7 +6354,7 @@ function clashLbHtml(){
   var koName = (typeof CHARNAMES !== "undefined" && CHARNAMES[koCi - 1]) || "AGENT";
   var slides = [
     {rank:"#1 · 🏀 NBA", tag:"NBA · OFFICIAL YOUTUBE PLAYLIST", head:"NBA'S TOP PLAYS OF THE WEEK", sub:"Best of the week from the official NBA channel — playlist updates weekly, newest week first.", ytList:"PLNVdBHmRKJuM", thumb:"11SZH50s8dY"},
-    {rank:"#2 · 🏈 NFL", tag:"NFL · OFFICIAL YOUTUBE · WEEK 16", head:"TOP 15 PLAYS OF WEEK 16", sub:"Official NFL channel — Week 16's biggest plays, posted Dec 29, 2026.", yt:"YbcbPxSO3p0"},
+    {rank:"#2 · 🏈 NFL", tag:"NFL ON ESPN · WEEK 16", head:"WEEK 16 HARDEST-HITTING PLAYS", sub:"Official NFL on ESPN — the Bust That segment with Week 16's hardest-hitting plays, posted Dec 28, 2026.", yt:"Ny2Rbao0yew", start:386},
     {rank:"#3 · 🥊 UFC", tag:"UFC · OFFICIAL YOUTUBE · 4.26M VIEWS", head:"GREATEST KNOCKOUTS OF 2026", sub:"Official UFC channel — the year\u2019s biggest knockouts and TKOs in one reel, posted Dec 14, 2026.", yt:"0zwSyGgYq3o"},
     {rank:"#4 · ⚽ PREMIER LEAGUE", tag:"PREMIER LEAGUE · OFFICIAL YOUTUBE · MATCHWEEK 17", head:"EVERY GOAL FROM MATCHWEEK 17", sub:"Official Premier League channel — every festive-fixture goal.", yt:"q2NAxZXM52w"}
   ];
@@ -6362,7 +6362,7 @@ function clashLbHtml(){
     var media;
     if (sl.poster) media = '<div class="hlmedia hlposter" data-hlclash="1"><img src="/api/banners?s=clashposter&v=2" alt="Agent Clash Card Game — tap to play"></div>';
     else if (sl.ko) media = '<div class="hlmedia"><video data-hlvid="ko" poster="/api/banners?s=sel' + sl.ko + '&v=1" src="/api/banners?s=kp' + sl.ko + '&v=4" muted loop playsinline preload="metadata"></video><button class="hlsound" data-hlsound="1" type="button">🔊 Sound</button></div>';
-    else media = '<div class="hlmedia" data-hlyt="' + (sl.ytList ? "list:" + sl.ytList : sl.yt) + '"><img class="hlthumb" loading="lazy" src="https://i.ytimg.com/vi/' + (sl.yt || sl.thumb) + '/hqdefault.jpg" alt=""><div class="hloverlay"><div class="hlrank">' + esc(sl.rank || "") + '</div><div class="hlohead">' + esc(sl.head) + '</div></div><button class="hlsound" data-hlsound="1" type="button">🔊 Sound</button></div>';
+    else media = '<div class="hlmedia" data-hlyt="' + (sl.ytList ? "list:" + sl.ytList : sl.yt + (sl.start ? "@" + sl.start : "")) + '"><img class="hlthumb" loading="lazy" src="https://i.ytimg.com/vi/' + (sl.yt || sl.thumb) + '/hqdefault.jpg" alt=""><div class="hloverlay"><div class="hlrank">' + esc(sl.rank || "") + '</div><div class="hlohead">' + esc(sl.head) + '</div></div><button class="hlsound" data-hlsound="1" type="button">🔊 Sound</button></div>';
     var btn = sl.poster ? '<button class="hlbtn" data-hlclash="1" type="button">▶ PLAY AGENT CLASH</button>' : '';
     return '<div class="hlslide' + (i === 0 ? " on" : "") + '" data-hlslide="' + i + '">' + media + '<div class="hlcap"><div class="hltag">' + esc(sl.tag) + '</div><div class="hlhead">' + esc(sl.head) + '</div><div class="hlsub">' + esc(sl.sub) + '</div>' + btn + '</div></div>';
   }).join("");
@@ -6388,7 +6388,7 @@ function clashLbHtml(){
             var key = holder.getAttribute("data-hlyt");
             var src = key.indexOf("list:") === 0
               ? "https://www.youtube-nocookie.com/embed/videoseries?list=" + key.slice(5) + "&autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=" + encodeURIComponent(location.origin)
-              : "https://www.youtube-nocookie.com/embed/" + key + "?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+              : "https://www.youtube-nocookie.com/embed/" + key.split("@")[0] + "?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1" + (key.indexOf("@") > 0 ? "&start=" + key.split("@")[1] : "") + "&origin=" + encodeURIComponent(location.origin);
             frame = document.createElement("iframe");
             frame.title = "Weekly top plays video";
             frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
