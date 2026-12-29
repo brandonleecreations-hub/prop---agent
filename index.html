@@ -2236,7 +2236,7 @@ var LEAGUES = [
    BY LEAGUE inside it. Each league is its own entry so scoreboard
    caches, game cards and Game Centers resolve per league. */
 var SOCCER_LEAGUES = [
-  {key:"epl",       label:"EPL Premier League",sport:"soccer", league:"eng.1",          cats:[]},
+  {key:"epl",       label:"Premier League",sport:"soccer", league:"eng.1",          cats:[]},
   {key:"efl",       label:"EFL Championship", sport:"soccer", league:"eng.2",          cats:[]},
   {key:"laliga",    label:"La Liga",          sport:"soccer", league:"esp.1",          cats:[]},
   {key:"bundesliga",label:"Bundesliga",       sport:"soccer", league:"ger.1",          cats:[]},
@@ -10456,7 +10456,7 @@ function tnWatchBtn(ev, st){
 }
 function tnCard(ev){
   if (ev._tnTourn){
-    return '<div class="tnm darkbox"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mut);margin-bottom:4px"><span>TENNIS' + (ev._tour ? " · " + esc(ev._tour) : "") + '</span><span>' + esc(pfTnWhen(ev.date)) + '</span></div><div style="font-weight:800;color:#fff;font-size:14px">🎾 ' + esc(ev._tname || "") + '</div>' + (ev._group ? '<div class="note" style="margin-top:4px">' + esc(ev._group) + ' · draw/matches appear here when ESPN posts them</div>' : "") + tnWatchBtn(ev, { state: "pre" }) + '</div>';
+    return '<div class="tnm darkbox"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mut);margin-bottom:4px"><span>' + esc(ev._tname || "") + (ev._tour ? " · " + esc(ev._tour) : "") + '</span><span>' + esc(pfTnWhen(ev.date)) + '</span></div>' + (ev._group ? '<div class="note">' + esc(ev._group) + '</div>' : "") + tnWatchBtn(ev, { state: "pre" }) + '</div>';
   }
   var c = (ev.competitions || [])[0] || {};
   var st = (c.status && c.status.type) || {};
@@ -10467,12 +10467,10 @@ function tnCard(ev){
     if (x.athlete && x.athlete.displayName) nm = '<span data-player="' + esc(x.athlete.displayName) + '" data-league="tennis" style="cursor:pointer;text-decoration:underline dotted">' + nm + '</span>';
     var pic = aid ? '<img src="https://a.espncdn.com/i/headshots/tennis/players/full/' + esc(String(aid)) + '.png" alt="" width="26" height="26" loading="lazy" style="border-radius:50%;object-fit:cover;vertical-align:-7px;margin-right:6px;background:linear-gradient(135deg,#3b1470,#1b1030)" onerror="this.remove()">' : "";
     var flag = (x.athlete && x.athlete.flag && x.athlete.flag.href) ? '<img src="' + esc(x.athlete.flag.href) + '" alt="" width="16" height="16" loading="lazy" style="vertical-align:-3px;margin-right:5px" onerror="this.remove()">' : "";
-    var seed = x.curatedRank && x.curatedRank.current ? ' <span style="color:var(--mut)">[' + esc(String(x.curatedRank.current)) + ']</span>' : "";
-    return '<div class="tnrow"><span style="' + (x.winner ? "font-weight:800;color:#fff" : "color:#c9c9d6") + '">' + pic + flag + nm + seed + '</span><span class="tnsets">' + esc(sets) + '</span></div>';
+    return '<div class="tnrow"><span style="' + (x.winner ? "font-weight:800;color:#fff" : "color:#c9c9d6") + '">' + pic + flag + nm + '</span><span class="tnsets">' + esc(sets) + '</span></div>';
   }).join("");
-  var when = st.state === "in" ? '<span style="color:#ff5d7a;font-weight:800">LIVE' + (st.detail && st.detail !== "In Progress" ? " · " + esc(st.detail) : "") + '</span>' : (st.state === "post" ? "Final" : esc(pfTnWhen(ev.date)));
-  var meta = [ev._group, ev._round, ev._court].filter(Boolean).join(" · ");
-  return '<div class="tnm darkbox"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mut);margin-bottom:4px"><span>' + esc(ev._tname || "") + (ev._tour ? " · " + esc(ev._tour) : "") + '</span><span>' + when + '</span></div>' + rows + (meta ? '<div class="note" style="margin-top:4px">' + esc(meta) + '</div>' : "") + tnWatchBtn(ev, st) + '</div>';
+  var when = st.state === "in" ? '<span style="color:#ff5d7a;font-weight:800">LIVE</span>' : (st.state === "post" ? "Final" : esc(pfTnWhen(ev.date)));
+  return '<div class="tnm darkbox"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mut);margin-bottom:4px"><span>' + esc(ev._tname || "") + (ev._tour ? " · " + esc(ev._tour) : "") + '</span><span>' + when + '</span></div>' + rows + tnWatchBtn(ev, st) + '</div>';
 }
 /* ===== UFC / MMA: fights flattened from event cards, organized by
    weight-class pills, plus a Next Fight Cards section (Brandon 2026-11-21) ===== */
@@ -10655,13 +10653,12 @@ function mmaRerender(){
   if (window._homeSport === "mma" && window._view === "home"){ var b = $("homeSportGames"); if (b) mmaRenderInto(b); }
   if (liveFilter === "mma" && window._view === "live"){ var lc = $("liveCenter"); if (lc) mmaRenderInto(lc); }
 }
-/* Soccer sections (Brandon 2026-11-22; EFL Championship + same-as-
-   other-sports organization 2026-12-29): every league ESPN carries
-   (EPL eng.1 + EFL Championship eng.2 first), organized exactly like
-   the other sports — one Live Now slider, one Upcoming slider, one
-   Finished slider; each game card carries its league label and team
-   logos, and taps open that league's Game Center. Shared by the Home
-   Soccer tab and the Live Center Soccer pill. */
+/* Soccer sections (Brandon 2026-11-22): every league ESPN carries,
+   grouped BY LEAGUE, each with Live / Upcoming / Finished sliders —
+   the same organization as the other sport tabs. Shared by the Home
+   Soccer tab and the Live Center Soccer pill. (2026-12-29: leagues
+   expanded to 28 incl. EFL Championship; look restored to original
+   per-league blocks at Brandon's order — just add the leagues.) */
 function soccerLoad(){
   /* Core leagues get the full 3-day window like the other sports;
      the wider league list gets today + tomorrow so following as many
@@ -10672,18 +10669,20 @@ function soccerLoad(){
   })).then(function(rs){ window._soccerData = rs; return rs; });
 }
 function soccerSectionsHtml(groups){
-  var live = [], up = [], fin = [];
+  var html = "", any = false;
   (groups || []).forEach(function(g){
-    (g.ev || []).forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; var item = { lg: g.lg, ev: ev }; if (st === "in") live.push(item); else if (st === "post") fin.push(item); else up.push(item); });
+    var live = [], up = [], fin = [];
+    (g.ev || []).forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; if (st === "in") live.push(ev); else if (st === "post") fin.push(ev); else up.push(ev); });
+    if (!live.length && !up.length && !fin.length) return;
+    any = true;
+    fin.reverse();
+    var slider = function(list){ return '<div class="lvslider">' + list.map(function(ev){ return gameCard(g.lg, ev); }).join("") + '</div>'; };
+    html += '<h3 class="sgh">\u26BD ' + esc(g.lg.label) + '</h3>';
+    if (live.length) html += '<div class="note" style="margin:2px 0 4px">\uD83D\uDD34 Live Now</div>' + slider(live);
+    if (up.length) html += '<div class="note" style="margin:8px 0 4px">Upcoming</div>' + slider(up.slice(0, 60));
+    if (fin.length) html += '<div class="note" style="margin:8px 0 4px">Finished</div>' + slider(fin.slice(0, 60));
   });
-  var byDate = function(a, b){ return String(a.ev.date || "").localeCompare(String(b.ev.date || "")); };
-  live.sort(byDate); up.sort(byDate); fin.sort(byDate); fin.reverse();
-  var slider = function(list){ return '<div class="lvslider">' + list.map(function(x){ return gameCard(x.lg, x.ev); }).join("") + '</div>'; };
-  var html = "";
-  if (live.length) html += '<h3 class="sgh">\uD83D\uDD34 Live Now</h3>' + slider(live);
-  if (up.length) html += '<h3 class="sgh">Upcoming</h3>' + slider(up.slice(0, 120));
-  if (fin.length) html += '<h3 class="sgh">Finished</h3>' + slider(fin.slice(0, 120));
-  if (!html) html = '<p class="empty">No soccer games on the board right now.</p>';
+  if (!any) html = '<p class="empty">No soccer games on the board right now.</p>';
   return html;
 }
 function soccerRenderInto(box){
@@ -10998,27 +10997,35 @@ function golfLeaderRows(ev, n){
 function golfCard(ev){
   var st = (ev.status && ev.status.type) || {};
   var cs = ((ev.competitions || [])[0] || {}).competitors || [];
-  var when = st.state === "in" ? '<span style="color:#ff5d7a;font-weight:800">LIVE' + (st.detail && st.detail !== "In Progress" ? " · " + esc(st.detail) : "") + '</span>'
+  var when = st.state === "in" ? '<span style="color:#ff5d7a;font-weight:800">LIVE</span>'
     : (st.state === "post" ? "Final" : esc(pfTnWhen(ev.date)));
   var dates = pfTnWhen(ev.date).split(" · ")[0] + (ev.endDate ? " – " + pfTnWhen(ev.endDate).split(" · ")[0] : "");
   var body = cs.length ? golfLeaderRows(ev, 5)
     : '<div class="note" style="margin-top:4px">Field &amp; tee times appear here when ESPN posts them</div>';
-  return '<div class="tnm darkbox" data-game="golf|' + esc(ev._tour) + ':' + esc(String(ev.id)) + '" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mut);margin-bottom:4px"><span>GOLF · ' + esc((ev._tourLabel || "").toUpperCase()) + '</span><span>' + when + '</span></div>'
-    + '<div style="font-weight:800;color:#fff;font-size:14px">⛳ ' + esc(ev._tname || "") + '</div>'
+  return '<div class="tnm darkbox" data-game="golf|' + esc(ev._tour) + ':' + esc(String(ev.id)) + '" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mut);margin-bottom:4px"><span>' + esc(ev._tourLabel || "") + '</span><span>' + when + '</span></div>'
+    + '<div class="tnrow"><span style="font-weight:800;color:#fff">' + esc(ev._tname || "") + '</span></div>'
     + '<div class="note" style="margin:2px 0 4px">' + esc(dates) + (cs.length ? " · " + cs.length + " players" : "") + '</div>'
-    + body + golfWatchBtn(ev, st)
-    + (cs.length > 5 ? '<div class="note" style="margin-top:5px">Tap for full leaderboard →</div>' : "") + '</div>';
+    + body + golfWatchBtn(ev, st) + '</div>';
 }
 function golfSectionsHtml(evs){
-  var live = [], up = [], fin = [];
-  (evs || []).forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; if (st === "in") live.push(ev); else if (st === "post") fin.push(ev); else up.push(ev); });
-  fin.reverse();
-  var slider = function(list){ return '<div class="lvslider">' + list.map(golfCard).join("") + '</div>'; };
-  var html = "";
-  if (live.length) html += '<h3 class="sgh">🔴 Live Now</h3>' + slider(live);
-  if (up.length) html += '<h3 class="sgh">Upcoming</h3>' + slider(up.slice(0, 60));
-  if (fin.length) html += '<h3 class="sgh">Finished</h3>' + slider(fin.slice(0, 60));
-  if (!html) html = '<p class="empty">No golf tournaments on the board right now.</p>';
+  /* Original section organization (like soccer before): grouped BY
+     TOUR, each with Live / Upcoming / Finished sliders. Golf had no
+     section before 2026-12-29, so it uses the app's original section
+     look only — just the added tours/players, no new design. */
+  var html = "", any = false;
+  GOLF_TOURS.forEach(function(t){
+    var live = [], up = [], fin = [];
+    (evs || []).forEach(function(ev){ if (ev._tour !== t.slug) return; var st = ev.status && ev.status.type && ev.status.type.state; if (st === "in") live.push(ev); else if (st === "post") fin.push(ev); else up.push(ev); });
+    if (!live.length && !up.length && !fin.length) return;
+    any = true;
+    fin.reverse();
+    var slider = function(list){ return '<div class="lvslider">' + list.map(golfCard).join("") + '</div>'; };
+    html += '<h3 class="sgh">\u26F3 ' + esc(t.label) + '</h3>';
+    if (live.length) html += '<div class="note" style="margin:2px 0 4px">\uD83D\uDD34 Live Now</div>' + slider(live);
+    if (up.length) html += '<div class="note" style="margin:8px 0 4px">Upcoming</div>' + slider(up.slice(0, 60));
+    if (fin.length) html += '<div class="note" style="margin:8px 0 4px">Finished</div>' + slider(fin.slice(0, 60));
+  });
+  if (!any) html = '<p class="empty">No golf tournaments on the board right now.</p>';
   return html;
 }
 function golfRenderInto(box){
