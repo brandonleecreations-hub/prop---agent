@@ -2000,7 +2000,7 @@ button[data-clashfight]:disabled{opacity:.45;box-shadow:0 9px 0 #000,inset 0 2px
     <div id="homeSportGames" style="display:none"></div>
     <div id="secUpcoming"><h2 class="sectgray">Upcoming Games</h2>
     <div id="upcoming"><p class="empty">Loading upcoming games from ESPN…</p></div></div>
-    <div class="hlclash" id="clashHomeAd"><div class="hlclash-h"><span class="hlclash-k">📰 HEADLINES</span><span class="hlclash-live">TOP 3 WEEKLY PLAYS</span></div><div class="hlrail" id="hlRail"></div><div class="hlnav"><button class="hlarrow" id="hlPrev" type="button" aria-label="Previous headline">‹</button><div class="hldots" id="hlDots"></div><button class="hlarrow" id="hlNext" type="button" aria-label="Next headline">›</button></div><a class="hlplaynow" id="hlPlayNow" href="#" role="button">▶ AGENT CLASH · PLAY NOW</a></div>
+    <div class="hlclash" id="clashHomeAd"><div class="hlclash-h"><span class="hlclash-live">TOP 3 WEEKLY PLAYS</span></div><div class="hlrail" id="hlRail"></div><div class="hlnav"><button class="hlarrow" id="hlPrev" type="button" aria-label="Previous play">‹</button><div class="hldots" id="hlDots"></div><button class="hlarrow" id="hlNext" type="button" aria-label="Next play">›</button></div><a class="hlplaynow" id="hlPlayNow" href="#" role="button">▶ AGENT CLASH · PLAY NOW</a></div>
     <div id="dlPop" class="dlpop" style="display:none">
       <button class="dlpopx" id="dlPopX" type="button" aria-label="Close">✕</button>
       <div class="dlpopt">📲 Get the Stat Agent App</div>
@@ -6364,7 +6364,7 @@ function clashLbHtml(){
     return '<div class="hlslide' + (i === 0 ? " on" : "") + '" data-hlslide="' + i + '">' + media + '<div class="hlcap"><div class="hltag">' + esc(sl.tag) + '</div><div class="hlhead">' + esc(sl.head) + '</div><div class="hlsub">' + esc(sl.sub) + '</div>' + btn + '</div></div>';
   }).join("");
   var dots = $("hlDots");
-  if (dots) dots.innerHTML = slides.map(function(_, i){ return '<button class="hldot' + (i === 0 ? " on" : "") + '" data-hldot="' + i + '" type="button" aria-label="Headline ' + (i + 1) + '"></button>'; }).join("");
+  if (dots) dots.innerHTML = slides.map(function(_, i){ return '<button class="hldot' + (i === 0 ? " on" : "") + '" data-hldot="' + i + '" type="button" aria-label="Play ' + (i + 1) + '"></button>'; }).join("");
   var cur = -1, visible = true;
   function ytCmd(frame, func){ try { frame.contentWindow.postMessage(JSON.stringify({event:"command", func:func, args:[]}), "*"); } catch(e){} }
   function activate(i){
