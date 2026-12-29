@@ -1960,7 +1960,7 @@ button[data-clashfight]:disabled{opacity:.45;box-shadow:0 9px 0 #000,inset 0 2px
 .hlslide{flex:0 0 100%;scroll-snap-align:center;position:relative;background:linear-gradient(160deg,#2b2f38,#050608 65%);border:2px solid #e8ecf2;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);box-shadow:0 10px 0 #000,0 22px 38px rgba(0,0,0,.55),0 0 26px rgba(255,255,255,.35),inset 0 2px 0 #fff;overflow:hidden;transform:rotateY(0) translateZ(0);transition:transform .35s ease}
 .hlslide.on{transform:translateY(-3px) scale(1.005)}
 .hlmedia{position:relative;aspect-ratio:16/9;background:#000}
-.hlmedia iframe,.hlmedia video,.hlmedia img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block}.hlmedia>img{z-index:1}.hlmedia iframe,.hlmedia video{z-index:3;background:#000}.hlmedia iframe{height:100%;top:0}.hlmedia.playing>img,.hlmedia.playing .hloverlay{display:none!important}.hlfallback{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(0,0,0,.55);color:#fff;text-decoration:none;font-family:'Bungee','Archivo Black',sans-serif;font-size:14px;text-align:center;padding:12px}.hlfallback small{font-family:inherit;font-size:10px;letter-spacing:1px;color:#e3e8f0}.hloverlay{position:absolute;left:0;right:0;bottom:0;z-index:2;pointer-events:none;padding:26px 12px 9px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));color:#fff}.hloverlay .hlrank{font-family:'Bungee','Archivo Black',sans-serif;font-size:12px;color:#fff;text-shadow:0 2px 0 #000}.hloverlay .hlohead{font-family:'Bungee','Archivo Black',sans-serif;font-size:16px;line-height:1.18;text-shadow:0 2px 0 #000,0 0 14px rgba(255,255,255,.4)}.hlplayclash{margin-left:auto;font-family:'Bungee','Archivo Black',sans-serif;font-size:11px;padding:7px 10px;border:2px solid #fff;background:linear-gradient(160deg,#fff,#9aa3b4);color:#0b0c10;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);box-shadow:0 4px 0 #000;cursor:pointer}
+.hlmedia iframe,.hlmedia video,.hlmedia img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block}.hlmedia>img{z-index:5}/* thumb holds above iframe (z3) until playerState=1 */.hlmedia iframe,.hlmedia video{z-index:3;background:#000}.hlmedia iframe{height:100%;top:0}.hlmedia.playing>img,.hlmedia.playing .hloverlay,.hlmedia.playing .hlfallback{display:none!important}.hlfallback{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(0,0,0,.55);color:#fff;text-decoration:none;font-family:'Bungee','Archivo Black',sans-serif;font-size:14px;text-align:center;padding:12px}.hlfallback small{font-family:inherit;font-size:10px;letter-spacing:1px;color:#e3e8f0}.hloverlay{position:absolute;left:0;right:0;bottom:0;z-index:6;pointer-events:none;padding:26px 12px 9px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));color:#fff}.hloverlay .hlrank{font-family:'Bungee','Archivo Black',sans-serif;font-size:12px;color:#fff;text-shadow:0 2px 0 #000}.hloverlay .hlohead{font-family:'Bungee','Archivo Black',sans-serif;font-size:16px;line-height:1.18;text-shadow:0 2px 0 #000,0 0 14px rgba(255,255,255,.4)}.hlplayclash{margin-left:auto;font-family:'Bungee','Archivo Black',sans-serif;font-size:11px;padding:7px 10px;border:2px solid #fff;background:linear-gradient(160deg,#fff,#9aa3b4);color:#0b0c10;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);box-shadow:0 4px 0 #000;cursor:pointer}
 .hlposter{cursor:pointer}
 .hlcap{position:relative;z-index:5;padding:8px 12px 10px;color:#fff;background:linear-gradient(180deg,#1a1d24,#050608)}
 .hlcap .hltag{font-size:9.5px;font-weight:900;letter-spacing:1.2px;color:#eef1f6}
@@ -1968,7 +1968,7 @@ button[data-clashfight]:disabled{opacity:.45;box-shadow:0 9px 0 #000,inset 0 2px
 .hlcap .hlsub{font-size:11px;font-weight:700;color:#e3e8f0;margin-top:3px;line-height:1.35}
 .hlbtn{margin-top:9px;font-family:'Bungee','Archivo Black',sans-serif;font-size:12px;padding:9px 14px;border:2px solid #fff;background:linear-gradient(160deg,#fff,#9aa3b4);color:#0b0c10;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);box-shadow:0 5px 0 #000;cursor:pointer}
 .hlbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
-.hlsound{position:absolute;right:10px;bottom:10px;z-index:4;background:rgba(5,6,8,.82);color:#fff;border:1.5px solid #e8ecf2;border-radius:999px;padding:6px 11px;font-weight:900;font-size:11.5px;cursor:pointer}
+.hlsound{position:absolute;right:10px;bottom:10px;z-index:8;background:rgba(5,6,8,.82);color:#fff;border:1.5px solid #e8ecf2;border-radius:999px;padding:6px 11px;font-weight:900;font-size:11.5px;cursor:pointer}
 .hlplaynow{display:block;width:fit-content;margin:6px auto 0;padding:5px 14px;font-family:'Bungee','Archivo Black',sans-serif;font-size:11px;letter-spacing:.5px;color:#0b0c10;text-decoration:none;background:linear-gradient(160deg,#fff,#c9ced8 55%,#8b94a6);border:1.5px solid #fff;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);box-shadow:0 4px 0 #000,0 8px 16px rgba(0,0,0,.45),0 0 14px rgba(255,255,255,.35);cursor:pointer;text-shadow:0 1px 0 #fff}.hlplaynow:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
 .hlnav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px}
 .hlarrow{width:34px;height:34px;border-radius:50%;border:2px solid #111;background:linear-gradient(160deg,#fff,#9aa3b4);font-weight:900;box-shadow:0 4px 0 #000;cursor:pointer}
@@ -6373,12 +6373,12 @@ function clashLbHtml(){
   window.addEventListener("message", function(ev){
     if (!ev.data || typeof ev.data !== "string") return;
     var d; try { d = JSON.parse(ev.data); } catch(e){ return; }
-    var st = (d.info && typeof d.info.playerState === "number") ? d.info.playerState : (d.event === "onStateChange" ? d.info : null);
+    var st = (d.info && typeof d.info.playerState === "number") ? d.info.playerState : (typeof d.info === "number" ? d.info : null); /* playerState=1 only reveals iframe */
     if (st !== 1) return;
     rail.querySelectorAll("[data-hlyt]").forEach(function(holder){
       var f = holder.querySelector("iframe");
       if (f && ev.source === f.contentWindow) {
-        holder._hlPlayed = true; clearTimeout(holder._hlFailT); clearTimeout(holder._hlThumbT);
+        holder._hlPlayed = true; clearTimeout(holder._hlFailT);
         holder.classList.add("playing");
         var t = holder.querySelector("img.hlthumb"); if (t) t.remove();
         var o = holder.querySelector(".hloverlay"); if (o) o.remove();
@@ -6398,14 +6398,14 @@ function clashLbHtml(){
         var frame = holder.querySelector("iframe");
         if (j === i && visible && !document.hidden) {
           holder._hlPlayed = holder._hlPlayed || false;
-          clearTimeout(holder._hlThumbT); clearTimeout(holder._hlFailT);
-          holder._hlThumbT = setTimeout(function(){ if (cur === i) { holder.classList.add("playing"); var t2 = holder.querySelector("img.hlthumb"); if (t2) t2.remove(); var o2 = holder.querySelector(".hloverlay"); if (o2) o2.remove(); } }, 2500);
+          if (holder._hlPlayed) { holder.classList.add("playing"); var _fb0 = holder.querySelector(".hlfallback"); if (_fb0) _fb0.remove(); var _t0 = holder.querySelector("img.hlthumb"); if (_t0) _t0.remove(); var _o0 = holder.querySelector(".hloverlay"); if (_o0) _o0.remove(); }
+          clearTimeout(holder._hlFailT);
           holder._hlFailT = setTimeout(function(){
-            if (cur !== i || holder._hlPlayed || holder.querySelector(".hlfallback")) return;
+            if (cur !== i || holder._hlPlayed || holder.classList.contains("playing") || holder.querySelector(".hlfallback")) return;
             var key2 = holder.getAttribute("data-hlyt") || "";
             var vid2 = key2.indexOf("list:") === 0 ? "" : key2.split("@")[0];
             var a = document.createElement("a"); a.className = "hlfallback"; a.target = "_blank"; a.rel = "noopener";
-            a.href = vid2 ? "https://www.youtube.com/watch?v=" + vid2 : "https://www.youtube.com/results?search_query=NFL+top+plays+week";
+            a.href = vid2 ? "https://www.youtube.com/watch?v=" + vid2 : "https://www.youtube.com/playlist?list=" + key2.slice(5);
             a.innerHTML = "▶ TAP TO WATCH<small>Video didn\u2019t start in-app — opens YouTube</small>";
             holder.appendChild(a);
           }, 8000);
@@ -10443,7 +10443,8 @@ function pfEntryMatches(c, L){
 }
 function renderFinder(){
   var pills = $("pfPills"); if (!pills) return;
-  var all = PF_LEAGUES.slice();
+  if (sportHidden(pfSport)) pfSport = "nba"; /* MLB hidden out of season: no pill/section (HIDDEN_SPORTS switch) */
+  var all = PF_LEAGUES.filter(function(l){ return !sportHidden(l.key); });
   pills.innerHTML = all.map(function(l){ return '<button type="button" class="tab' + (pfSport === l.key ? " on" : "") + '" data-pfpill="' + l.key + '">' + esc(l.label) + '</button>'; }).join("");
   pills.querySelectorAll("[data-pfpill]").forEach(function(b){ b.addEventListener("click", function(){ pfSport = b.getAttribute("data-pfpill"); pfTeamSel = null; renderFinder(); }); });
   var res = $("pfResults");
