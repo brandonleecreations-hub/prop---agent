@@ -1960,7 +1960,7 @@ button[data-clashfight]:disabled{opacity:.45;box-shadow:0 9px 0 #000,inset 0 2px
 .hlslide{flex:0 0 100%;scroll-snap-align:center;position:relative;background:linear-gradient(160deg,#2b2f38,#050608 65%);border:2px solid #e8ecf2;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);box-shadow:0 10px 0 #000,0 22px 38px rgba(0,0,0,.55),0 0 26px rgba(255,255,255,.35),inset 0 2px 0 #fff;overflow:hidden;transform:rotateY(0) translateZ(0);transition:transform .35s ease}
 .hlslide.on{transform:translateY(-3px) scale(1.005)}
 .hlmedia{position:relative;aspect-ratio:16/9;background:#000}
-.hlmedia iframe,.hlmedia video,.hlmedia img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block}.hlmedia iframe{height:112%;top:-6%;transform:scale(1.02)}.hloverlay{position:absolute;left:0;right:0;bottom:0;z-index:2;pointer-events:none;padding:26px 12px 9px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));color:#fff}.hloverlay .hlrank{font-family:'Bungee','Archivo Black',sans-serif;font-size:12px;color:#fff;text-shadow:0 2px 0 #000}.hloverlay .hlohead{font-family:'Bungee','Archivo Black',sans-serif;font-size:16px;line-height:1.18;text-shadow:0 2px 0 #000,0 0 14px rgba(255,255,255,.4)}.hlplayclash{margin-left:auto;font-family:'Bungee','Archivo Black',sans-serif;font-size:11px;padding:7px 10px;border:2px solid #fff;background:linear-gradient(160deg,#fff,#9aa3b4);color:#0b0c10;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);box-shadow:0 4px 0 #000;cursor:pointer}
+.hlmedia iframe,.hlmedia video,.hlmedia img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block}.hlmedia>img{z-index:1}.hlmedia iframe,.hlmedia video{z-index:3;background:#000}.hlmedia iframe{height:112%;top:-6%;transform:scale(1.02)}.hlmedia.playing>img,.hlmedia.playing .hloverlay{display:none!important}.hloverlay{position:absolute;left:0;right:0;bottom:0;z-index:2;pointer-events:none;padding:26px 12px 9px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));color:#fff}.hloverlay .hlrank{font-family:'Bungee','Archivo Black',sans-serif;font-size:12px;color:#fff;text-shadow:0 2px 0 #000}.hloverlay .hlohead{font-family:'Bungee','Archivo Black',sans-serif;font-size:16px;line-height:1.18;text-shadow:0 2px 0 #000,0 0 14px rgba(255,255,255,.4)}.hlplayclash{margin-left:auto;font-family:'Bungee','Archivo Black',sans-serif;font-size:11px;padding:7px 10px;border:2px solid #fff;background:linear-gradient(160deg,#fff,#9aa3b4);color:#0b0c10;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);box-shadow:0 4px 0 #000;cursor:pointer}
 .hlposter{cursor:pointer}
 .hlcap{padding:10px 12px 12px;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.35))}
 .hlcap .hltag{font-size:10.5px;font-weight:900;letter-spacing:1.4px;color:#d7dce5}
@@ -1968,7 +1968,7 @@ button[data-clashfight]:disabled{opacity:.45;box-shadow:0 9px 0 #000,inset 0 2px
 .hlcap .hlsub{font-size:12px;font-weight:700;color:#c9ced8;margin-top:4px;line-height:1.35}
 .hlbtn{margin-top:9px;font-family:'Bungee','Archivo Black',sans-serif;font-size:12px;padding:9px 14px;border:2px solid #fff;background:linear-gradient(160deg,#fff,#9aa3b4);color:#0b0c10;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);box-shadow:0 5px 0 #000;cursor:pointer}
 .hlbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
-.hlsound{position:absolute;right:10px;bottom:10px;z-index:3;background:rgba(5,6,8,.82);color:#fff;border:1.5px solid #e8ecf2;border-radius:999px;padding:6px 11px;font-weight:900;font-size:11.5px;cursor:pointer}
+.hlsound{position:absolute;right:10px;bottom:10px;z-index:4;background:rgba(5,6,8,.82);color:#fff;border:1.5px solid #e8ecf2;border-radius:999px;padding:6px 11px;font-weight:900;font-size:11.5px;cursor:pointer}
 .hlnav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px}
 .hlarrow{width:34px;height:34px;border-radius:50%;border:2px solid #111;background:linear-gradient(160deg,#fff,#9aa3b4);font-weight:900;box-shadow:0 4px 0 #000;cursor:pointer}
 .hldots{display:flex;gap:6px}
@@ -1999,7 +1999,7 @@ button[data-clashfight]:disabled{opacity:.45;box-shadow:0 9px 0 #000,inset 0 2px
     <div id="homeSportGames" style="display:none"></div>
     <div id="secUpcoming"><h2 class="sectgray">Upcoming Games</h2>
     <div id="upcoming"><p class="empty">Loading upcoming games from ESPN…</p></div></div>
-    <div class="hlclash" id="clashHomeAd"><div class="hlclash-h"><span class="hlclash-k">📰 HEADLINES</span><span class="hlclash-live">TOP 3 WEEKLY PLAYS</span><button class="hlplayclash" data-hlclash="1" type="button">▶ AGENT CLASH</button></div><div class="hlrail" id="hlRail"><div class="hlslide on"><div class="hlmedia hlposter" data-hlclash="1"><img src="/api/banners?s=clashposter&v=2" alt="Agent Clash Card Game — tap to play"></div><div class="hlcap"><div class="hltag">AGENT CLASH</div><div class="hlhead">AGENT CLASH HEADLINES</div><div class="hlsub">Swipe for this week's top sport plays — videos play as you slide.</div><button class="hlbtn" data-hlclash="1" type="button">▶ PLAY AGENT CLASH</button></div></div></div><div class="hlnav"><button class="hlarrow" id="hlPrev" type="button" aria-label="Previous headline">‹</button><div class="hldots" id="hlDots"></div><button class="hlarrow" id="hlNext" type="button" aria-label="Next headline">›</button></div></div>
+    <div class="hlclash" id="clashHomeAd"><div class="hlclash-h"><span class="hlclash-k">📰 HEADLINES</span><span class="hlclash-live">TOP 3 WEEKLY PLAYS</span></div><div class="hlrail" id="hlRail"></div><div class="hlnav"><button class="hlarrow" id="hlPrev" type="button" aria-label="Previous headline">‹</button><div class="hldots" id="hlDots"></div><button class="hlarrow" id="hlNext" type="button" aria-label="Next headline">›</button></div></div>
     <div id="dlPop" class="dlpop" style="display:none">
       <button class="dlpopx" id="dlPopX" type="button" aria-label="Close">✕</button>
       <div class="dlpopt">📲 Get the Stat Agent App</div>
@@ -6358,7 +6358,7 @@ function clashLbHtml(){
     var media;
     if (sl.poster) media = '<div class="hlmedia hlposter" data-hlclash="1"><img src="/api/banners?s=clashposter&v=2" alt="Agent Clash Card Game — tap to play"></div>';
     else if (sl.ko) media = '<div class="hlmedia"><video data-hlvid="ko" poster="/api/banners?s=sel' + sl.ko + '&v=1" src="/api/banners?s=kp' + sl.ko + '&v=4" muted loop playsinline preload="metadata"></video><button class="hlsound" data-hlsound="1" type="button">🔊 Sound</button></div>';
-    else media = '<div class="hlmedia" data-hlyt="' + (sl.ytList ? "list:" + sl.ytList : sl.yt) + '"><img loading="lazy" src="https://i.ytimg.com/vi/' + (sl.yt || sl.thumb) + '/hqdefault.jpg" alt=""><div class="hloverlay"><div class="hlrank">' + esc(sl.rank || "") + '</div><div class="hlohead">' + esc(sl.head) + '</div></div><button class="hlsound" data-hlsound="1" type="button">🔊 Sound</button></div>';
+    else media = '<div class="hlmedia" data-hlyt="' + (sl.ytList ? "list:" + sl.ytList : sl.yt) + '"><img class="hlthumb" loading="lazy" src="https://i.ytimg.com/vi/' + (sl.yt || sl.thumb) + '/hqdefault.jpg" alt=""><div class="hloverlay"><div class="hlrank">' + esc(sl.rank || "") + '</div><div class="hlohead">' + esc(sl.head) + '</div></div><button class="hlsound" data-hlsound="1" type="button">🔊 Sound</button></div>';
     var btn = sl.poster ? '<button class="hlbtn" data-hlclash="1" type="button">▶ PLAY AGENT CLASH</button>' : '';
     return '<div class="hlslide' + (i === 0 ? " on" : "") + '" data-hlslide="' + i + '">' + media + '<div class="hlcap"><div class="hltag">' + esc(sl.tag) + '</div><div class="hlhead">' + esc(sl.head) + '</div><div class="hlsub">' + esc(sl.sub) + '</div>' + btn + '</div></div>';
   }).join("");
@@ -6377,17 +6377,24 @@ function clashLbHtml(){
       if (holder) {
         var frame = holder.querySelector("iframe");
         if (j === i && visible && !document.hidden) {
+          holder.classList.add("playing");
+          var thumb = holder.querySelector("img.hlthumb,img"); if (thumb) thumb.remove();
+          var ovl = holder.querySelector(".hloverlay"); if (ovl) ovl.remove();
           if (!frame) {
             var key = holder.getAttribute("data-hlyt");
             var src = key.indexOf("list:") === 0
-              ? "https://www.youtube-nocookie.com/embed/videoseries?list=" + key.slice(5) + "&autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1"
-              : "https://www.youtube-nocookie.com/embed/" + key + "?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1";
+              ? "https://www.youtube-nocookie.com/embed/videoseries?list=" + key.slice(5) + "&autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=" + encodeURIComponent(location.origin)
+              : "https://www.youtube-nocookie.com/embed/" + key + "?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
             frame = document.createElement("iframe");
-            frame.src = src; frame.title = "Weekly top plays video";
-            frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
-            frame.setAttribute("allowfullscreen", ""); frame.loading = "lazy";
-            holder.insertBefore(frame, holder.firstChild);
-          } else ytCmd(frame, "playVideo");
+            frame.title = "Weekly top plays video";
+            frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+            frame.setAttribute("allowfullscreen", "");
+            frame.style.zIndex = "3";
+            var kick = function(){ if (cur === i && visible && !document.hidden) { ytCmd(frame, "mute"); ytCmd(frame, "playVideo"); } };
+            frame.addEventListener("load", function(){ kick(); setTimeout(kick, 400); setTimeout(kick, 1200); setTimeout(kick, 3000); });
+            holder.appendChild(frame);
+            frame.src = src;
+          } else { ytCmd(frame, "mute"); ytCmd(frame, "playVideo"); setTimeout(function(){ if (cur === i && visible && !document.hidden) ytCmd(frame, "playVideo"); }, 600); }
         } else if (frame) ytCmd(frame, "pauseVideo");
       }
     });
@@ -6429,8 +6436,6 @@ function clashLbHtml(){
     }, {threshold:0.35}).observe(rail);
   }
   document.addEventListener("visibilitychange", function(){ if (cur >= 0) activate(cur); });
-  var hc = document.querySelector(".hlplayclash");
-  if (hc) hc.addEventListener("click", function(){ sfx("click"); openClash(); });
   activate(0);
 })();
 
