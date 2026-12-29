@@ -7978,13 +7978,7 @@ function espBoardHtml(groups){
       if (!items.length) return;
       any = true;
       h += '<div class="espstate"><span>' + sd[2] + '</span><span class="fcount">' + items.length + " match" + (items.length === 1 ? "" : "es") + "</span></div>";
-      /* All leagues/tournaments, organized like the other sports
-         (Brandon 2026-12-29): inside Live/Upcoming/Finished, matches
-         group under their tournament header with its own slider. */
-      espTournamentGroups(items).forEach(function(tg){
-        h += '<div class="fsport"><span>' + esc(tg.name) + '</span><span class="fcount">' + tg.items.length + " match" + (tg.items.length === 1 ? "" : "es") + "</span></div>";
-        h += '<div class="espmslider">' + tg.items.map(function(it){ return espMatchCard(g, it); }).join("") + "</div>";
-      });
+      h += '<div class="espmslider">' + items.map(function(it){ return espMatchCard(g, it); }).join("") + "</div>";
     });
 
     if (!any) h += '<p class="empty">' + (g === "lol" ? "League of Legends is between splits right now — no matches or props." : "No CS2 matches right now.") + "</p>";
@@ -8108,15 +8102,6 @@ function espFallbackStream(d){
   var ch = espTwitchChannel(d);
   return ch ? { url: "https://www.twitch.tv/" + ch, label: "Tournament channel · Twitch" } : null;
 }
-function espTournamentGroups(items){
-  var order = [], by = {};
-  (items || []).forEach(function(it){
-    var k = it.tournament || it.league || "CS2";
-    if (!by[k]) { by[k] = []; order.push(k); }
-    by[k].push(it);
-  });
-  return order.map(function(k){ return { name: k, items: by[k] }; });
-}
 function espMatchCard(game, it){
   var st = espStateOf(game, it);
   var t = it.teams || [];
@@ -8131,12 +8116,12 @@ function espMatchCard(game, it){
      (its flex:0 0 auto span inflated the card's min-content) — it gets
      its own block line under the header instead, like .fcard .ftime. */
   var dateLine = st === "pre" && it.starts ? '<div class="note" style="margin-top:2px">' + esc(fmtFullDate(it.starts)) + "</div>" : "";
-  return '<div class="card game' + (st === "in" ? " lv" : "") + '" data-game="esports|' + game + ':' + esc(ref) + '" style="cursor:pointer"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:6px"><span class="note espmlab" style="text-transform:uppercase;letter-spacing:.6px">' + esc(label) + '</span>' + (right ? '<span class="note" style="flex:0 0 auto">' + right + "</span>" : "") + "</div>" + dateLine + '<div style="margin-top:4px">' + rows + '</div>' + (game === "cs2" ? espWatchBtns(it, st) : "") + '<div class="note" style="margin-top:4px">Tap for Game Center →</div></div>';
+  return '<div class="card game' + (st === "in" ? " lv" : "") + '" data-game="esports|' + game + ':' + esc(ref) + '" style="cursor:pointer"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:6px"><span class="note espmlab" style="text-transform:uppercase;letter-spacing:.6px">' + esc(label) + '</span>' + (right ? '<span class="note" style="flex:0 0 auto">' + right + "</span>" : "") + "</div>" + dateLine + '<div style="margin-top:4px">' + rows + '</div>' + '<div class="note" style="margin-top:4px">Tap for Game Center →</div></div>';
 }
 function espFutCard(game, it){
   var t = it.teams || [];
   var rows = t.map(function(tm){ return '<div class="fteam">' + espTeamLogo(tm, 20) + '<span>' + esc(tm.name || "") + '</span></div>'; }).join("");
-  return '<div class="fcard" data-game="esports|' + game + ':' + esc(game === "cs2" ? it.slug : String(it.id)) + '"><div class="ftime">' + esc(it.starts ? fmtFullDate(it.starts) : "") + (it.tournament ? " · " + esc(it.tournament) : "") + '</div>' + rows + (game === "cs2" ? espWatchBtns(it, "pre") : "") + '</div>';
+  return '<div class="fcard" data-game="esports|' + game + ':' + esc(game === "cs2" ? it.slug : String(it.id)) + '"><div class="ftime">' + esc(it.starts ? fmtFullDate(it.starts) : "") + (it.tournament ? " · " + esc(it.tournament) : "") + '</div>' + rows + '</div>';
 }
 /* Esports groups inside the SHARED Live sections (Brandon 2026-11-20
    14:42): upcoming CS2/LoL matches render as .fsport + .fslider groups of
@@ -8204,10 +8189,7 @@ function espLiveSectionHtml(game, name){
     if (!items.length) return;
     total += items.length;
 
-    espTournamentGroups(items).forEach(function(tg){
-      body += '<div class="fsport"><span>' + esc(tg.name) + '</span><span class="fcount">' + tg.items.length + " match" + (tg.items.length === 1 ? "" : "es") + "</span></div>";
-      body += '<div class="espmslider">' + tg.items.map(function(it){ return espMatchCard(game, it); }).join("") + "</div>";
-    });
+    body += '<div class="espmslider">' + items.map(function(it){ return espMatchCard(game, it); }).join("") + "</div>";
   });
   if (!total) return "";
   return '<div class="liveesp" data-liveesp="' + game + '"><div class="fsport"><span>' + name + '</span><span class="fcount">' + total + " match" + (total === 1 ? "" : "es") + "</span></div>" + body + "</div>";
@@ -8319,7 +8301,7 @@ function espSyncStream(d){
     if (!emb){ var fb = espFallbackStream(d); if (fb) emb = espEmbedFor(fb.url); }
     if (!emb){ var ch = espTwitchChannel(d); if (ch) emb = espEmbedFor("https://www.twitch.tv/" + ch); }
   }
-  var btns = (d && (d.state === "in" || d.state === "pre")) ? espWatchBtns(d, d.state) : "";
+  var btns = (!emb && d && (d.state === "in" || d.state === "pre")) ? espWatchBtns(d, d.state) : "";
   var key = (emb ? (d.game + ":" + (d.slug || d.id || "") + ":" + emb.src) : "") + "|" + btns.length;
   if (w._espKey === key) return;
   w._espKey = key;
