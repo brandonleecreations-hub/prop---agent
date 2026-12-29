@@ -2235,7 +2235,8 @@ var LEAGUES = [
    BY LEAGUE inside it. Each league is its own entry so scoreboard
    caches, game cards and Game Centers resolve per league. */
 var SOCCER_LEAGUES = [
-  {key:"epl",       label:"Premier League",   sport:"soccer", league:"eng.1",          cats:[]},
+  {key:"epl",       label:"EPL Premier League",sport:"soccer", league:"eng.1",          cats:[]},
+  {key:"efl",       label:"EFL Championship", sport:"soccer", league:"eng.2",          cats:[]},
   {key:"laliga",    label:"La Liga",          sport:"soccer", league:"esp.1",          cats:[]},
   {key:"bundesliga",label:"Bundesliga",       sport:"soccer", league:"ger.1",          cats:[]},
   {key:"seriea",    label:"Serie A",          sport:"soccer", league:"ita.1",          cats:[]},
@@ -10056,6 +10057,7 @@ var PF_LEAGUES = [
   { key: "nhl", label: "NHL", sport: "hockey", league: "nhl" },
   { key: "mlb", label: "MLB", sport: "baseball", league: "mlb" },
   { key: "epl", label: "EPL Soccer", sport: "soccer", league: "eng.1" },
+  { key: "efl", label: "EFL Championship", sport: "soccer", league: "eng.2" },
   { key: "laliga", label: "La Liga", sport: "soccer", league: "esp.1" },
   { key: "mls", label: "MLS", sport: "soccer", league: "usa.1" },
   { key: "ucl", label: "Champions Lg", sport: "soccer", league: "uefa.champions" },
@@ -10483,9 +10485,12 @@ function mmaRerender(){
   if (window._homeSport === "mma" && window._view === "home"){ var b = $("homeSportGames"); if (b) mmaRenderInto(b); }
   if (liveFilter === "mma" && window._view === "live"){ var lc = $("liveCenter"); if (lc) mmaRenderInto(lc); }
 }
-/* Soccer sections (Brandon 2026-11-22): every league ESPN carries,
-   grouped BY LEAGUE, each with Live / Upcoming / Finished sliders —
-   the same organization as the other sport tabs. Shared by the Home
+/* Soccer sections (Brandon 2026-11-22; EFL Championship + same-as-
+   other-sports organization 2026-12-29): every league ESPN carries
+   (EPL eng.1 + EFL Championship eng.2 first), organized exactly like
+   the other sports — one Live Now slider, one Upcoming slider, one
+   Finished slider; each game card carries its league label and team
+   logos, and taps open that league's Game Center. Shared by the Home
    Soccer tab and the Live Center Soccer pill. */
 function soccerLoad(){
   return Promise.all(SOCCER_LEAGUES.map(function(lg){
@@ -10493,20 +10498,18 @@ function soccerLoad(){
   })).then(function(rs){ window._soccerData = rs; return rs; });
 }
 function soccerSectionsHtml(groups){
-  var html = "", any = false;
+  var live = [], up = [], fin = [];
   (groups || []).forEach(function(g){
-    var live = [], up = [], fin = [];
-    (g.ev || []).forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; if (st === "in") live.push(ev); else if (st === "post") fin.push(ev); else up.push(ev); });
-    if (!live.length && !up.length && !fin.length) return;
-    any = true;
-    fin.reverse();
-    var slider = function(list){ return '<div class="lvslider">' + list.map(function(ev){ return gameCard(g.lg, ev); }).join("") + '</div>'; };
-    html += '<h3 class="sgh">\u26BD ' + esc(g.lg.label) + '</h3>';
-    if (live.length) html += '<div class="note" style="margin:2px 0 4px">\uD83D\uDD34 Live Now</div>' + slider(live);
-    if (up.length) html += '<div class="note" style="margin:8px 0 4px">Upcoming</div>' + slider(up.slice(0, 60));
-    if (fin.length) html += '<div class="note" style="margin:8px 0 4px">Finished</div>' + slider(fin.slice(0, 60));
+    (g.ev || []).forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; var item = { lg: g.lg, ev: ev }; if (st === "in") live.push(item); else if (st === "post") fin.push(item); else up.push(item); });
   });
-  if (!any) html = '<p class="empty">No soccer games on the board right now.</p>';
+  var byDate = function(a, b){ return String(a.ev.date || "").localeCompare(String(b.ev.date || "")); };
+  live.sort(byDate); up.sort(byDate); fin.sort(byDate); fin.reverse();
+  var slider = function(list){ return '<div class="lvslider">' + list.map(function(x){ return gameCard(x.lg, x.ev); }).join("") + '</div>'; };
+  var html = "";
+  if (live.length) html += '<h3 class="sgh">\uD83D\uDD34 Live Now</h3>' + slider(live);
+  if (up.length) html += '<h3 class="sgh">Upcoming</h3>' + slider(up.slice(0, 60));
+  if (fin.length) html += '<h3 class="sgh">Finished</h3>' + slider(fin.slice(0, 60));
+  if (!html) html = '<p class="empty">No soccer games on the board right now.</p>';
   return html;
 }
 function soccerRenderInto(box){
@@ -10763,7 +10766,7 @@ function pfImgErr(el){
   var ini = nm.split(/\s+/).map(function(w){ return w.charAt(0); }).filter(Boolean).slice(0, 2).join("").toUpperCase() || "?";
   el.src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1470"/><stop offset="1" stop-color="#1b1030"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><text x="100" y="118" font-family="Arial,sans-serif" font-size="72" font-weight="900" fill="#cdbcf5" text-anchor="middle">' + ini + '</text></svg>');
 }
-function pfCdnImg(sport, id){ if (sport === "mma") return "https://a.espncdn.com/i/headshots/mma/players/full/" + id + ".png"; if (sport === "tennis") return "https://a.espncdn.com/i/headshots/tennis/players/full/" + id + ".png"; return ""; }
+function pfCdnImg(sport, id){ if (sport === "soccer") return "https://a.espncdn.com/i/headshots/soccer/players/full/" + id + ".png"; if (sport === "mma") return "https://a.espncdn.com/i/headshots/mma/players/full/" + id + ".png"; if (sport === "tennis") return "https://a.espncdn.com/i/headshots/tennis/players/full/" + id + ".png"; return ""; }
 function pfImgTag(url, name, sport, id, style){
   var cdn = pfCdnImg(sport, id);
   var src = url || cdn;
@@ -10971,7 +10974,7 @@ function openPlayerPage(p, oppCtx, liveCtx){
   pfWireClose(body);
   if (!dlg.open) dlg.showModal();
   var tryLeagues = [p.league || ""];
-  if (p.sport === "soccer") ["eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "usa.1", "uefa.champions"].forEach(function(x){ if (tryLeagues.indexOf(x) < 0) tryLeagues.push(x); });
+  if (p.sport === "soccer") ["eng.1", "eng.2", "esp.1", "ita.1", "ger.1", "fra.1", "usa.1", "uefa.champions"].forEach(function(x){ if (tryLeagues.indexOf(x) < 0) tryLeagues.push(x); });
   var attempt = function(ix){
     if (ix >= tryLeagues.length){ body.innerHTML = pfHeadHtml(p, p.img, p.name, p.teamName, []) + '<p class="empty" style="margin-top:14px">No stats page available for this player yet.</p>'; pfWireClose(body); return; }
     var base = ESPN_V3 + p.sport + "/" + tryLeagues[ix] + "/athletes/" + p.id;
@@ -11781,7 +11784,7 @@ setInterval(function(){
 (function(){
   var LEAGUES={
     NBA:'basketball/nba',WNBA:'basketball/wnba',NCAAB:'basketball/mens-college-basketball',NCAAW:'basketball/womens-college-basketball',
-    NFL:'football/nfl',CFB:'football/college-football',NCAAF:'football/college-football',NHL:'hockey/nhl',MLB:'baseball/mlb'
+    NFL:'football/nfl',CFB:'football/college-football',NCAAF:'football/college-football',NHL:'hockey/nhl',MLB:'baseball/mlb',EPL:'soccer/eng.1',SOCCER:'soccer/eng.2',EFL:'soccer/eng.2',CHAMPIONSHIP:'soccer/eng.2'
   };
   var seed={title:'4-Pick Flex Play',stake:50,payout:250,legs:[
     {player:'Vincent Trocheck',team:'UTA',league:'NHL',matchup:'UTA vs EDM',stat:'Shots on Goal',line:1.5,direction:'more',eventId:'401892963'},
@@ -11825,6 +11828,18 @@ setInterval(function(){
   function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'')}
   function statRows(data,name){
     var rows=[];
+    var names=String(name||'').split('+').map(function(x){return x.trim()}).filter(Boolean);
+    if(names.length>1){names.forEach(function(n){rows=rows.concat(statRows(data,n))});return rows}
+    ((data&&data.rosters)||[]).forEach(function(team){
+      (team.roster||[]).forEach(function(row){
+        var an=row.athlete&&row.athlete.displayName||'';
+        var last=String(name||'').trim().split(/\s+/).pop();
+        if(norm(an)===norm(name)||(last&&norm(an).slice(-norm(last).length)===norm(last)&&String(name).indexOf('.')>-1)){
+          var vals={};(row.stats||[]).forEach(function(st){vals[String(st.name||'').toUpperCase()]=st.displayValue});
+          if(Object.keys(vals).length)rows.push({category:'soccer',vals:vals});
+        }
+      });
+    });
     ((data&&data.boxscore&&data.boxscore.players)||[]).forEach(function(team){
       (team.statistics||[]).forEach(function(group){
         (group.athletes||[]).forEach(function(row){
@@ -11847,6 +11862,7 @@ setInterval(function(){
       }
       return find(null,'PTS')+find(null,'REB')*1.2+find(null,'AST')*1.5+find(null,'STL')*3+find(null,'BLK')*3-find(null,'TO');
     }
+    if(s.indexOf('save')>-1){var sv=0,any=false;rows.forEach(function(r){var v=r.vals['SAVES']!=null?r.vals['SAVES']:r.vals['SV'];if(v!=null){sv+=num(v);any=true}});return any?sv:0}
     if(s.indexOf('kicking')>-1)return find('kicking','PTS');
     if(s.indexOf('pass')>-1&&s.indexOf('yard')>-1)return find('passing','YDS');
     if(s.indexOf('pass')>-1&&s.indexOf('td')>-1)return find('passing','TD');
@@ -11876,25 +11892,33 @@ setInterval(function(){
     });
     return parts.slice(0,6).join(' • ')||'Waiting for live box score…';
   }
+  function leaguePaths(leg){
+    var k=String(leg.league||'').toUpperCase();
+    if(k==='EPL')return ['soccer/eng.1','soccer/eng.2'];
+    if(k==='SOCCER'||k==='EFL'||k==='CHAMPIONSHIP')return ['soccer/eng.2','soccer/eng.1'];
+    var p=LEAGUES[k];return p?[p]:[];
+  }
   async function findEvent(leg){
     if(leg.eventId)return leg.eventId;
-    var path=LEAGUES[String(leg.league||'').toUpperCase()];if(!path)return '';
+    var paths=leaguePaths(leg);if(!paths.length)return '';
     var dates=[0,1,-1].map(function(off){var d=new Date(Date.now()+off*864e5);return d.toISOString().slice(0,10).replace(/-/g,'')});
-    for(var i=0;i<dates.length;i++){
+    for(var pi=0;pi<paths.length;pi++)for(var i=0;i<dates.length;i++){
       try{
-        var r=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+dates[i]);
+        var r=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+paths[pi]+'/scoreboard?dates='+dates[i]);
         var j=await r.json(),events=j.events||[];
         for(var e=0;e<events.length;e++){
           var teams=((events[e].competitions||[])[0]||{}).competitors||[];
           var abbrs=teams.map(function(t){return String(t.team&&t.team.abbreviation||'').toUpperCase()});
-          if(abbrs.indexOf(String(leg.team||'').toUpperCase())>-1)return events[e].id;
+          var names=teams.map(function(t){return norm(t.team&&(t.team.displayName||t.team.shortDisplayName)||'')});
+          var mu=norm(leg.matchup||'');
+          if(abbrs.indexOf(String(leg.team||'').toUpperCase())>-1||names.some(function(n){return n&&mu.indexOf(n)>-1})){leg._path=paths[pi];return events[e].id}
         }
       }catch(err){}
     }
     return '';
   }
   async function summary(leg){
-    var path=LEAGUES[String(leg.league||'').toUpperCase()];if(!path)return null;
+    var path=leg._path||leaguePaths(leg)[0];if(!path)return null;
     var id=await findEvent(leg);if(!id)return null;leg.eventId=id;
     var r=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+path+'/summary?event='+id+'&_='+Date.now());
     return r.json();
@@ -11978,7 +12002,7 @@ setInterval(function(){
       var cls=game.final||more&&hit?'hit':crossed?'miss':'live';
       var need=more?(hit?'Cleared the line':'Needs '+(Math.floor(leg.line)+1-value)+' more'):(hit?(leg.line-value).toFixed(1)+' points of room left':'At or over the line');
       var med=data?media(data,leg):{face:'',logo:'',oppLogo:''};
-      var appKey={NBA:'nba',WNBA:'wnba',NCAAB:'cbb',NCAAW:'wbb',NFL:'nfl',CFB:'cfb',NCAAF:'cfb',NHL:'nhl',MLB:'mlb'}[String(leg.league||'').toUpperCase()]||'';
+      var appKey={NBA:'nba',WNBA:'wnba',NCAAB:'cbb',NCAAW:'wbb',NFL:'nfl',CFB:'cfb',NCAAF:'cfb',NHL:'nhl',MLB:'mlb',EPL:'epl',SOCCER:'efl',EFL:'efl',CHAMPIONSHIP:'efl'}[String(leg.league||'').toUpperCase()]||'';
       var flipKey=leg.player+'|'+(leg.eventId||'');
       var flipped=window._ttFlipped&&window._ttFlipped[flipKey];
       results.push({player:leg.player,team:leg.team||'',league:leg.league||'',matchup:leg.matchup||'',stat:leg.stat,line:leg.line,direction:leg.direction||'more',value:Math.round(value*10)/10,hit:!!hit,final:!!game.final,score:game.score,clock:game.clock});
