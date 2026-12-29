@@ -51,13 +51,24 @@ module.exports = async (req, res) => {
     if (action === "signup" || action === "login") {
       if (!EMAIL_RE.test(email)) { res.status(200).json({ ok: false, error: "Enter a valid email address." }); return; }
       if (password.length < 8) { res.status(200).json({ ok: false, error: "Password needs at least 8 characters." }); return; }
+      let emailSent = false, emailError = "";
       if (action === "signup") {
-        const c = await gotrue("admin/users", { body: { email: email, password: password, email_confirm: true, user_metadata: { app: "prop-agent" } } });
+        const c = await gotrue("admin/users", { body: { email: email, password: password, email_confirm: true, user_metadata: { app: "stat-agent" } } });
         if (c.status >= 300) {
           const msg = (c.json && (c.json.msg || c.json.message || "")) || "";
           if (/already|exists|registered/i.test(msg)) { res.status(200).json({ ok: false, error: "That email already has an account — log in instead." }); return; }
           res.status(200).json({ ok: false, error: "Couldn't create the account. " + msg.slice(0, 120) }); return;
         }
+        /* Brandon 2026-12-29: an email must be sent when an account is
+           created. Admin-create alone sends nothing, so send Supabase's
+           sign-in (magic link) email as the welcome/confirmation email.
+           Never fail signup if email is rate-limited/unauthorized on the
+           built-in SMTP — report email_sent honestly to the client. */
+        try {
+          const m = await gotrue("otp?redirect_to=" + encodeURIComponent("https://stat-agent-bre.vercel.app/"), { body: { email: email, create_user: false } });
+          emailSent = m.status < 300;
+          if (!emailSent) emailError = String((m.json && (m.json.msg || m.json.message || m.json.error_code || m.json.error)) || ("email status " + m.status)).slice(0, 160);
+        } catch (e) { emailError = "email send failed"; }
       }
       const t = await gotrue("token?grant_type=password", { body: { email: email, password: password } });
       const s = sessionOf(t.json);
@@ -65,6 +76,7 @@ module.exports = async (req, res) => {
         res.status(200).json({ ok: false, error: action === "login" ? "Email or password didn't match." : "Account created, but the first log-in failed — try Log in." });
         return;
       }
+      if (action === "signup") { s.email_sent = emailSent; if (emailError) s.email_error = emailError; }
       res.status(200).json(s);
       return;
     }
@@ -77,7 +89,7 @@ module.exports = async (req, res) => {
       return;
     }
     if (action === "recover") {
-      if (EMAIL_RE.test(email)) { try { await gotrue("recover", { body: { email: email } }); } catch (e) {} }
+      if (EMAIL_RE.test(email)) { try { await gotrue("recover?redirect_to=" + encodeURIComponent("https://stat-agent-bre.vercel.app/"), { body: { email: email } }); } catch (e) {} }
       res.status(200).json({ ok: true }); // same answer either way — never reveals whether the email exists
       return;
     }
