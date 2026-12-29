@@ -384,8 +384,9 @@ async function aiLane(req, res) {
     const image = String(body.image || "");
     const mime = String(body.mime || "image/jpeg").replace(/[^a-zA-Z0-9/+.-]/g, "");
     if (!prov || prov.kind !== "gemini" || !image || image.length > 3500000) { res.status(200).json({ ok: false }); return; }
-    const prompt = "Read this sports betting ticket screenshot. Return ONLY valid JSON with this exact shape: {\"title\":\"4-Pick Flex Play\",\"stake\":50,\"payout\":250,\"legs\":[{\"player\":\"Full Name\",\"team\":\"ABC\",\"league\":\"NBA\",\"matchup\":\"ABC vs XYZ\",\"stat\":\"Points\",\"line\":24.5,\"direction\":\"more\"}]}. Direction is more for an up arrow and less for a down arrow. League must be one of NBA, WNBA, NCAAB, NCAAW, NFL, CFB, NHL, MLB, EPL, SOCCER. For soccer, use EPL for English Premier League legs and SOCCER for EFL Championship or other English soccer legs, and use the team abbreviation shown or the standard ESPN abbreviation. Include every visible leg. Use numbers for stake, payout, and line; use null when stake or payout is not visible. Do not invent legs.";
+    const prompt = "Read this sports betting ticket screenshot. Return ONLY valid JSON with this exact shape: {\"title\":\"6-Pick Flex Play\",\"legCount\":6,\"stake\":20,\"payout\":500,\"legs\":[{\"player\":\"Full Name\",\"team\":\"ABC\",\"league\":\"NBA\",\"matchup\":\"Team A vs Team B\",\"stat\":\"Points\",\"line\":24.5,\"direction\":\"more\"}]}. CRITICAL: count every prop leg card visible top to bottom, set legCount to that count, and include EVERY leg in legs - never drop, merge, or summarize a leg. Combo legs with two players joined by + stay ONE leg with player exactly as \"First Last + First Last\". Direction is more for an up arrow and less for a down arrow. League must be one of NBA, WNBA, NCAAB, NCAAW, NFL, CFB, NHL, MLB, EPL, SOCCER, MLS, UCL, UEL, LALIGA, BUNDESLIGA, SERIEA, LIGUE1. For soccer, use EPL for English Premier League legs and SOCCER for EFL Championship or other English soccer legs. matchup must be the two full team names exactly as shown (e.g. Hull vs Leeds, Bolton vs Middlesbrough) - this is used to find the exact game, so never guess a matchup. team is the player's team abbreviation shown or standard ESPN abbreviation. stat is the exact prop label shown (e.g. Goalie Saves, Passes Attempted, Fantasy Score, Kicking Points, Shots on Goal). Use numbers for stake, payout, and line; use null when stake or payout is not visible. Do not invent legs.";
     const models = AI_MODEL_OK ? [AI_MODEL_OK].concat(AI_MODELS.filter((x) => x !== AI_MODEL_OK)) : AI_MODELS;
+    let bestTicket = null;
     for (const m of models) {
       const ctl = new AbortController();
       const to = setTimeout(() => ctl.abort(), 20000);
@@ -416,10 +417,17 @@ async function aiLane(req, res) {
             line: Number(leg.line),
             direction: String(leg.direction || "more").toLowerCase() === "less" ? "less" : "more",
           })).filter((leg) => leg.player && isFinite(leg.line));
-          if (ticket.legs.length) { AI_MODEL_OK = m; res.status(200).json({ ok: true, ticket: ticket }); return; }
+          if (ticket.legs.length) {
+            const want = parseInt(ticket.legCount, 10) || parseInt((String(ticket.title || "").match(/(\d+)\s*-?\s*Pick/i) || [])[1], 10) || 0;
+            ticket.legCount = want || ticket.legs.length;
+            if (!bestTicket || ticket.legs.length > bestTicket.legs.length) bestTicket = ticket;
+            if (!want || ticket.legs.length >= want) { AI_MODEL_OK = m; res.status(200).json({ ok: true, ticket: ticket }); return; }
+            continue; /* legs missing vs count: try next model to recount every leg */
+          }
         }
       } catch (e) { clearTimeout(to); continue; }
     }
+    if (bestTicket) { res.status(200).json({ ok: true, ticket: bestTicket }); return; }
     res.status(200).json({ ok: false, st: AI_LAST_STATUS });
     return;
   }
