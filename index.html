@@ -10173,7 +10173,7 @@ function pfDoSearch(q){
     (j.results || []).forEach(function(r){ if (r.type === "player") (r.contents || []).forEach(function(c){ players.push(c); }); });
     if (pfSport !== "all"){ var L = pfLeagueByKey(pfSport); players = players.filter(function(c){ return pfEntryMatches(c, L); }); }
     if (!players.length){ box.innerHTML = '<p class="empty">No players found for "' + esc(q) + '".</p>'; return; }
-    box.innerHTML = players.slice(0, 24).map(function(c, i){ var pl = pfEntryPlayer(c); return '<div class="pfrow" data-pfidx="' + i + '">' + pfImgTag(pl.img, pl.name, pl.sport, pl.id) + '<div style="flex:1;min-width:0"><b>' + esc(pl.name) + '</b><div class="note">' + esc(pl.teamName || "") + '</div></div><span class="note" style="font-weight:800">' + esc(pl.leagueLabel || "") + '</span></div>'; }).join("");
+    box.innerHTML = players.slice(0, 24).map(function(c, i){ var pl = pfEntryPlayer(c); return '<div class="pfrow" data-pfidx="' + i + '">' + pfImgTag(pl.img, pl.name, pl.sport, pl.id, "", pl.teamName || "") + '<div style="flex:1;min-width:0"><b>' + esc(pl.name) + '</b><div class="note">' + esc(pl.teamName || "") + '</div></div><span class="note" style="font-weight:800">' + esc(pl.leagueLabel || "") + '</span></div>'; }).join("");
     box.querySelectorAll("[data-pfidx]").forEach(function(el){ el.addEventListener("click", function(){ openPlayerPage(pfEntryPlayer(players[parseInt(el.getAttribute("data-pfidx"), 10)])); }); });
     pfLiveAnnotate(players, seq);
   }).catch(function(){ if (seq === pfSeq) box.innerHTML = '<p class="empty">Search could not load — check your connection.</p>'; });
@@ -10328,7 +10328,7 @@ function pfRenderRoster(L, team){
     var players = [];
     (j.athletes || []).forEach(function(g){ if (g && g.items) g.items.forEach(function(pl){ players.push(pl); }); else if (g && g.displayName) players.push(g); });
     if (!players.length){ box.innerHTML = back + '<p class="empty">No roster listed for this team right now.</p>'; pfWireBack(box); return; }
-    box.innerHTML = back + '<h3 style="margin:2px 0 6px;font-size:16px">' + esc(team.displayName || "") + ' roster</h3><div class="pfslider">' + players.map(function(pl, i){ var hs = (pl.headshot && pl.headshot.href) || ""; return '<div class="pfpcard" data-pfplayer="' + i + '">' + pfImgTag(hs, pl.displayName, L.sport, pl.id) + '<b>' + esc(pl.displayName || "") + '</b><span>' + esc(((pl.position && pl.position.abbreviation) || "") + (pl.jersey ? " · #" + pl.jersey : "")) + '</span></div>'; }).join("") + '</div>';
+    box.innerHTML = back + '<h3 style="margin:2px 0 6px;font-size:16px">' + esc(team.displayName || "") + ' roster</h3><div class="pfslider">' + players.map(function(pl, i){ var hs = (pl.headshot && pl.headshot.href) || ""; return '<div class="pfpcard" data-pfplayer="' + i + '">' + pfImgTag(hs, pl.displayName, L.sport, pl.id, "", team.displayName || "") + '<b>' + esc(pl.displayName || "") + '</b><span>' + esc(((pl.position && pl.position.abbreviation) || "") + (pl.jersey ? " · #" + pl.jersey : "")) + '</span></div>'; }).join("") + '</div>';
     pfWireBack(box);
     box.querySelectorAll("[data-pfplayer]").forEach(function(el){ el.addEventListener("click", function(){ var pl = players[parseInt(el.getAttribute("data-pfplayer"), 10)]; openPlayerPage({ id: String(pl.id), name: pl.displayName || "", sport: L.sport, league: L.league, img: (pl.headshot && pl.headshot.href) || "", teamName: team.displayName || "" }); }); });
     box.querySelectorAll(".pfslider").forEach(function(tr, i){ try { popSliderInit(tr, "pfr" + i, ".pfpcard"); } catch (e) {} });
@@ -10889,18 +10889,104 @@ function pfWireRankCards(box, sport, league){
 function pfImgErr(el){
   var fbs = (el.getAttribute("data-fb") || "").split("|").filter(function(x){ return x; });
   if (fbs.length){ var nx = fbs.shift(); el.setAttribute("data-fb", fbs.join("|")); el.src = nx; return; }
+  var wk = el.getAttribute("data-wiki");
+  if (wk && !el.getAttribute("data-wikidone")){ el.setAttribute("data-wikidone", "1"); pfWikiQueue(el, wk, el.getAttribute("data-wteam") || ""); return; }
   el.onerror = null;
   var nm = el.getAttribute("data-nm") || "?";
   var ini = nm.split(/\s+/).map(function(w){ return w.charAt(0); }).filter(Boolean).slice(0, 2).join("").toUpperCase() || "?";
   el.src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1470"/><stop offset="1" stop-color="#1b1030"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><text x="100" y="118" font-family="Arial,sans-serif" font-size="72" font-weight="900" fill="#cdbcf5" text-anchor="middle">' + ini + '</text></svg>');
 }
 function pfCdnImg(sport, id){ if (sport === "soccer") return "https://a.espncdn.com/i/headshots/soccer/players/full/" + id + ".png"; if (sport === "mma") return "https://a.espncdn.com/i/headshots/mma/players/full/" + id + ".png"; if (sport === "tennis") return "https://a.espncdn.com/i/headshots/tennis/players/full/" + id + ".png"; return ""; }
-function pfImgTag(url, name, sport, id, style){
+/* Soccer player photos: ESPN headshot -> Wikipedia page image -> initials.
+   ESPN carries almost no soccer headshots, so verified Wikipedia photos
+   (exact-title match whose description says footballer/soccer/goalkeeper,
+   plus a name+team search fallback for disambiguated names) fill the gap.
+   Results cached in localStorage: hits 30 days, misses 7 days. Requests
+   are batched (one API call per roster) and queued off image errors. */
+var pfWikiCache = null, pfWikiQ = [], pfWikiTimer = null;
+function pfWikiNorm(n){ return String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
+function pfWikiLoad(){ if (!pfWikiCache) pfWikiCache = lsGet("pa_wikipic_v1", {}) || {}; return pfWikiCache; }
+function pfWikiCached(name){
+  var c = pfWikiLoad()[pfWikiNorm(name)]; if (!c) return null;
+  var age = Date.now() - (c.t || 0);
+  if (c.u && age < 2592000000) return c.u;
+  if (!c.u && age < 604800000) return "";
+  return null;
+}
+function pfWikiStore(name, url){ var c = pfWikiLoad(); c[pfWikiNorm(name)] = { u: url || "", t: Date.now() }; lsSet("pa_wikipic_v1", c); }
+function pfWikiOk(desc){ return /football|soccer|goalkeeper/i.test(desc || ""); }
+function pfWikiQueue(el, name, team){
+  var hit = pfWikiCached(name);
+  if (hit){ el.src = hit; return; }
+  if (hit === ""){ pfImgErr(el); return; }
+  pfWikiQ.push({ el: el, name: name, team: team });
+  if (pfWikiTimer) return;
+  pfWikiTimer = setTimeout(function(){ pfWikiTimer = null; pfWikiFlush(); }, 300);
+}
+function pfWikiFlush(){
+  var q = pfWikiQ; pfWikiQ = [];
+  var byName = {};
+  q.forEach(function(it){ var k = pfWikiNorm(it.name); (byName[k] = byName[k] || { name: it.name, team: it.team, els: [] }).els.push(it.el); });
+  var keys = Object.keys(byName).filter(function(k){ return pfWikiCached(byName[k].name) === null; });
+  var finish = function(){
+    q.forEach(function(it){
+      var u = pfWikiCached(it.name);
+      if (u) it.el.src = u; else pfImgErr(it.el);
+    });
+  };
+  if (!keys.length){ finish(); return; }
+  var titles = keys.slice(0, 50).map(function(k){ return byName[k].name; }).join("|");
+  var api = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages|description|pageprops&piprop=thumbnail&pithumbsize=400&titles=" + encodeURIComponent(titles);
+  fetch(api).then(function(r){ return r.json(); }).then(function(j){
+    var query = (j && j.query) || {};
+    var norm = {}, redir = {}, byTitle = {};
+    (query.normalized || []).forEach(function(x){ norm[x.from] = x.to; });
+    (query.redirects || []).forEach(function(x){ redir[x.from] = x.to; });
+    Object.keys(query.pages || {}).forEach(function(id){ var pg = query.pages[id]; byTitle[pg.title] = pg; });
+    var misses = [];
+    keys.forEach(function(k){
+      var nm = byName[k].name, t = norm[nm] || nm; t = redir[t] || t;
+      var pg = byTitle[t];
+      var thumb = pg && pg.thumbnail && pg.thumbnail.source;
+      var disamb = pg && pg.pageprops && ("disambiguation" in pg.pageprops);
+      if (thumb && !disamb && pfWikiOk(pg.description)) pfWikiStore(nm, thumb);
+      else misses.push(k);
+    });
+    return pfWikiSearchMisses(misses.slice(0, 14), byName).then(function(){
+      misses.forEach(function(k){ if (pfWikiCached(byName[k].name) === null) pfWikiStore(byName[k].name, ""); });
+    });
+  }).catch(function(){}).then(finish);
+}
+function pfWikiSearchMisses(misses, byName){
+  if (!misses.length) return Promise.resolve();
+  var batch = misses.slice(0, 4), rest = misses.slice(4);
+  return Promise.all(batch.map(function(k){
+    var it = byName[k];
+    var q = it.name + " footballer" + (it.team ? " " + it.team : "");
+    var api = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5&prop=pageimages|description&piprop=thumbnail&pithumbsize=400&gsrsearch=" + encodeURIComponent(q);
+    return fetch(api).then(function(r){ return r.json(); }).then(function(j){
+      var pages = Object.keys((j && j.query && j.query.pages) || {}).map(function(id){ return j.query.pages[id]; })
+        .sort(function(a, b){ return (a.index || 99) - (b.index || 99); });
+      for (var i = 0; i < pages.length; i++){
+        var pg = pages[i], thumb = pg.thumbnail && pg.thumbnail.source;
+        if (thumb && pfWikiNorm(pg.title).indexOf(pfWikiNorm(it.name)) === 0 && pfWikiOk(pg.description)){ pfWikiStore(it.name, thumb); return; }
+      }
+    }).catch(function(){});
+  })).then(function(){ return pfWikiSearchMisses(rest, byName); });
+}
+function pfImgTag(url, name, sport, id, style, team){
   var cdn = pfCdnImg(sport, id);
   var src = url || cdn;
+  var wiki = sport === "soccer" && name ? pfWikiCached(name) : null;
+  if (!src && wiki) src = wiki;
+  var placeholder = false;
+  if (!src && sport === "soccer" && name){ placeholder = true; src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1b1030"/></svg>'); }
   if (!src) return "";
-  var fb = (cdn && cdn !== src) ? cdn : "";
-  return '<img src="' + esc(src) + '" alt="" loading="lazy" data-nm="' + esc(name || "") + '"' + (fb ? ' data-fb="' + esc(fb) + '"' : '') + ' onerror="pfImgErr(this)"' + (style ? ' style="' + style + '"' : '') + '>';
+  var fbs = [];
+  if (cdn && cdn !== src) fbs.push(cdn);
+  if (wiki && wiki !== src) fbs.push(wiki);
+  var wk = (sport === "soccer" && name && wiki === null) ? ' data-wiki="' + esc(name) + '" data-wteam="' + esc(team || "") + '"' : "";
+  return '<img src="' + esc(src) + '" alt="" loading="lazy" data-nm="' + esc(name || "") + '"' + (fbs.length ? ' data-fb="' + esc(fbs.join("|")) + '"' : '') + wk + (placeholder ? ' onload="pfImgErr(this)"' : '') + ' onerror="pfImgErr(this)"' + (style ? ' style="' + style + '"' : '') + '>';
 }
 function pfRefHttps(u){ return String(u || "").replace(/^http:\/\//, "https://"); }
 function pfLoadFights(p){
@@ -11072,7 +11158,7 @@ function pfFightView(ix){
 }
 function pfWireClose(body){ var b = body.querySelector("[data-pfclose]"); if (b) b.addEventListener("click", function(){ var d = $("playerDlg"); if (d && d.open) d.close(); }); }
 function pfHeadHtml(p, img, name, team, meta){
-  return '<div style="text-align:right;margin-bottom:6px"><button type="button" class="ghostbtn" data-pfclose="1">✕ Close</button></div><div class="pfhead">' + pfImgTag(img, name, p.sport, p.id) + (p.sport === "mma" ? '<img class="mmaflag" data-flagchk="' + esc(String(p.id)) + '" data-flagcc="" alt="" style="width:27px;height:20px;border-radius:3px;object-fit:cover;flex:none;align-self:center;visibility:hidden" onerror="this.remove()">' : "") + '<div style="min-width:0"><div style="font-size:19px;font-weight:900">' + esc(name || "Player") + '</div><div class="note">' + esc(team || "") + (meta && meta.length ? ' · ' + esc(meta.join(" · ")) : '') + '</div></div></div>';
+  return '<div style="text-align:right;margin-bottom:6px"><button type="button" class="ghostbtn" data-pfclose="1">✕ Close</button></div><div class="pfhead">' + pfImgTag(img, name, p.sport, p.id, "", team || "") + (p.sport === "mma" ? '<img class="mmaflag" data-flagchk="' + esc(String(p.id)) + '" data-flagcc="" alt="" style="width:27px;height:20px;border-radius:3px;object-fit:cover;flex:none;align-self:center;visibility:hidden" onerror="this.remove()">' : "") + '<div style="min-width:0"><div style="font-size:19px;font-weight:900">' + esc(name || "Player") + '</div><div class="note">' + esc(team || "") + (meta && meta.length ? ' · ' + esc(meta.join(" · ")) : '') + '</div></div></div>';
 }
 var pfCurLive = null;
 /* Brandon 2026-11-21: when a player is tapped from a LIVE game (court
