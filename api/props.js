@@ -1178,14 +1178,24 @@ function bo3DetailNorm(d) {
     }
     return { n: g.number || 0, gameId: g.id, name: bo3MapName(g.map_name), state: g.state || "", status: g.status || "", s1, s2, winner, rounds: g.rounds_count || 0, begin: g.begin_at || "" };
   });
-  const streams = (Array.isArray(d.streams) ? d.streams : []).filter((x) => x && x.raw_url).sort((x, y) => (y.official ? 1 : 0) - (x.official ? 1 : 0)).slice(0, 3).map((x) => ({ raw: x.raw_url, name: x.name || "", lang: x.language || "", official: !!x.official }));
+  const streams = (Array.isArray(d.streams) ? d.streams : []).filter((x) => x && x.raw_url).sort((x, y) => ((y.official ? 2 : 0) + (/^en/i.test(y.language || "") ? 1 : 0)) - ((x.official ? 2 : 0) + (/^en/i.test(x.language || "") ? 1 : 0))).slice(0, 5).map((x) => ({ raw: x.raw_url, name: x.name || "", lang: x.language || "", official: !!x.official }));
   return { game: "cs2", id: d.id, slug: d.slug, starts: d.start_date || "", ends: d.end_date || "", state, status: d.status || "", parsed: d.parsed_status || "", bo: d.bo_type || 0, tournament: (d.tournament && d.tournament.name) || "", tier: d.tier || "", teams: [t1, t2], score: [d.team1_score || 0, d.team2_score || 0], maps, streams };
 }
 async function bo3Detail(slug) {
   const key = "esp_m_" + slug;
   const m = espMem[key];
-  if (m && m.data && m.data.state === "post" && m.data.parsed === "done" && Date.now() - m.ts < 30 * 60 * 1000) return m.data;
-  return espCached(key, 45000, 6 * 3600 * 1000, async () => {
+  const age = m ? Date.now() - m.ts : Infinity;
+  // Freshness by state (Brandon 2026-12-29, all CS2 leagues/tournaments):
+  // live detail re-checks fast, far-upcoming detail is cached longer so
+  // following many more matches stays polite and within function time.
+  if (m && m.data) {
+    const startMs = m.data.starts ? new Date(m.data.starts).getTime() : 0;
+    if (m.data.state === "post" && m.data.parsed === "done" && age < 30 * 60 * 1000) return m.data;
+    if (m.data.state === "post" && age < 5 * 60 * 1000) return m.data;
+    if (m.data.state === "pre" && startMs > Date.now() + 30 * 60 * 1000 && age < 15 * 60 * 1000) return m.data;
+    if (m.data.state === "in" && age < 15000) return m.data;
+  }
+  return espCached(key, 20000, 6 * 3600 * 1000, async () => {
     const d = await espGet(BO3_API + "/matches/" + encodeURIComponent(slug) + "?with=games");
     if (!d || !d.id) return null;
     return bo3DetailNorm(d);
@@ -1222,7 +1232,7 @@ async function bo3GameRounds(gameId) {
   const rounds = Array.isArray(d.game_rounds) ? d.game_rounds : [];
   const tally = {};
   rounds.forEach((r) => { if (r.winner_clan_name) tally[r.winner_clan_name] = (tally[r.winner_clan_name] || 0) + 1; });
-  return { roundsPlayed: rounds.length, tally, rounds: rounds.map((r) => r.winner_clan_name || ""), wClan: (d.winner_team_clan && d.winner_team_clan.clan_name) || "", wId: (d.winner_team_clan && d.winner_team_clan.team_id) || 0, lClan: (d.loser_team_clan && d.loser_team_clan.clan_name) || "", lId: (d.loser_team_clan && d.loser_team_clan.team_id) || 0 };
+  return { roundsPlayed: rounds.length, tally, mapName: bo3MapName(d.map_name), rounds: rounds.map((r) => r.winner_clan_name || ""), wClan: (d.winner_team_clan && d.winner_team_clan.clan_name) || "", wId: (d.winner_team_clan && d.winner_team_clan.team_id) || 0, lClan: (d.loser_team_clan && d.loser_team_clan.clan_name) || "", lId: (d.loser_team_clan && d.loser_team_clan.team_id) || 0 };
 }
 async function bo3ManualStats(gameId) {
   const sb = await espSbGet("esp_manual_" + gameId).catch(() => null);
@@ -1234,6 +1244,23 @@ async function espCs2Match(slug) {
   if (!det) return null;
   for (const m of det.maps) {
     if (m.state === "done" || m.status === "finished") {
+      // Parsed-waiting matches often have no winner scores / map name in
+      // the detail payload; the round log is the accurate fallback.
+      if (m.s1 == null || m.s2 == null || !m.name) {
+        const rd = await bo3GameRounds(m.gameId).catch(() => null);
+        if (rd) {
+          if (!m.name && rd.mapName) m.name = rd.mapName;
+          if ((m.s1 == null || m.s2 == null) && rd.roundsPlayed) {
+            m.tally = rd.tally; m.roundsPlayed = rd.roundsPlayed; m.rounds = rd.rounds || [];
+            m.clanIds = {}; if (rd.wClan) m.clanIds[rd.wClan] = rd.wId; if (rd.lClan) m.clanIds[rd.lClan] = rd.lId;
+            const counts = {};
+            Object.keys(rd.tally).forEach((clan) => { const tid = m.clanIds[clan]; if (tid != null) counts[tid] = rd.tally[clan]; });
+            if (det.teams.length === 2 && (counts[det.teams[0].id] != null || counts[det.teams[1].id] != null)) {
+              m.s1 = counts[det.teams[0].id] || 0; m.s2 = counts[det.teams[1].id] || 0;
+            }
+          }
+        }
+      }
       let st = await bo3GameStats(m.gameId, false);
       if (!st) st = await bo3ManualStats(m.gameId).catch(() => null);
       if (st) { m.players = st; m.statsFrom = "final"; }
@@ -1241,10 +1268,14 @@ async function espCs2Match(slug) {
   }
   det.liveMap = null;
   if (det.state === "in") {
-    const cur = det.maps.find((m) => !(m.state === "done" || m.status === "finished"));
+    // Only a map the source marks current/in-progress is "live" — the
+    // next upcoming map between maps must not show zero placeholder stats.
+    const cur = det.maps.find((m) => /current|in.?progress|live|started/i.test(String(m.status || "") + " " + String(m.state || "")))
+      || det.maps.find((m) => !(m.state === "done" || m.status === "finished") && m.begin && new Date(m.begin).getTime() <= Date.now());
     if (cur) {
       det.liveMap = cur.n;
       const rd = await bo3GameRounds(cur.gameId).catch(() => null);
+      if (rd && rd.mapName && !cur.name) cur.name = rd.mapName;
       if (rd && rd.roundsPlayed) { cur.roundsPlayed = rd.roundsPlayed; cur.tally = rd.tally; cur.rounds = rd.rounds || []; cur.clanIds = {}; if (rd.wClan) cur.clanIds[rd.wClan] = rd.wId; if (rd.lClan) cur.clanIds[rd.lClan] = rd.lId; }
       let st = await bo3GameStats(cur.gameId, true);
       if (!st) st = await bo3ManualStats(cur.gameId).catch(() => null);
@@ -1264,7 +1295,11 @@ async function espCs2Match(slug) {
   return det;
 }
 async function bo3List(sort) {
-  const d = await espGet(BO3_API + "/matches?sort=" + encodeURIComponent(sort));
+  const d = await espGet(BO3_API + "/matches?sort=" + encodeURIComponent(sort) + "&page%5Blimit%5D=50");
+  return (d && Array.isArray(d.results)) ? d.results : [];
+}
+async function bo3FilteredList(query) {
+  const d = await espGet(BO3_API + "/matches?" + query);
   return (d && Array.isArray(d.results)) ? d.results : [];
 }
 // Live matches carry status "current" on bo3 and sit in NEITHER top-10
@@ -1277,18 +1312,33 @@ async function bo3LiveList() {
 }
 async function espCs2Schedule() {
   return espCached("esp_sched_cs2", 60000, 600000, async () => {
-    const lists = await Promise.all([bo3List("-id"), bo3List("-end_date"), bo3LiveList()]);
+    // All leagues/tournaments (Brandon 2026-12-29): newest-created +
+    // latest-ended alone missed scheduled upcoming matches (created long
+    // before start — 0 upcoming shown Dec 29 while Lynn Vision/WXM and
+    // four United21 matches were scheduled next day). Ask bo3 directly
+    // by status and by start-date window too; every list is deduped and
+    // a list the source rejects simply contributes nothing.
+    const dayMs = 86400000;
+    const fromIso = new Date(Date.now() - dayMs).toISOString();
+    const toIso = new Date(Date.now() + 7 * dayMs).toISOString();
+    const lists = await Promise.all([
+      bo3List("-id"), bo3List("-end_date"), bo3LiveList(),
+      bo3FilteredList("filter%5Bmatches.status%5D%5Beq%5D=upcoming&sort=start_date&page%5Blimit%5D=50"),
+      bo3FilteredList("filter%5Bmatches.status%5D%5Beq%5D=finished&sort=-end_date&page%5Blimit%5D=50"),
+      bo3FilteredList("filter%5Bmatches.start_date%5D%5Bgte%5D=" + encodeURIComponent(fromIso) + "&filter%5Bmatches.start_date%5D%5Blte%5D=" + encodeURIComponent(toIso) + "&sort=start_date&page%5Blimit%5D=50"),
+      bo3List("start_date"), bo3List("-start_date"),
+    ]);
     const seen = {}, rows = [];
-    lists[0].concat(lists[1], lists[2]).forEach((r) => { if (r && r.id && !seen[r.id]) { seen[r.id] = 1; rows.push(r); } });
+    lists.forEach((list) => list.forEach((r) => { if (r && r.id && !seen[r.id]) { seen[r.id] = 1; rows.push(r); } }));
     const now = Date.now();
     const picked = rows.filter((r) => {
       const startMs = r.start_date ? new Date(r.start_date).getTime() : 0;
       const endMs = r.end_date ? new Date(r.end_date).getTime() : 0;
       const fin = r.status === "finished" || r.status === "defwin";
-      if (fin) return !!(endMs && now - endMs < 48 * 3600 * 1000);
-      return !!(startMs && startMs > now - 6 * 3600 * 1000 && startMs < now + 72 * 3600 * 1000);
+      if (fin) return !!((endMs || startMs) && now - (endMs || startMs) < 72 * 3600 * 1000);
+      return !!(startMs && startMs > now - 12 * 3600 * 1000 && startMs < now + 7 * 24 * 3600 * 1000);
     });
-    // Detail slots are capped at 24, so spend them live-first: a match
+    // Detail slots are capped at 60, so spend them live-first: a match
     // that is on right now must never be crowded out of the detail fetch
     // by older finished matches with earlier start times.
     function prio(r) {
@@ -1302,27 +1352,30 @@ async function espCs2Schedule() {
       if (pa === 2) return new Date(b.end_date || b.start_date) - new Date(a.end_date || a.start_date);
       return new Date(a.start_date) - new Date(b.start_date);
     });
-    const top = picked.slice(0, 24);
+    const top = picked.slice(0, 60);
     const dets = [];
-    for (let i = 0; i < top.length; i += 6) {
-      const chunk = await Promise.all(top.slice(i, i + 6).map((r) => bo3Detail(r.slug).catch(() => null)));
+    for (let i = 0; i < top.length; i += 10) {
+      const chunk = await Promise.all(top.slice(i, i + 10).map((r) => bo3Detail(r.slug).catch(() => null)));
       chunk.forEach((d) => { if (d) dets.push(d); });
     }
     const out = { live: [], upcoming: [], finished: [] };
     for (const det of dets) {
-      const item = { id: det.id, slug: det.slug, starts: det.starts, ends: det.ends, state: det.state, status: det.status, parsed: det.parsed, bo: det.bo, tournament: det.tournament, tier: det.tier, teams: det.teams, score: det.score, maps: det.maps.map((m) => ({ n: m.n, name: m.name, s1: m.s1, s2: m.s2, winner: m.winner, status: m.status })) };
-      if (det.state === "post") { if (out.finished.length < 8) out.finished.push(item); }
+      const item = { id: det.id, slug: det.slug, starts: det.starts, ends: det.ends, state: det.state, status: det.status, parsed: det.parsed, bo: det.bo, tournament: det.tournament, tier: det.tier, teams: det.teams, score: det.score, streams: det.streams || [], maps: det.maps.map((m) => ({ n: m.n, name: m.name, s1: m.s1, s2: m.s2, winner: m.winner, status: m.status })) };
+      if (det.state === "post") { if (out.finished.length < 20) out.finished.push(item); }
       else if (det.state === "in") out.live.push(item);
-      else if (out.upcoming.length < 10) out.upcoming.push(item);
+      else if (out.upcoming.length < 40) out.upcoming.push(item);
     }
     out.finished.sort((a, b) => new Date(b.ends || b.starts) - new Date(a.ends || a.starts));
+    out.upcoming.sort((a, b) => new Date(a.starts) - new Date(b.starts));
+    out.live.sort((a, b) => new Date(a.starts) - new Date(b.starts));
     // Rosters ride along for props attribution + player photos.
-    for (const item of out.live.concat(out.upcoming)) {
-      item.rosters = [];
-      for (const t of item.teams) {
-        const ros = await bo3Roster(t.slug);
-        ros.forEach((p) => item.rosters.push({ nick: p.nick, name: p.name, img: p.img, team: t.name, teamId: t.id }));
-      }
+    const rosterItems = out.live.concat(out.upcoming);
+    for (let i = 0; i < rosterItems.length; i += 8) {
+      await Promise.all(rosterItems.slice(i, i + 8).map(async (item) => {
+        item.rosters = [];
+        const ross = await Promise.all(item.teams.map((t) => bo3Roster(t.slug)));
+        item.teams.forEach((t, ti) => (ross[ti] || []).forEach((p) => item.rosters.push({ nick: p.nick, name: p.name, img: p.img, team: t.name, teamId: t.id })));
+      }));
     }
     return out;
   }).catch(() => null);
@@ -1693,6 +1746,7 @@ async function espLane(req, res) {
   const mode = String(req.query.esports || "");
   try {
     if (mode === "schedule") {
+      res.setHeader("Cache-Control", "public, s-maxage=20, stale-while-revalidate=60");
       const both = await Promise.all([espCs2Schedule(), espLolSchedule()]);
       res.status(200).json({ ok: true, cs2: both[0] || { live: [], upcoming: [], finished: [] }, lol: both[1] || { live: [], upcoming: [], finished: [] } });
       return;
@@ -1704,6 +1758,7 @@ async function espLane(req, res) {
       return;
     }
     if (mode === "match") {
+      res.setHeader("Cache-Control", "public, s-maxage=10, stale-while-revalidate=30");
       if (req.query.game === "lol") {
         const d = await espLolMatch(String(req.query.id || ""));
         res.status(200).json(d ? { ok: true, match: d } : { ok: false, error: "match unavailable" });

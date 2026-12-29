@@ -7953,7 +7953,13 @@ function espBoardHtml(groups){
       if (!items.length) return;
       any = true;
       h += '<div class="espstate"><span>' + sd[2] + '</span><span class="fcount">' + items.length + " match" + (items.length === 1 ? "" : "es") + "</span></div>";
-      h += '<div class="espmslider">' + items.map(function(it){ return espMatchCard(g, it); }).join("") + "</div>";
+      /* All leagues/tournaments, organized like the other sports
+         (Brandon 2026-12-29): inside Live/Upcoming/Finished, matches
+         group under their tournament header with its own slider. */
+      espTournamentGroups(items).forEach(function(tg){
+        h += '<div class="fsport"><span>' + esc(tg.name) + '</span><span class="fcount">' + tg.items.length + " match" + (tg.items.length === 1 ? "" : "es") + "</span></div>";
+        h += '<div class="espmslider">' + tg.items.map(function(it){ return espMatchCard(g, it); }).join("") + "</div>";
+      });
     });
 
     if (!any) h += '<p class="empty">' + (g === "lol" ? "League of Legends is between splits right now — no matches or props." : "No CS2 matches right now.") + "</p>";
@@ -8042,6 +8048,41 @@ function renderBuildEsp(){
   box.innerHTML = h;
   espWireSliders(box); bindTiles(box); espWireGcLinks(box); espWireGameLinks(box); espWireBuildPills(box);
 }
+/* Exact-match stream buttons (Brandon 2026-12-29): bo3 lists each
+   match's OWN stream(s); those deep-link first. Only when a match has
+   none does the known tournament channel show, labeled as the
+   tournament channel — never passed off as the exact game. No embeds. */
+function espStreamLabel(raw, name){
+  var u = String(raw || "");
+  if (/twitch\.tv\//i.test(u)) return "Twitch" + (name ? " · " + name : "");
+  if (/kick\.com\//i.test(u)) return "Kick" + (name ? " · " + name : "");
+  if (/youtube\.com|youtu\.be/i.test(u)) return "YouTube" + (name ? " · " + name : "");
+  return name || "Stream";
+}
+function espWatchBtns(d, st){
+  if (!d || d.game === "lol") return "";
+  var btns = [];
+  (d.streams || []).slice(0, 3).forEach(function(x){
+    if (x && x.raw && /^https:\/\//i.test(x.raw)) btns.push({ url: x.raw, label: espStreamLabel(x.raw, x.name) + (x.official ? " · official" : "") });
+  });
+  if (!btns.length && (st === "in" || st === "pre")){
+    var ch = espTwitchChannel(d);
+    if (ch) btns.push({ url: "https://www.twitch.tv/" + ch, label: "Tournament channel · Twitch" });
+  }
+  if (!btns.length && d.slug && (st === "in" || st === "pre")) btns.push({ url: "https://bo3.gg/matches/" + encodeURIComponent(d.slug), label: "Match page · bo3.gg" });
+  if (!btns.length) return "";
+  return '<div class="watchrow" style="margin-top:6px"><span style="font-size:11px;font-weight:900;letter-spacing:1.5px;color:var(--gold)">📺 ' + (st === "in" ? "WATCH LIVE" : "WATCH") + '</span>'
+    + btns.map(function(b){ return '<a class="watchbtn" href="' + esc(b.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ ' + esc(b.label) + '</a>'; }).join("") + '</div>';
+}
+function espTournamentGroups(items){
+  var order = [], by = {};
+  (items || []).forEach(function(it){
+    var k = it.tournament || it.league || "CS2";
+    if (!by[k]) { by[k] = []; order.push(k); }
+    by[k].push(it);
+  });
+  return order.map(function(k){ return { name: k, items: by[k] }; });
+}
 function espMatchCard(game, it){
   var st = espStateOf(game, it);
   var t = it.teams || [];
@@ -8056,12 +8097,12 @@ function espMatchCard(game, it){
      (its flex:0 0 auto span inflated the card's min-content) — it gets
      its own block line under the header instead, like .fcard .ftime. */
   var dateLine = st === "pre" && it.starts ? '<div class="note" style="margin-top:2px">' + esc(fmtFullDate(it.starts)) + "</div>" : "";
-  return '<div class="card game' + (st === "in" ? " lv" : "") + '" data-game="esports|' + game + ':' + esc(ref) + '" style="cursor:pointer"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:6px"><span class="note espmlab" style="text-transform:uppercase;letter-spacing:.6px">' + esc(label) + '</span>' + (right ? '<span class="note" style="flex:0 0 auto">' + right + "</span>" : "") + "</div>" + dateLine + '<div style="margin-top:4px">' + rows + '</div><div class="note" style="margin-top:4px">Tap for Game Center →</div></div>';
+  return '<div class="card game' + (st === "in" ? " lv" : "") + '" data-game="esports|' + game + ':' + esc(ref) + '" style="cursor:pointer"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:6px"><span class="note espmlab" style="text-transform:uppercase;letter-spacing:.6px">' + esc(label) + '</span>' + (right ? '<span class="note" style="flex:0 0 auto">' + right + "</span>" : "") + "</div>" + dateLine + '<div style="margin-top:4px">' + rows + '</div>' + (game === "cs2" ? espWatchBtns(it, st) : "") + '<div class="note" style="margin-top:4px">Tap for Game Center →</div></div>';
 }
 function espFutCard(game, it){
   var t = it.teams || [];
   var rows = t.map(function(tm){ return '<div class="fteam">' + espTeamLogo(tm, 20) + '<span>' + esc(tm.name || "") + '</span></div>'; }).join("");
-  return '<div class="fcard" data-game="esports|' + game + ':' + esc(game === "cs2" ? it.slug : String(it.id)) + '"><div class="ftime">' + esc(it.starts ? fmtFullDate(it.starts) : "") + (it.tournament ? " · " + esc(it.tournament) : "") + '</div>' + rows + '</div>';
+  return '<div class="fcard" data-game="esports|' + game + ':' + esc(game === "cs2" ? it.slug : String(it.id)) + '"><div class="ftime">' + esc(it.starts ? fmtFullDate(it.starts) : "") + (it.tournament ? " · " + esc(it.tournament) : "") + '</div>' + rows + (game === "cs2" ? espWatchBtns(it, "pre") : "") + '</div>';
 }
 /* Esports groups inside the SHARED Live sections (Brandon 2026-11-20
    14:42): upcoming CS2/LoL matches render as .fsport + .fslider groups of
@@ -8129,7 +8170,10 @@ function espLiveSectionHtml(game, name){
     if (!items.length) return;
     total += items.length;
 
-    body += '<div class="espmslider">' + items.map(function(it){ return espMatchCard(game, it); }).join("") + "</div>";
+    espTournamentGroups(items).forEach(function(tg){
+      body += '<div class="fsport"><span>' + esc(tg.name) + '</span><span class="fcount">' + tg.items.length + " match" + (tg.items.length === 1 ? "" : "es") + "</span></div>";
+      body += '<div class="espmslider">' + tg.items.map(function(it){ return espMatchCard(game, it); }).join("") + "</div>";
+    });
   });
   if (!total) return "";
   return '<div class="liveesp" data-liveesp="' + game + '"><div class="fsport"><span>' + name + '</span><span class="fcount">' + total + " match" + (total === 1 ? "" : "es") + "</span></div>" + body + "</div>";
@@ -8192,10 +8236,9 @@ function espRenderGc(){
   gd.querySelectorAll("[data-espmap]").forEach(function(b){ b.addEventListener("click", function(){ var v = b.getAttribute("data-espmap"); window._espMapSel = v === "tot" ? "tot" : (parseInt(v, 10) || null); espRenderGc(); }); });
   espSyncStream(d);
 }
-/* Live stream for esports matches (Brandon 2026-11-23): official Twitch
-   broadcasts are embeddable (unlike the big leagues). The player lives in
-   #espStreamWrap OUTSIDE #espGameDetail so the 45-60s auto-refresh that
-   rebuilds the scoreboard never reloads the video. */
+/* Live stream for esports matches: exact-match stream deep-links in
+   #espStreamWrap (Brandon 2026-12-29). Tournament-channel mapping below
+   is only a labeled fallback when bo3 lists no stream for the match. */
 function espTwitchChannel(d){
   if (d.game === "lol"){
     var L = String(d.league || "").toLowerCase();
@@ -8214,53 +8257,21 @@ function espTwitchChannel(d){
   if (T.indexOf("esl") >= 0 || T.indexOf("iem") >= 0 || T.indexOf("katowice") >= 0 || T.indexOf("cologne") >= 0) return "eslcs";
   return ""; // smaller events stream on their own channels — no embed rather than a wrong one
 }
-function espEmbedFor(raw){
-  var u = String(raw || "");
-  var m = u.match(/twitch\.tv\/([A-Za-z0-9_]+)/);
-  if (m) return { src: "https://player.twitch.tv/?channel=" + m[1] + "&parent=prop-agent-bre.vercel.app&autoplay=true&muted=true", label: "Twitch", open: "https://www.twitch.tv/" + m[1] };
-  m = u.match(/kick\.com\/([A-Za-z0-9_]+)/);
-  if (m) return { src: "https://player.kick.com/" + m[1] + "?autoplay=true", label: "Kick", open: "https://kick.com/" + m[1] };
-  m = u.match(/(?:youtube\.com\/(?:watch\?v=|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-  if (m) return { src: "https://www.youtube.com/embed/" + m[1] + "?autoplay=1&mute=1&rel=0", label: "YouTube", open: u };
-  return null;
-}
 function espSyncStream(d){
   var w = $("espStreamWrap"); if (!w) return;
-  var emb = null;
-  if (d && d.state === "in"){
-    /* The match's OWN stream first (bo3 lists it per match). The
-       league/tournament channel is only a fallback. */
-    if (d.streams && d.streams.length){ for (var i = 0; i < d.streams.length && !emb; i++) emb = espEmbedFor(d.streams[i].raw); }
-    if (!emb){ var ch = espTwitchChannel(d); if (ch) emb = { src: "https://player.twitch.tv/?channel=" + ch + "&parent=prop-agent-bre.vercel.app&autoplay=true&muted=true", label: "Twitch", open: "https://www.twitch.tv/" + ch }; }
+  /* Exact-game stream deep-links (Brandon 2026-12-29): the match's own
+     bo3 stream first, tournament channel / match page only as labeled
+     fallback. Deep-link out — no embedded player. */
+  var html = "";
+  if (d && (d.state === "in" || d.state === "pre")){
+    var btns = espWatchBtns(d, d.state);
+    if (btns) html = '<div class="card" style="margin-bottom:10px">' + btns
+      + '<p class="note" style="margin-top:6px">' + (d.streams && d.streams.length ? "This exact match\u2019s stream \u2014 opens in the stream app/site." : "No exact stream listed for this match yet \u2014 tournament channel / match page above.") + '</p></div>';
   }
-  var key = emb ? (d.game + ":" + (d.slug || d.id || "") + ":" + emb.src) : "";
+  var key = html ? (d.game + ":" + (d.slug || d.id || "") + ":" + html.length + ":" + ((d.streams || []).map(function(x){ return x.raw; }).join("|"))) : "";
   if (w._espKey === key) return;
   w._espKey = key;
-  if (!emb){ w.innerHTML = ""; return; }
-  w.innerHTML = '<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between;align-items:center"><span style="font-weight:900">📺 WATCH LIVE</span><a href="' + emb.open + '" target="_blank" rel="noopener" style="color:#c9a7ff;font-weight:800;font-size:12px">Open in ' + emb.label + ' ↗</a></div>'
-    + '<div style="position:relative;padding-top:56.25%;margin-top:8px;border-radius:10px;overflow:hidden;background:#000"><iframe src="' + emb.src + '" style="position:absolute;left:0;top:0;width:100%;height:100%;border:0" allowfullscreen title="Live stream"></iframe></div>'
-    + '<button class="espSndBtn" type="button" data-on="0" style="width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:#fff;font-weight:900;font-size:14px">🔊 Tap for sound</button>'
-    + '<p class="note" style="margin-top:6px">This match\u2019s official stream \u2014 plays automatically, sound is one tap.</p></div>';
-  var sb = w.querySelector(".espSndBtn");
-  if (sb) sb.addEventListener("click", function(){ espStreamSound(sb); });
-}
-/* The embedded players (Kick especially on phones) hide their own unmute
-   control, so the app provides one: reloads the player unmuted on the
-   tap (a user gesture, so sound is allowed). Brandon 2026-11-23. */
-function espStreamSound(btn){
-  var w = $("espStreamWrap"); if (!w || !btn) return;
-  var f = w.querySelector("iframe"); if (!f) return;
-  var on = btn.getAttribute("data-on") === "1";
-  var src = f.src;
-  if (!on){
-    src = src.replace("muted=true", "muted=false").replace("mute=1", "mute=0");
-    if (src.indexOf("muted=") < 0 && src.indexOf("player.kick.com") >= 0) src += (src.indexOf("?") >= 0 ? "&" : "?") + "muted=false";
-    btn.setAttribute("data-on", "1"); btn.textContent = "🔇 Mute";
-  } else {
-    src = src.replace("muted=false", "muted=true").replace("mute=0", "mute=1");
-    btn.setAttribute("data-on", "0"); btn.textContent = "🔊 Tap for sound";
-  }
-  f.src = src;
+  w.innerHTML = html;
 }
 function espScoreHeadHtml(d){
   var t = d.teams || [];
@@ -8335,12 +8346,18 @@ function espCs2SbHtml(d){
         if (!agg[key]) { agg[key] = { nick: r.nick, name: r.name, img: r.img, teamId: r.teamId, clan: r.clan, k: 0, hs: 0, d: 0, a: 0, adr: null, rating: null, kast: null }; aggOrder.push(agg[key]); }
         var t = agg[key];
         t.k += r.k || 0; t.hs += r.hs || 0; t.d += r.d || 0; t.a += r.a || 0;
+        if (r.adr != null && m.rounds) { t._adrW = (t._adrW || 0) + r.adr * m.rounds; t._adrR = (t._adrR || 0) + m.rounds; }
+        else if (r.adr != null && !t._adrR) { t._adrW = r.adr; t._adrR = 1; }
         if (!t.img && r.img) t.img = r.img;
       });
     });
+    aggOrder.forEach(function(t){ t.adr = t._adrR ? Math.round(t._adrW / t._adrR * 10) / 10 : null; });
     if (aggOrder.length) {
       sections++;
-      h += '<div class="espsblb">SERIES TOTALS \u00B7 ALL MAPS</div>' + espCs2Strip(d, aggOrder);
+      /* Players + accurate stats (Brandon 2026-12-29): pictures/names
+         strip stays, K/A/D/HS/ADR table under it per team. */
+      h += '<div class="espsblb">SERIES TOTALS \u00B7 ALL MAPS</div>' + espCs2Strip(d, aggOrder)
+        + espCs2TeamTable(d, { players: aggOrder }, 0) + espCs2TeamTable(d, { players: aggOrder }, 1) + espCs2TeamTable(d, { players: aggOrder }, -1);
     } else if (liveM && (liveM.players || []).length) {
       sections++;
       h += '<div class="espsblb">SERIES TOTALS \u00B7 ALL MAPS</div>' + espCs2Strip(d, liveM.players)
