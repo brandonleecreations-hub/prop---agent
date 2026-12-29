@@ -2225,6 +2225,7 @@ var LEAGUES = [
   {key:"cbb",   label:"College Basketball",sport:"basketball",  league:"mens-college-basketball", cats:[["Points","pointsPerGame","point"],["Rebounds","reboundsPerGame","rebound"],["Assists","assistsPerGame","assist"]]},
   {key:"wbb",   label:"Women's College Basketball",sport:"basketball",  league:"womens-college-basketball", cats:[["Points","pointsPerGame","point"],["Rebounds","reboundsPerGame","rebound"],["Assists","assistsPerGame","assist"]]},
   {key:"tennis",label:"Tennis",            sport:"tennis",      league:"atp",              cats:[]},
+  {key:"golf",  label:"Golf",              sport:"golf",        league:"pga",              cats:[]},
   {key:"nhl",   label:"NHL",               sport:"hockey",      league:"nhl",              cats:[["Points","points","point"],["Goals","goals","goal"],["Assists","assists","assist"]]},
   {key:"soccer",label:"Soccer",            sport:"soccer",      league:"eng.1",            cats:[]},
   {key:"mma",   label:"UFC / MMA",         sport:"mma",         league:"ufc",              cats:[]},
@@ -3152,6 +3153,8 @@ function renderSportGames(lg){
   var jobs;
   if (lg.key === "tennis"){
     jobs = tennisLoad().catch(function(){ return []; });
+  } else if (lg.key === "golf"){
+    jobs = golfLoad().catch(function(){ return []; });
   } else {
     jobs = getScoreboard(lg, 2).catch(function(){ return []; });
   }
@@ -3167,7 +3170,7 @@ function renderSportGames(lg){
     fut.sort(function(a, b){ return new Date(a.date) - new Date(b.date); });
     fut = fut.slice(0, 24);
     if (!live.length && !fut.length){ b2.innerHTML = ""; return; }
-    var word = lg.key === "tennis" ? "match" : "game";
+    var word = lg.key === "tennis" ? "match" : (lg.key === "golf" ? "tournament" : "game");
     var html = "";
     if (live.length) html += '<div class="row" style="justify-content:space-between;align-items:baseline"><h2>Live ' + (word === "match" ? "Matches" : "Games") + '</h2><span style="color:#e6dcff;font-weight:700;background:rgba(10,22,44,.80);padding:1px 8px;border-radius:999px">' + live.length + ' ' + word + (live.length === 1 ? "" : "s") + '</span></div>' + live.map(function(ev){ return gameCard(lg, ev); }).join("");
     if (fut.length) html += '<div class="row" style="justify-content:space-between;align-items:baseline"><h2>Upcoming ' + (word === "match" ? "Matches" : "Games") + '</h2><span style="color:#e6dcff;font-weight:700;background:rgba(10,22,44,.80);padding:1px 8px;border-radius:999px">' + fut.length + ' ' + word + (fut.length === 1 ? "" : "s") + '</span></div>' + fut.map(function(ev){ return gameCard(lg, ev); }).join("");
@@ -3183,14 +3186,14 @@ function renderBoards(){
   if (!gw) return;
   gw.style.display = "";
   var seq = (window._sgSeq = (window._sgSeq || 0) + 1);
-  var jobs = lg.key === "tennis" ? [tennisLoad().catch(function(){ return []; })] : [getScoreboard(lg, 3).catch(function(){ return []; })];
+  var jobs = lg.key === "tennis" ? [tennisLoad().catch(function(){ return []; })] : (lg.key === "golf" ? [golfLoad().catch(function(){ return []; })] : [getScoreboard(lg, 3).catch(function(){ return []; })]);
   Promise.all(jobs).then(function(rs){
     if (window._sgSeq !== seq || window._view !== "sport" || currentSport !== lg.key) return;
     var events = (rs[0] || []).slice();
     var live = [], up = [], fin = [];
     events.forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; if (st === "in") live.push(ev); else if (st === "post") fin.push(ev); else up.push(ev); });
     fin.reverse();
-    var slider = function(list){ return '<div class="lvslider">' + list.map(function(ev){ return ev._tn ? tnCard(ev) : gameCard(lg, ev); }).join("") + '</div>'; };
+    var slider = function(list){ return '<div class="lvslider">' + list.map(function(ev){ return ev._golf ? golfCard(ev) : (ev._tn ? tnCard(ev) : gameCard(lg, ev)); }).join("") + '</div>'; };
     var html = "";
     if (live.length) html += '<h3 class="sgh">🔴 Live Now</h3>' + slider(live);
     if (up.length) html += '<h3 class="sgh">Upcoming</h3>' + slider(up.slice(0, 60));
@@ -3199,7 +3202,7 @@ function renderBoards(){
     gw.innerHTML = html;
     gw.querySelectorAll("[data-game]").forEach(function(el){ el.addEventListener("click", function(){ var pp = el.getAttribute("data-game").split("|"); showView("live"); window._gameFrom = "sport"; openGame(pp[0], pp[1]); }); });
     bindTiles(gw);
-    gw.querySelectorAll(".lvslider").forEach(function(tr, i){ try { popSliderInit(tr, "sg" + i, lg.key === "tennis" ? ".tnm" : ".card.game"); } catch (e) {} });
+    gw.querySelectorAll(".lvslider").forEach(function(tr, i){ try { popSliderInit(tr, "sg" + i, (lg.key === "tennis" || lg.key === "golf") ? ".tnm" : ".card.game"); } catch (e) {} });
     hydratePbpMinis();
   });
 }
@@ -3636,6 +3639,7 @@ function possOf(ev){
   return sit && sit.possession != null && sit.possession !== "" ? String(sit.possession) : "";
 }
 function gameCard(lg, ev){
+  if (ev && ev._golf) return golfCard(ev);
   if (ev && ev._tn) return tnCard(ev);
   var cs = ((ev.competitions||[])[0]||{}).competitors||[];
   var st = ev.status && ev.status.type || {};
@@ -3664,6 +3668,7 @@ function gameCard(lg, ev){
 }
 
 function futureCard(lg, ev){
+  if (ev && ev._golf) return golfCard(ev);
   if (ev && ev._tn) return tnCard(ev);
   var cs = ((ev.competitions||[])[0]||{}).competitors||[];
   var when = new Date(ev.date).toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
@@ -3897,6 +3902,13 @@ function renderLive(){
     mmaLoad().then(function(){ if (liveFilter === "mma" && window._view === "live"){ var lc = $("liveCenter"); if (lc){ mmaRenderInto(lc); lc._lastHtml = "__mma__"; } } });
     return;
   }
+  if (liveFilter === "golf"){
+    var lsG = $("liveStatus"); if (lsG) lsG.textContent = "Golf \u00B7 every tour \u00B7 fresh from ESPN \u00B7 auto-refreshes every 30s while you are here";
+    var lfG = $("liveFinished"); if (lfG) lfG.innerHTML = "";
+    var lcG = $("liveCenter"); if (lcG && !window._golfData) setHtml(lcG, '<p class="empty">Loading golf\u2026</p>');
+    golfLoad().then(function(){ if (liveFilter === "golf" && window._view === "live"){ var lc = $("liveCenter"); if (lc){ golfRenderInto(lc); lc._lastHtml = "__golf__"; } } });
+    return;
+  }
   if (liveFilter === "soccer"){
     var ls1 = $("liveStatus"); if (ls1) ls1.textContent = "Soccer \u00B7 every league \u00B7 fresh from ESPN \u00B7 auto-refreshes every 30s";
     var lf1 = $("liveFinished"); if (lf1) lf1.innerHTML = "";
@@ -3904,7 +3916,7 @@ function renderLive(){
     soccerLoad().then(function(){ if (liveFilter === "soccer" && window._view === "live"){ var lc = $("liveCenter"); if (lc){ soccerRenderInto(lc); lc._lastHtml = "__soccer__"; } } });
     return;
   }
-  var leagues = LEAGUES.slice(1).filter(function(lg){ return lg.key!=="esports" && lg.key!=="mma" && !sportHidden(lg.key) && (liveFilter==="all" || lg.key===liveFilter); });
+  var leagues = LEAGUES.slice(1).filter(function(lg){ return lg.key!=="esports" && lg.key!=="mma" && lg.key!=="golf" && !sportHidden(lg.key) && (liveFilter==="all" || lg.key===liveFilter); });
   var jobs = leagues.map(function(lg){
     if (lg.key==="tennis"){
       return tennisLoad().then(function(ev){ return {lg:lg, ev:ev || []}; }).catch(function(){ return {lg:lg, ev:[]}; });
@@ -4649,9 +4661,10 @@ var WATCH_MAP = {
   "max": "https://www.max.com/", "hulu": "https://www.hulu.com/live", "youtube tv": "https://tv.youtube.com/",
   "paramount+": "https://www.paramountplus.com/live-tv/",
   "fanduel sports network": "https://fanduelsportsnetwork.com/",
+  "golf chnl": "https://www.nbc.com/live", "cnbc": "https://www.cnbc.com/live-tv/", "fox sports app": "https://www.foxsports.com/live", "pga tour": "https://www.pgatour.com/watch", "lpga": "https://www.lpga.com/", "liv golf": "https://www.livgolf.com/",
   "tennis channel": "https://www.tennischannel.com/", "tennis tv": "https://www.tennistv.com/", "wta tv": "https://www.wtatv.com/", "sky sports tennis": "https://www.skysports.com/watch/tennis", "eurosport": "https://www.eurosport.com/tennis/"
 };
-var WATCH_NAT = { "espn":1, "espn2":1, "espnu":1, "espnews":1, "espn+":1, "abc":1, "cbs":1, "fox":1, "fs1":1, "fs2":1, "nbc":1, "peacock":1, "prime video":1, "amazon prime video":1, "tnt":1, "tbs":1, "trutv":1, "usa network":1, "usa":1, "nba tv":1, "nfl network":1, "nhl network":1, "mlb network":1, "apple tv":1, "apple tv+":1, "max":1, "sec network":1, "acc network":1, "big ten network":1, "golf channel":1 };
+var WATCH_NAT = { "espn":1, "espn2":1, "espnu":1, "espnews":1, "espn+":1, "abc":1, "cbs":1, "fox":1, "fs1":1, "fs2":1, "nbc":1, "peacock":1, "prime video":1, "amazon prime video":1, "tnt":1, "tbs":1, "trutv":1, "usa network":1, "usa":1, "nba tv":1, "nfl network":1, "nhl network":1, "mlb network":1, "apple tv":1, "apple tv+":1, "max":1, "sec network":1, "acc network":1, "big ten network":1, "golf channel":1, "golf chnl":1, "cnbc":1 };
 function watchHtml(lg, comp, s, st){
   if (!st || (st.state !== "in" && st.state !== "pre")) return "";
   var seen = {}, btns = [], hasNat = false;
@@ -4678,6 +4691,7 @@ function watchHtml(lg, comp, s, st){
   return '<div class="watchrow"><span style="font-size:11px;font-weight:900;letter-spacing:1.5px;color:var(--gold)">📺 ' + (st.state === "in" ? "WATCH LIVE" : "WATCH ON") + '</span>' + btns.map(function(b){ return '<a class="watchbtn" href="' + b.url + '" target="_blank" rel="noopener">▶ ' + esc(b.label) + '</a>'; }).join("") + '</div>';
 }
 function openGame(key, eventId, isRefresh){
+  if (key === "golf") { openGolfEvent(eventId, isRefresh); return; }
   if (key === "mma") { openMmaCard(eventId); return; }
   saLayersSet({ game: { key: key, eventId: String(eventId) } });
   if (key === "esports") { openEspGame(eventId); return; }
@@ -10037,6 +10051,7 @@ function renderHomeSport(){
   var seq = (window._hsgSeq = (window._hsgSeq || 0) + 1);
   if (lg.key === "mma"){ mmaLoad().then(function(){ if (window._hsgSeq === seq && window._view === "home" && window._homeSport === "mma") mmaRenderInto(box); }); return; }
   if (lg.key === "soccer"){ soccerLoad().then(function(){ if (window._hsgSeq === seq && window._view === "home" && window._homeSport === "soccer") soccerRenderInto(box); }); return; }
+  if (lg.key === "golf"){ golfLoad().then(function(){ if (window._hsgSeq === seq && window._view === "home" && window._homeSport === "golf") golfRenderInto(box); }); return; }
   var jobs = lg.key === "tennis" ? [tennisLoad().catch(function(){ return []; })] : [getScoreboard(lg, 3).catch(function(){ return []; })];
   Promise.all(jobs).then(function(rs){
     if (window._hsgSeq !== seq || window._view !== "home" || window._homeSport !== lg.key) return;
@@ -10119,7 +10134,7 @@ var PF_LEAGUES = [
   { key: "libertadores", label: "Libertadores", sport: "soccer", league: "conmebol.libertadores" },
   { key: "concacaf", label: "Concacaf Cup", sport: "soccer", league: "concacaf.champions" },
   { key: "tennis", label: "Tennis", sport: "tennis", league: "atp", rank: 1 },
-  { key: "golf", label: "Golf", sport: "golf", league: "pga", noteam: 1 },
+  { key: "golf", label: "Golf", sport: "golf", league: "pga", rank: 1 },
   { key: "mma", label: "UFC / MMA", sport: "mma", league: "ufc", rank: 1 }
 ];
 var pfSport = "nba";
@@ -10234,14 +10249,14 @@ function pfLiveAnnotate(players, seq){
       return;
     }
     if (L.sport === "golf"){
-      fetchJson(ESPN + "golf/pga/scoreboard?dates=" + ymd(new Date()) + "&limit=100").then(function(r){
+      golfLoad().then(function(evs){ var r = { events: evs };
         var map = {};
         (r.events || []).forEach(function(ev){
           var st = (ev.status && ev.status.type) || {}; if (st.state !== "in") return;
           ((ev.competitions || [])[0] || {}).competitors && ((ev.competitions || [])[0].competitors || []).forEach(function(x){
             var aid = x.athlete && String(x.athlete.id); if (!aid || !want[aid]) return;
             var sc = (x.score != null && x.score !== "") ? String(x.score) : "";
-            map[aid] = { opp: ev.shortName || ev.name || "", clk: "", pairs: sc ? [["Score", sc]] : [] };
+            map[aid] = { opp: ev._tname || ev.name || "", clk: ev._tourLabel || "", pairs: sc ? [["Score", sc]] : [] };
           });
         });
         done(map);
@@ -10295,6 +10310,7 @@ function pfRenderBrowse(){
   if (!L){ box.innerHTML = ""; return; }
   if (L.key === "mma"){ pfRenderMma(box); return; }
   if (L.key === "tennis"){ pfRenderTennis(box); return; }
+  if (L.key === "golf"){ pfRenderGolf(box); return; }
   if (L.noteam){
     box.innerHTML = '<div class="card"><b>' + esc(L.label) + '</b><p class="sub" style="margin-top:6px">' + esc(L.label) + ' has no team rosters — search any player by name above and their full stats page opens: season, career and last 5 events.</p></div>';
     return;
@@ -10857,6 +10873,241 @@ function pfRenderMmaEspn(box){
     box.querySelectorAll(".pfpcard[data-pfplayer]").forEach(function(card){ pfCardFlag(card, card.getAttribute("data-pfplayer")); });
   }).catch(function(){ if (pfSport === "mma") box.innerHTML = '<p class="empty">Rankings could not load — check your connection.</p>'; });
 }
+
+/* ===== Golf (Brandon 2026-12-29: do the same with golf — follow as
+   many leagues/tournaments as possible, organized same as other
+   sports, player pictures, accurate live stats, exact-event stream
+   links). ESPN tours verified: PGA (pga), LPGA (lpga), DP World
+   (eur), PGA Tour Champions (champions-tour), Korn Ferry (ntw),
+   LIV (liv) — majors ride those feeds. LAZY: golfLoad is only called
+   when the Golf section/pill/Players-golf is actually viewed, never
+   in the All-Sports/home background refresh; 60s cache, one range
+   query per tour (21 days back, 60 ahead) so upcoming tournaments
+   show in off weeks without pulling a whole season. Competitors are
+   slimmed on arrival (hole-by-hole linescores dropped) to keep the
+   phone light. ===== */
+var GOLF_TOURS = [
+  { slug: "pga", label: "PGA Tour", watch: "https://www.pgatour.com/watch", watchName: "PGA Tour" },
+  { slug: "lpga", label: "LPGA", watch: "https://www.lpga.com/", watchName: "LPGA" },
+  { slug: "eur", label: "DP World Tour", watch: "https://www.europeantour.com/", watchName: "DP World Tour" },
+  { slug: "champions-tour", label: "PGA Tour Champions", watch: "https://www.pgatour.com/champions", watchName: "PGA Tour Champions" },
+  { slug: "ntw", label: "Korn Ferry Tour", watch: "https://www.pgatour.com/korn-ferry", watchName: "Korn Ferry Tour" },
+  { slug: "liv", label: "LIV Golf", watch: "https://www.livgolf.com/", watchName: "LIV Golf" }
+];
+var _golfCache = { ts: 0, data: null, inflight: null };
+function golfSlimComp(x){
+  var rounds = [], tee = "";
+  (x.linescores || []).forEach(function(l){
+    rounds.push(l.value != null ? String(Math.round(l.value)) : "–");
+    try {
+      var st = l.statistics && l.statistics.categories && l.statistics.categories[0] && l.statistics.categories[0].stats;
+      if (st && st.length){ var last = st[st.length - 1]; if (last && last.displayValue && /[A-Za-z]{3} /.test(last.displayValue)) tee = last.displayValue; }
+    } catch (e) {}
+  });
+  var a = x.athlete || {};
+  return { id: String(x.id || a.id || ""), order: x.order || 999, score: x.score != null ? String(x.score) : "",
+    athlete: { id: String(a.id || x.id || ""), displayName: a.displayName || a.fullName || "", flag: a.flag || null },
+    rounds: rounds, tee: tee, winner: !!x.winner };
+}
+function golfLoad(){
+  if (_golfCache.data && Date.now() - _golfCache.ts < 60000) return Promise.resolve(_golfCache.data);
+  if (_golfCache.inflight) return _golfCache.inflight;
+  var now = new Date(), past = new Date(now.getTime() - 21 * 864e5), fut = new Date(now.getTime() + 60 * 864e5);
+  var rng = ymd(past) + "-" + ymd(fut);
+  _golfCache.inflight = Promise.all(GOLF_TOURS.map(function(t){
+    return fetchJson(ESPN + "golf/" + t.slug + "/scoreboard?dates=" + rng + "&limit=100").then(function(r){
+      return (r.events || []).map(function(e){
+        var c = (e.competitions || [])[0] || {};
+        var bcast = c.broadcast || (((c.geoBroadcasts || [])[0] || {}).media || {}).shortName || (((c.broadcasts || [])[0] || {}).names || [])[0] || "";
+        var bnames = [];
+        (c.broadcasts || []).forEach(function(b){ (b.names || []).forEach(function(n){ if (bnames.indexOf(n) < 0) bnames.push(n); }); });
+        return { _golf: 1, id: e.id, date: e.date, endDate: e.endDate || "", status: e.status || c.status,
+          _tname: e.name || e.shortName || "", _tour: t.slug, _tourLabel: t.label, _bcast: bcast, _bnames: bnames,
+          competitions: [{ competitors: (c.competitors || []).map(golfSlimComp), status: c.status || e.status }] };
+      });
+    }).catch(function(){ return []; });
+  })).then(function(rr){
+    var seen = {}, out = [];
+    rr.forEach(function(list){ list.forEach(function(ev){
+      var k = String(ev.id) + "|" + String(ev.date || "").slice(0, 10);
+      if (seen[k]) return; /* majors can ride two tour feeds */
+      seen[k] = 1; out.push(ev);
+    }); });
+    out.sort(function(a, b){ return String(a.date || "").localeCompare(String(b.date || "")); });
+    _golfCache = { ts: Date.now(), data: out, inflight: null };
+    window._golfData = out;
+    return out;
+  }).catch(function(){ _golfCache.inflight = null; return _golfCache.data || []; });
+  return _golfCache.inflight;
+}
+function golfWatchBtn(ev, st){
+  if (!st || (st.state !== "in" && st.state !== "pre")) return "";
+  var btns = [], seen = {};
+  (ev._bnames || []).concat(ev._bcast ? String(ev._bcast).split("/") : []).forEach(function(nm){
+    nm = String(nm || "").trim(); if (!nm) return;
+    var url = WATCH_MAP[nm.toLowerCase().replace(/\s+/g, " ")];
+    if (url && !seen[url] && btns.length < 3){ seen[url] = 1; btns.push({ name: nm, url: url }); }
+  });
+  if (!btns.length){
+    var t = GOLF_TOURS.filter(function(x){ return x.slug === ev._tour; })[0];
+    if (t) btns.push({ name: t.watchName, url: t.watch });
+  }
+  return btns.map(function(b){ return '<a class="watchbtn" href="' + b.url + '" target="_blank" rel="noopener" style="margin-top:6px;display:inline-block;margin-right:6px">▶ ' + (st.state === "in" ? "Watch live" : "Watch on") + " · " + esc(b.name) + '</a>'; }).join("");
+}
+function golfLeaderRows(ev, n){
+  var cs = ((ev.competitions || [])[0] || {}).competitors || [];
+  return cs.slice(0, n).map(function(x){
+    var a = x.athlete || {};
+    var pic = a.id ? '<img src="https://a.espncdn.com/i/headshots/golf/players/full/' + esc(a.id) + '.png" alt="" width="26" height="26" loading="lazy" data-nm="' + esc(a.displayName || "") + '" data-wiki="' + esc(a.displayName || "") + '" data-wteam="golfer" style="border-radius:50%;object-fit:cover;vertical-align:-7px;margin-right:6px;background:linear-gradient(135deg,#3b1470,#1b1030)" onerror="pfImgErr(this)">' : "";
+    var flag = (a.flag && a.flag.href) ? '<img src="' + esc(a.flag.href) + '" alt="" width="16" height="16" loading="lazy" style="vertical-align:-3px;margin-right:5px" onerror="this.remove()">' : "";
+    var nm = a.displayName ? '<span data-player="' + esc(a.displayName) + '" data-league="golf" style="cursor:pointer;text-decoration:underline dotted">' + esc(a.displayName) + '</span>' : "";
+    var rds = (x.rounds || []).filter(function(r){ return r !== "–"; }).join(" · ");
+    return '<div class="tnrow"><span style="color:#c9c9d6">' + esc(String(x.order || "")) + '. ' + pic + flag + nm + (rds ? ' <span style="color:var(--mut)">' + esc(rds) + '</span>' : "") + '</span><span class="tnsets">' + esc(x.score || "") + '</span></div>';
+  }).join("");
+}
+function golfCard(ev){
+  var st = (ev.status && ev.status.type) || {};
+  var cs = ((ev.competitions || [])[0] || {}).competitors || [];
+  var when = st.state === "in" ? '<span style="color:#ff5d7a;font-weight:800">LIVE' + (st.detail && st.detail !== "In Progress" ? " · " + esc(st.detail) : "") + '</span>'
+    : (st.state === "post" ? "Final" : esc(pfTnWhen(ev.date)));
+  var dates = pfTnWhen(ev.date).split(" · ")[0] + (ev.endDate ? " – " + pfTnWhen(ev.endDate).split(" · ")[0] : "");
+  var body = cs.length ? golfLeaderRows(ev, 5)
+    : '<div class="note" style="margin-top:4px">Field &amp; tee times appear here when ESPN posts them</div>';
+  return '<div class="tnm darkbox" data-game="golf|' + esc(ev._tour) + ':' + esc(String(ev.id)) + '" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mut);margin-bottom:4px"><span>GOLF · ' + esc((ev._tourLabel || "").toUpperCase()) + '</span><span>' + when + '</span></div>'
+    + '<div style="font-weight:800;color:#fff;font-size:14px">⛳ ' + esc(ev._tname || "") + '</div>'
+    + '<div class="note" style="margin:2px 0 4px">' + esc(dates) + (cs.length ? " · " + cs.length + " players" : "") + '</div>'
+    + body + golfWatchBtn(ev, st)
+    + (cs.length > 5 ? '<div class="note" style="margin-top:5px">Tap for full leaderboard →</div>' : "") + '</div>';
+}
+function golfSectionsHtml(evs){
+  var live = [], up = [], fin = [];
+  (evs || []).forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; if (st === "in") live.push(ev); else if (st === "post") fin.push(ev); else up.push(ev); });
+  fin.reverse();
+  var slider = function(list){ return '<div class="lvslider">' + list.map(golfCard).join("") + '</div>'; };
+  var html = "";
+  if (live.length) html += '<h3 class="sgh">🔴 Live Now</h3>' + slider(live);
+  if (up.length) html += '<h3 class="sgh">Upcoming</h3>' + slider(up.slice(0, 60));
+  if (fin.length) html += '<h3 class="sgh">Finished</h3>' + slider(fin.slice(0, 60));
+  if (!html) html = '<p class="empty">No golf tournaments on the board right now.</p>';
+  return html;
+}
+function golfRenderInto(box){
+  if (!box) return;
+  box.innerHTML = golfSectionsHtml(window._golfData || []);
+  box.querySelectorAll("[data-game]").forEach(function(el){ el.addEventListener("click", function(e){ if (e.target && e.target.closest && (e.target.closest("[data-player]") || e.target.closest("a"))) return; var pp = el.getAttribute("data-game").split("|"); var fromHome = window._view === "home"; if (fromHome){ showView("live"); window._gameFrom = "home"; } openGame(pp[0], pp[1]); }); });
+  bindTiles(box);
+  box.querySelectorAll(".lvslider").forEach(function(tr, i){ try { popSliderInit(tr, "golf" + i, ".tnm"); } catch (e) {} });
+}
+function openGolfEvent(eventId, isRefresh){
+  window._openGame = { key: "golf", eventId: String(eventId) };
+  var parts = String(eventId).split(":");
+  var tour = parts.length > 1 ? parts[0] : "pga", eid = parts.length > 1 ? parts[1] : parts[0];
+  if (!isRefresh){
+    window._liveScrollY = window.scrollY || 0;
+    ["liveCenter", "liveTabs", "liveStatus", "liveFinished"].forEach(function(id){ var el = $(id); if (el) el.style.display = "none"; });
+    var gd0 = $("gameDetail");
+    if (gd0) gd0.innerHTML = '<button class="gcBack" type="button">← All games</button><div class="card"><p class="empty">Loading leaderboard…</p></div>';
+    window.scrollTo(0, 0);
+  }
+  golfLoad().then(function(evs){
+    if (!window._openGame || window._openGame.key !== "golf") return;
+    var ev = (evs || []).filter(function(e){ return String(e.id) === eid && e._tour === tour; })[0]
+      || (evs || []).filter(function(e){ return String(e.id) === eid; })[0];
+    var gd = $("gameDetail"); if (!gd) return;
+    if (!ev){ gd.innerHTML = '<button class="gcBack" type="button">← All games</button><div class="card"><p class="empty">This tournament is not on the board anymore.</p></div>'; wireGolfBack(gd); return; }
+    var st = (ev.status && ev.status.type) || {};
+    var cs = ((ev.competitions || [])[0] || {}).competitors || [];
+    var html = '<div class="card" style="border-top:3px solid var(--purp2)"><div style="font-size:24px;font-weight:900;line-height:1.15">⛳ ' + esc(ev._tname || "") + ' <span style="color:var(--purp-lt);font-size:15px;font-weight:800">' + esc(ev._tourLabel || "Golf") + '</span></div>'
+      + '<div class="note" style="margin:4px 0 8px">' + esc(pfTnWhen(ev.date).split(" · ")[0]) + (ev.endDate ? " – " + esc(pfTnWhen(ev.endDate).split(" · ")[0]) : "") + (cs.length ? " · " + cs.length + " players" : "") + '</div>'
+      + (st.state === "in" ? '<div><span style="background:rgba(245,197,24,.14);color:var(--gold);border:1px solid rgba(245,197,24,.45);border-radius:999px;padding:4px 11px;font-weight:800;font-size:12px">● LIVE' + (st.detail ? " · " + esc(st.detail) : "") + '</span></div>' : "")
+      + golfWatchBtn(ev, st) + '</div>';
+    if (cs.length){
+      html += '<div class="card" style="margin-top:12px"><div style="font-weight:900;font-size:15px;margin-bottom:6px">Leaderboard</div>'
+        + '<div class="tnrow" style="color:var(--mut);font-size:11px"><span>POS · PLAYER · ROUNDS</span><span class="tnsets">SCORE</span></div>'
+        + golfLeaderRows(ev, 60)
+        + (cs.length > 60 ? '<div class="note" style="margin-top:6px">Showing top 60 of ' + cs.length + ' — tap a player for their stats page.</div>' : '<div class="note" style="margin-top:6px">Tap a player for their stats page.</div>')
+        + '</div>';
+    } else {
+      html += '<div class="card" style="margin-top:12px"><p class="empty">Field &amp; tee times appear here when ESPN posts them.</p></div>';
+    }
+    gd.innerHTML = '<button class="gcBack" type="button">← All games</button>' + html;
+    wireGolfBack(gd);
+    bindTiles(gd);
+  });
+}
+function wireGolfBack(gd){
+  var b = gd.querySelector(".gcBack");
+  if (b) b.addEventListener("click", function(){ closeGame(false); });
+}
+function pfRenderGolf(box){
+  box.innerHTML = '<h3 style="margin:12px 0 6px;font-size:16px">Golf — Top Players</h3><p class="empty">Loading tours…</p>';
+  golfLoad().then(function(evs){
+    if (pfSport !== "golf" || pfQuery) return;
+    var h = '<h3 style="margin:12px 0 6px;font-size:16px">Golf — Top Players</h3><p class="sub">PGA Tour, LPGA, DP World Tour, Champions, Korn Ferry and LIV — leaders from each tour\'s latest tournament. Search any golfer by name above. Tap a player for season stats.</p>';
+    var any = false;
+    GOLF_TOURS.forEach(function(t){
+      var tourEvs = (evs || []).filter(function(e){ return e._tour === t.slug && ((e.competitions || [])[0] || {}).competitors && e.competitions[0].competitors.length; });
+      if (!tourEvs.length) return;
+      var ev = tourEvs.filter(function(e){ return e.status && e.status.type && e.status.type.state === "in"; })[0] || tourEvs[tourEvs.length - 1];
+      any = true;
+      var cards = ev.competitions[0].competitors.slice(0, 25).map(function(x){
+        var a = x.athlete || {};
+        return '<div class="pfpcard" data-pfplayer="' + esc(a.id || "") + '" data-pfname="' + esc(a.displayName || "") + '" data-pfimg="" data-pftour="' + t.slug + '">' + pfImgTag("", a.displayName, "golf", a.id) + '<b>' + esc(a.displayName || "") + '</b><span>#' + esc(String(x.order || "")) + (x.score ? " · " + esc(x.score) : "") + '</span></div>';
+      }).join("");
+      h += '<div class="pfsec" style="margin-top:14px">' + esc(t.label) + ' <span class="note">' + esc(ev._tname || "") + '</span></div><div class="pfslider">' + cards + '</div>';
+    });
+    if (!any) h += '<p class="empty">No tour leaderboards on the board right now — search any golfer by name above.</p>';
+    box.innerHTML = h;
+    box.querySelectorAll("[data-pfplayer]").forEach(function(el){
+      el.addEventListener("click", function(){ openPlayerPage({ id: el.getAttribute("data-pfplayer"), name: el.getAttribute("data-pfname") || "", sport: "golf", league: el.getAttribute("data-pftour") || "pga", img: "", teamName: "" }); });
+    });
+    box.querySelectorAll(".pfslider").forEach(function(tr, i){ try { popSliderInit(tr, "pfgolf" + i, ".pfpcard"); } catch (e) {} });
+  }).catch(function(){ if (pfSport === "golf") box.innerHTML = '<p class="empty">Golf could not load — check your connection.</p>'; });
+}
+function pfGolfPage(p){
+  var dlg = $("playerDlg"), body = $("playerDlgBody");
+  if (!dlg || !body) return;
+  var tour = p.league || "pga";
+  var tourLabel = (GOLF_TOURS.filter(function(x){ return x.slug === tour; })[0] || {}).label || "Golf";
+  body.innerHTML = pfHeadHtml(p, p.img, p.name, tourLabel + " · Golf", []) + '<p class="empty" style="margin-top:14px">Loading…</p>';
+  pfWireClose(body);
+  if (!dlg.open) dlg.showModal();
+  var base = ESPN_V3 + "golf/" + tour + "/athletes/" + p.id;
+  Promise.all([pfFetch(base).catch(function(){ return null; }), pfFetch(base + "/overview").catch(function(){ return null; }), golfLoad().catch(function(){ return []; })]).then(function(rs){
+    if (!dlg.open || pfCurPageId !== String(p.id)) return;
+    var a = (rs[0] && rs[0].athlete) || {};
+    var meta = [];
+    if (a.displayHeight) meta.push(a.displayHeight);
+    if (a.displayWeight) meta.push(a.displayWeight);
+    if (a.age) meta.push("Age " + a.age);
+    if (a.turnedPro) meta.push("Pro since " + a.turnedPro);
+    var h = pfHeadHtml(p, (a.headshot && a.headshot.href) || p.img || "", a.displayName || p.name, tourLabel + " · Golf", meta);
+    /* Current tournament line from the lazy golf board (no extra fetch) */
+    var cur = null;
+    (rs[2] || []).forEach(function(ev){
+      if (cur) return;
+      var st = ev.status && ev.status.type && ev.status.type.state;
+      if (st !== "in" && st !== "pre") return;
+      (((ev.competitions || [])[0] || {}).competitors || []).forEach(function(x){
+        if (!cur && String(x.id) === String(p.id)) cur = { ev: ev, x: x, live: st === "in" };
+      });
+    });
+    if (cur){
+      h += '<div class="pfpopbox" style="border-color:rgba(124,58,237,.55)"><div style="font-weight:900;font-size:13.5px">' + (cur.live ? "🔴 LIVE NOW" : "⛳ THIS WEEK") + ' — ' + esc(cur.ev._tname || "") + '</div><div style="font-size:14.5px;margin-top:4px">Position <b>#' + esc(String(cur.x.order || "–")) + '</b>' + (cur.x.score ? ' · Score <b>' + esc(cur.x.score) + '</b>' : "") + ((cur.x.rounds || []).length ? ' · Rounds ' + esc(cur.x.rounds.join(" · ")) : "") + '</div><div class="note">' + esc(cur.ev._tourLabel || "") + '</div></div>';
+    }
+    var ov = rs[1] && rs[1].statistics;
+    if (ov && (ov.splits || []).length){
+      h += '<h3 style="margin:16px 0 6px;font-size:16px">' + esc(ov.displayName || "Season Stats") + '</h3>';
+      (ov.splits || []).forEach(function(sp){
+        h += '<div style="margin:10px 0 4px;font-weight:800;font-size:13.5px;color:#e9e4ff">' + esc(sp.displayName || "") + '</div>' + pfStatGrid(ov.labels, sp.stats, null);
+      });
+    } else if (!cur) {
+      h += '<p class="empty" style="margin-top:12px">Season stats not available for this golfer yet.</p>';
+    }
+    body.innerHTML = h;
+    pfWireClose(body);
+  });
+}
 function pfRenderTennis(box){
   box.innerHTML = '<h3 style="margin:12px 0 6px;font-size:16px">Tennis — Top 100</h3><p class="empty">Loading rankings…</p>';
   Promise.all([pfFetch("https://site.api.espn.com/apis/site/v2/sports/tennis/atp/rankings").catch(function(){ return null; }), pfFetch("https://site.api.espn.com/apis/site/v2/sports/tennis/wta/rankings").catch(function(){ return null; })]).then(function(rs){
@@ -10896,7 +11147,7 @@ function pfImgErr(el){
   var ini = nm.split(/\s+/).map(function(w){ return w.charAt(0); }).filter(Boolean).slice(0, 2).join("").toUpperCase() || "?";
   el.src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1470"/><stop offset="1" stop-color="#1b1030"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><text x="100" y="118" font-family="Arial,sans-serif" font-size="72" font-weight="900" fill="#cdbcf5" text-anchor="middle">' + ini + '</text></svg>');
 }
-function pfCdnImg(sport, id){ if (sport === "soccer") return "https://a.espncdn.com/i/headshots/soccer/players/full/" + id + ".png"; if (sport === "mma") return "https://a.espncdn.com/i/headshots/mma/players/full/" + id + ".png"; if (sport === "tennis") return "https://a.espncdn.com/i/headshots/tennis/players/full/" + id + ".png"; return ""; }
+function pfCdnImg(sport, id){ if (sport === "soccer") return "https://a.espncdn.com/i/headshots/soccer/players/full/" + id + ".png"; if (sport === "mma") return "https://a.espncdn.com/i/headshots/mma/players/full/" + id + ".png"; if (sport === "tennis") return "https://a.espncdn.com/i/headshots/tennis/players/full/" + id + ".png"; if (sport === "golf") return "https://a.espncdn.com/i/headshots/golf/players/full/" + id + ".png"; return ""; }
 /* Soccer player photos: ESPN headshot -> Wikipedia page image -> initials.
    ESPN carries almost no soccer headshots, so verified Wikipedia photos
    (exact-title match whose description says footballer/soccer/goalkeeper,
@@ -10914,7 +11165,7 @@ function pfWikiCached(name){
   return null;
 }
 function pfWikiStore(name, url){ var c = pfWikiLoad(); c[pfWikiNorm(name)] = { u: url || "", t: Date.now() }; lsSet("pa_wikipic_v1", c); }
-function pfWikiOk(desc){ return /football|soccer|goalkeeper/i.test(desc || ""); }
+function pfWikiOk(desc){ return /football|soccer|goalkeeper|golfer/i.test(desc || ""); }
 function pfWikiQueue(el, name, team){
   var hit = pfWikiCached(name);
   if (hit){ el.src = hit; return; }
@@ -10963,7 +11214,7 @@ function pfWikiSearchMisses(misses, byName){
   var batch = misses.slice(0, 4), rest = misses.slice(4);
   return Promise.all(batch.map(function(k){
     var it = byName[k];
-    var q = it.name + " footballer" + (it.team ? " " + it.team : "");
+    var q = it.team === "golfer" ? (it.name + " golfer") : (it.name + " footballer" + (it.team ? " " + it.team : ""));
     var api = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5&prop=pageimages|description&piprop=thumbnail&pithumbsize=400&gsrsearch=" + encodeURIComponent(q);
     return fetch(api).then(function(r){ return r.json(); }).then(function(j){
       var pages = Object.keys((j && j.query && j.query.pages) || {}).map(function(id){ return j.query.pages[id]; })
@@ -10978,15 +11229,15 @@ function pfWikiSearchMisses(misses, byName){
 function pfImgTag(url, name, sport, id, style, team){
   var cdn = pfCdnImg(sport, id);
   var src = url || cdn;
-  var wiki = sport === "soccer" && name ? pfWikiCached(name) : null;
+  var wiki = (sport === "soccer" || sport === "golf") && name ? pfWikiCached(name) : null;
   if (!src && wiki) src = wiki;
   var placeholder = false;
-  if (!src && sport === "soccer" && name){ placeholder = true; src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1b1030"/></svg>'); }
+  if (!src && (sport === "soccer" || sport === "golf") && name){ placeholder = true; src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1b1030"/></svg>'); }
   if (!src) return "";
   var fbs = [];
   if (cdn && cdn !== src) fbs.push(cdn);
   if (wiki && wiki !== src) fbs.push(wiki);
-  var wk = (sport === "soccer" && name && wiki === null) ? ' data-wiki="' + esc(name) + '" data-wteam="' + esc(team || "") + '"' : "";
+  var wk = ((sport === "soccer" || sport === "golf") && name && wiki === null) ? ' data-wiki="' + esc(name) + '" data-wteam="' + esc(sport === "golf" ? "golfer" : (team || "")) + '"' : "";
   return '<img src="' + esc(src) + '" alt="" loading="lazy" data-nm="' + esc(name || "") + '"' + (fbs.length ? ' data-fb="' + esc(fbs.join("|")) + '"' : '') + wk + (placeholder ? ' onload="pfImgErr(this)"' : '') + ' onerror="pfImgErr(this)"' + (style ? ' style="' + style + '"' : '') + '>';
 }
 function pfRefHttps(u){ return String(u || "").replace(/^http:\/\//, "https://"); }
@@ -11185,6 +11436,7 @@ function openPlayerPage(p, oppCtx, liveCtx){
   pfCurFighter = p.sport === "mma" ? p : null;
   pfCurFights = [];
   if (p.sport === "tennis"){ pfTennisPage(p); return; }
+  if (p.sport === "golf"){ pfGolfPage(p); return; }
   body.innerHTML = pfHeadHtml(p, p.img, p.name, p.teamName, []) + '<p class="empty" style="margin-top:14px">Loading stats…</p>';
   pfWireClose(body);
   if (!dlg.open) dlg.showModal();
