@@ -8076,7 +8076,7 @@ function renderBuildEsp(){
 /* Exact-match stream buttons (Brandon 2026-12-29): bo3 lists each
    match's OWN stream(s); those deep-link first. Only when a match has
    none does the known tournament channel show, labeled as the
-   tournament channel — never passed off as the exact game. No embeds. */
+   tournament channel — never passed off as the exact game. */
 function espStreamLabel(raw, name){
   var u = String(raw || "");
   if (/twitch\.tv\//i.test(u)) return "Twitch" + (name ? " · " + name : "");
@@ -8270,9 +8270,12 @@ function espRenderGc(){
   gd.querySelectorAll("[data-espmap]").forEach(function(b){ b.addEventListener("click", function(){ var v = b.getAttribute("data-espmap"); window._espMapSel = v === "tot" ? "tot" : (parseInt(v, 10) || null); espRenderGc(); }); });
   espSyncStream(d);
 }
-/* Live stream for esports matches: exact-match stream deep-links in
-   #espStreamWrap (Brandon 2026-12-29). Tournament-channel mapping below
-   is only a labeled fallback when bo3 lists no stream for the match. */
+/* Live stream for esports matches (Brandon 2026-11-23, restored
+   2026-12-29): official Twitch/Kick/YouTube broadcasts embed in
+   #espStreamWrap OUTSIDE #espGameDetail so the auto-refresh that
+   rebuilds the scoreboard never reloads the video. Exact-match stream
+   first (bo3 lists it per match); tournament channel only as labeled
+   fallback. WATCH buttons stay under the player as open-out fallback. */
 function espTwitchChannel(d){
   if (d.game === "lol"){
     var L = String(d.league || "").toLowerCase();
@@ -8291,21 +8294,66 @@ function espTwitchChannel(d){
   if (T.indexOf("esl") >= 0 || T.indexOf("iem") >= 0 || T.indexOf("katowice") >= 0 || T.indexOf("cologne") >= 0) return "eslcs";
   return ""; // smaller events stream on their own channels — no embed rather than a wrong one
 }
+function espEmbedFor(raw){
+  var u = String(raw || "");
+  var m = u.match(/twitch\.tv\/([A-Za-z0-9_]+)/);
+  if (m) return { src: "https://player.twitch.tv/?channel=" + m[1] + "&parent=" + encodeURIComponent(location.hostname) + "&autoplay=true&muted=true", label: "Twitch", open: "https://www.twitch.tv/" + m[1] };
+  m = u.match(/kick\.com\/([A-Za-z0-9_]+)/);
+  if (m) return { src: "https://player.kick.com/" + m[1] + "?autoplay=true&muted=true", label: "Kick", open: "https://kick.com/" + m[1] };
+  m = u.match(/(?:youtube\.com\/(?:watch\?v=|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if (m) return { src: "https://www.youtube.com/embed/" + m[1] + "?autoplay=1&mute=1&rel=0", label: "YouTube", open: u };
+  return null;
+}
 function espSyncStream(d){
   var w = $("espStreamWrap"); if (!w) return;
-  /* Exact-game stream deep-links (Brandon 2026-12-29): the match's own
-     bo3 stream first, tournament channel / match page only as labeled
-     fallback. Deep-link out — no embedded player. */
-  var html = "";
-  if (d && (d.state === "in" || d.state === "pre")){
-    var btns = espWatchBtns(d, d.state);
-    if (btns) html = '<div class="card" style="margin-bottom:10px">' + btns
-      + '<p class="note" style="margin-top:6px">' + (d.streams && d.streams.length ? "This exact match\u2019s stream \u2014 opens in the stream app/site." : "No exact stream listed for this match yet \u2014 tournament channel / match page above.") + '</p></div>';
+  var emb = null, exact = false;
+  if (d && d.state === "in"){
+    /* The match's OWN stream first (bo3 lists it per match), preferring
+       a Twitch embed like it was; Kick/YouTube embed next. The
+       tournament channel is only a labeled fallback. */
+    var streams = (d.streams || []).slice().sort(function(a, b){
+      var tw = function(x){ return /twitch\.tv\//i.test((x && x.raw) || "") ? 0 : 1; };
+      return tw(a) - tw(b);
+    });
+    for (var i = 0; i < streams.length && !emb; i++){ emb = espEmbedFor(streams[i].raw); if (emb) exact = true; }
+    if (!emb){ var fb = espFallbackStream(d); if (fb) emb = espEmbedFor(fb.url); }
+    if (!emb){ var ch = espTwitchChannel(d); if (ch) emb = espEmbedFor("https://www.twitch.tv/" + ch); }
   }
-  var key = html ? (d.game + ":" + (d.slug || d.id || "") + ":" + html.length + ":" + ((d.streams || []).map(function(x){ return x.raw; }).join("|"))) : "";
+  var btns = (d && (d.state === "in" || d.state === "pre")) ? espWatchBtns(d, d.state) : "";
+  var key = (emb ? (d.game + ":" + (d.slug || d.id || "") + ":" + emb.src) : "") + "|" + btns.length;
   if (w._espKey === key) return;
   w._espKey = key;
+  if (!emb && !btns){ w.innerHTML = ""; return; }
+  var html = '<div class="card" style="margin-bottom:10px">';
+  if (emb){
+    html += '<div class="row" style="justify-content:space-between;align-items:center"><span style="font-weight:900">📺 WATCH LIVE</span><a href="' + esc(emb.open) + '" target="_blank" rel="noopener" style="color:#c9a7ff;font-weight:800;font-size:12px">Open in ' + emb.label + ' ↗</a></div>'
+      + '<div style="position:relative;padding-top:56.25%;margin-top:8px;border-radius:10px;overflow:hidden;background:#000"><iframe src="' + esc(emb.src) + '" style="position:absolute;left:0;top:0;width:100%;height:100%;border:0" allowfullscreen title="Live stream"></iframe></div>'
+      + '<button class="espSndBtn" type="button" data-on="0" style="width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:#fff;font-weight:900;font-size:14px">🔊 Tap for sound</button>'
+      + '<p class="note" style="margin-top:6px">' + (exact ? "This match’s official stream — plays automatically, sound is one tap." : "Tournament channel stream — plays automatically, sound is one tap.") + '</p>';
+  }
+  if (btns) html += btns;
+  html += '</div>';
   w.innerHTML = html;
+  var sb = w.querySelector(".espSndBtn");
+  if (sb) sb.addEventListener("click", function(){ espStreamSound(sb); });
+}
+/* The embedded players (Kick especially on phones) hide their own unmute
+   control, so the app provides one: reloads the player unmuted on the
+   tap (a user gesture, so sound is allowed). Brandon 2026-11-23. */
+function espStreamSound(btn){
+  var w = $("espStreamWrap"); if (!w || !btn) return;
+  var f = w.querySelector("iframe"); if (!f) return;
+  var on = btn.getAttribute("data-on") === "1";
+  var src = f.src;
+  if (!on){
+    src = src.replace("muted=true", "muted=false").replace("mute=1", "mute=0");
+    if (src.indexOf("muted=") < 0 && src.indexOf("player.kick.com") >= 0) src += (src.indexOf("?") >= 0 ? "&" : "?") + "muted=false";
+    btn.setAttribute("data-on", "1"); btn.textContent = "🔇 Mute";
+  } else {
+    src = src.replace("muted=false", "muted=true").replace("mute=0", "mute=1");
+    btn.setAttribute("data-on", "0"); btn.textContent = "🔊 Tap for sound";
+  }
+  f.src = src;
 }
 function espScoreHeadHtml(d){
   var t = d.teams || [];
