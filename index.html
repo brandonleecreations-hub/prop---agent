@@ -1949,6 +1949,32 @@ button[data-clashfight]:disabled{opacity:.45;box-shadow:0 9px 0 #000,inset 0 2px
 .tt-saved-date{color:#a7a3bd;font-size:12px;font-weight:800}
 .tt-saved-leg{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-top:1px solid #3b3654;font-size:13px;font-weight:800;color:#e9e6ff}
 .tt-del{margin:8px 0 4px;padding:6px 12px;border:1px solid #7f1d1d;border-radius:999px;background:#2a0a12;color:#fecaca;font-weight:900;font-size:12px;cursor:pointer}
+
+/* Headline Agent Clash + weekly sport plays slider (Brandon 2026-12-29) */
+.hlclash{margin-top:14px;position:relative}
+.hlclash-h{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
+.hlclash-k{font-family:'Bungee','Archivo Black',sans-serif;font-size:15px;letter-spacing:.6px;color:#111;background:linear-gradient(160deg,#fff,#c9ced8 55%,#8b94a6);padding:5px 10px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);box-shadow:0 4px 0 #000,0 8px 18px rgba(0,0,0,.45);text-shadow:0 1px 0 #fff}
+.hlclash-live{font-weight:900;font-size:11px;letter-spacing:1px;color:#fff;background:#111;border:1.5px solid #e8ecf2;padding:4px 8px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.hlrail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;perspective:900px}
+.hlrail::-webkit-scrollbar{display:none}
+.hlslide{flex:0 0 100%;scroll-snap-align:center;position:relative;background:linear-gradient(160deg,#2b2f38,#050608 65%);border:2px solid #e8ecf2;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);box-shadow:0 10px 0 #000,0 22px 38px rgba(0,0,0,.55),0 0 26px rgba(255,255,255,.35),inset 0 2px 0 #fff;overflow:hidden;transform:rotateY(0) translateZ(0);transition:transform .35s ease}
+.hlslide.on{transform:translateY(-3px) scale(1.005)}
+.hlmedia{position:relative;aspect-ratio:16/9;background:#000}
+.hlmedia iframe,.hlmedia video,.hlmedia img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block}
+.hlposter{cursor:pointer}
+.hlcap{padding:10px 12px 12px;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.35))}
+.hlcap .hltag{font-size:10.5px;font-weight:900;letter-spacing:1.4px;color:#d7dce5}
+.hlcap .hlhead{font-family:'Bungee','Archivo Black',sans-serif;font-size:17px;line-height:1.2;margin-top:3px;text-shadow:0 2px 0 #000,0 0 16px rgba(255,255,255,.35)}
+.hlcap .hlsub{font-size:12px;font-weight:700;color:#c9ced8;margin-top:4px;line-height:1.35}
+.hlbtn{margin-top:9px;font-family:'Bungee','Archivo Black',sans-serif;font-size:12px;padding:9px 14px;border:2px solid #fff;background:linear-gradient(160deg,#fff,#9aa3b4);color:#0b0c10;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);box-shadow:0 5px 0 #000;cursor:pointer}
+.hlbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
+.hlsound{position:absolute;right:10px;bottom:10px;z-index:3;background:rgba(5,6,8,.82);color:#fff;border:1.5px solid #e8ecf2;border-radius:999px;padding:6px 11px;font-weight:900;font-size:11.5px;cursor:pointer}
+.hlnav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px}
+.hlarrow{width:34px;height:34px;border-radius:50%;border:2px solid #111;background:linear-gradient(160deg,#fff,#9aa3b4);font-weight:900;box-shadow:0 4px 0 #000;cursor:pointer}
+.hldots{display:flex;gap:6px}
+.hldot{width:8px;height:8px;border-radius:50%;background:#8b94a6;border:1px solid #111;padding:0;cursor:pointer}
+.hldot.on{background:#fff;box-shadow:0 0 10px rgba(255,255,255,.9);transform:scale(1.3)}
+@media (prefers-reduced-motion:reduce){.hlslide{transition:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Russo+One&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet"></head>
 <body>
@@ -1973,7 +1999,7 @@ button[data-clashfight]:disabled{opacity:.45;box-shadow:0 9px 0 #000,inset 0 2px
     <div id="homeSportGames" style="display:none"></div>
     <div id="secUpcoming"><h2 class="sectgray">Upcoming Games</h2>
     <div id="upcoming"><p class="empty">Loading upcoming games from ESPN…</p></div></div>
-    <div class="homeclash posterad" id="clashHomeAd"><img src="/api/banners?s=clashposter&v=2" alt="Agent Clash Card Game — tap to play"></div>
+    <div class="hlclash" id="clashHomeAd"><div class="hlclash-h"><span class="hlclash-k">📰 HEADLINES</span><span class="hlclash-live">TOP WEEKLY PLAYS</span></div><div class="hlrail" id="hlRail"><div class="hlslide on"><div class="hlmedia hlposter" data-hlclash="1"><img src="/api/banners?s=clashposter&v=2" alt="Agent Clash Card Game — tap to play"></div><div class="hlcap"><div class="hltag">AGENT CLASH</div><div class="hlhead">AGENT CLASH HEADLINES</div><div class="hlsub">Swipe for this week's top sport plays — videos play as you slide.</div><button class="hlbtn" data-hlclash="1" type="button">▶ PLAY AGENT CLASH</button></div></div></div><div class="hlnav"><button class="hlarrow" id="hlPrev" type="button" aria-label="Previous headline">‹</button><div class="hldots" id="hlDots"></div><button class="hlarrow" id="hlNext" type="button" aria-label="Next headline">›</button></div></div>
     <div id="dlPop" class="dlpop" style="display:none">
       <button class="dlpopx" id="dlPopX" type="button" aria-label="Close">✕</button>
       <div class="dlpopt">📲 Get the Stat Agent App</div>
@@ -6313,7 +6339,102 @@ function clashLbHtml(){
   if (!list.length) return '<div class="clashlb"><div class="clashlb-t">\uD83C\uDFC6 TOP CLASHERS \u2014 most Grid Clash wins</div><div class="clashlb-none">No battle wins yet \u2014 be the first on this board!</div></div>';
   return '<div class="clashlb"><div class="clashlb-t">\uD83C\uDFC6 TOP CLASHERS \u2014 most Grid Clash wins</div>' + list.map(function(c, i){ return '<div class="clashlb-r' + (c.me ? ' me' : '') + '"><span class="clashlb-rk">' + (i + 1) + '</span>' + (c.avatar ? '<img src="' + esc(c.avatar) + '" alt=""' + (frameStyle(c.featured, 2, c.avatar) ? ' style="' + frameStyle(c.featured, 2, c.avatar) + '"' : '') + '>' : '') + '<span class="clashlb-nm">' + esc(c.name) + (c.me ? ' (You)' : '') + '</span><span class="clashlb-w">' + c.w + 'W \u2013 ' + c.l + 'L</span></div>'; }).join("") + '</div>';
 }
-var clashHomeAdEl = $("clashHomeAd"); if (clashHomeAdEl) clashHomeAdEl.addEventListener("click", function(){ sfx("click"); openClash(); });
+
+/* Headline slider: Agent Clash + weekly sport top plays via official YouTube
+   embeds (youtube-nocookie, lazy iframe only on active slide, autoplay muted,
+   pause on slide-away/hidden). IG/TikTok embeds don't autoplay reliably /
+   login-wall, so YouTube is primary; nothing downloaded or rehosted. */
+(function hlClashSlider(){
+  var rail = $("hlRail"); if (!rail) return;
+  var wk = Math.floor(Date.now() / 604800000);
+  var koCi = (wk % 12) + 1;
+  var koName = (typeof CHARNAMES !== "undefined" && CHARNAMES[koCi - 1]) || "AGENT";
+  var slides = [
+    {tag:"AGENT CLASH", head:"AGENT CLASH HEADLINES", sub:"Swipe for this week's top sport plays — videos play as you slide.", poster:1},
+    {tag:"🏀 NBA · TOP PLAYS OF THE WEEK", head:"NBA'S TOP PLAYS OF THE WEEK", sub:"Official NBA YouTube playlist — updates weekly, newest week first.", ytList:"PLNVdBHmRKJuM"},
+    {tag:"🏈 NFL · WEEK 16", head:"TOP 15 PLAYS OF WEEK 16", sub:"Official NFL YouTube — the week's biggest plays.", yt:"YbcbPxSO3p0"},
+    {tag:"⚽ PREMIER LEAGUE · MATCHWEEK 17", head:"EVERY GOAL FROM MATCHWEEK 17", sub:"Official Premier League YouTube — every festive-fixture goal.", yt:"q2NAxZXM52w"},
+    {tag:"🏀 NBA ON ESPN · CHRISTMAS DAY", head:"CHRISTMAS DAY TOP PLAYS RECAP", sub:"SportsCenter / NBA on ESPN YouTube — holiday headline plays.", yt:"mco3dVP0VJA"},
+    {tag:"💥 AGENT CLASH · KO OF THE WEEK", head:koName + " DELIVERS THE KO", sub:"Agent Clash KO play of the week — rotates weekly. Tap sound for the full hit.", ko:koCi}
+  ];
+  rail.innerHTML = slides.map(function(sl, i){
+    var media;
+    if (sl.poster) media = '<div class="hlmedia hlposter" data-hlclash="1"><img src="/api/banners?s=clashposter&v=2" alt="Agent Clash Card Game — tap to play"></div>';
+    else if (sl.ko) media = '<div class="hlmedia"><video data-hlvid="ko" poster="/api/banners?s=sel' + sl.ko + '&v=1" src="/api/banners?s=kp' + sl.ko + '&v=4" muted loop playsinline preload="metadata"></video><button class="hlsound" data-hlsound="1" type="button">🔊 Sound</button></div>';
+    else media = '<div class="hlmedia" data-hlyt="' + (sl.ytList ? "list:" + sl.ytList : sl.yt) + '"><img loading="lazy" src="https://i.ytimg.com/vi/' + (sl.yt || "11SZH50s8dY") + '/hqdefault.jpg" alt=""><button class="hlsound" data-hlsound="1" type="button">🔊 Sound</button></div>';
+    var btn = sl.poster ? '<button class="hlbtn" data-hlclash="1" type="button">▶ PLAY AGENT CLASH</button>' : '';
+    return '<div class="hlslide' + (i === 0 ? " on" : "") + '" data-hlslide="' + i + '">' + media + '<div class="hlcap"><div class="hltag">' + esc(sl.tag) + '</div><div class="hlhead">' + esc(sl.head) + '</div><div class="hlsub">' + esc(sl.sub) + '</div>' + btn + '</div></div>';
+  }).join("");
+  var dots = $("hlDots");
+  if (dots) dots.innerHTML = slides.map(function(_, i){ return '<button class="hldot' + (i === 0 ? " on" : "") + '" data-hldot="' + i + '" type="button" aria-label="Headline ' + (i + 1) + '"></button>'; }).join("");
+  var cur = -1, visible = true;
+  function ytCmd(frame, func){ try { frame.contentWindow.postMessage(JSON.stringify({event:"command", func:func, args:[]}), "*"); } catch(e){} }
+  function activate(i){
+    if (i === cur) { /* still ensure playing if visible */ }
+    cur = i;
+    rail.querySelectorAll(".hlslide").forEach(function(el, j){
+      el.classList.toggle("on", j === i);
+      var v = el.querySelector("video[data-hlvid]");
+      if (v) { if (j === i && visible && !document.hidden) { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } else v.pause(); }
+      var holder = el.querySelector("[data-hlyt]");
+      if (holder) {
+        var frame = holder.querySelector("iframe");
+        if (j === i && visible && !document.hidden) {
+          if (!frame) {
+            var key = holder.getAttribute("data-hlyt");
+            var src = key.indexOf("list:") === 0
+              ? "https://www.youtube-nocookie.com/embed/videoseries?list=" + key.slice(5) + "&autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1"
+              : "https://www.youtube-nocookie.com/embed/" + key + "?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1";
+            frame = document.createElement("iframe");
+            frame.src = src; frame.title = "Weekly top plays video";
+            frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+            frame.setAttribute("allowfullscreen", ""); frame.loading = "lazy";
+            holder.insertBefore(frame, holder.firstChild);
+          } else ytCmd(frame, "playVideo");
+        } else if (frame) ytCmd(frame, "pauseVideo");
+      }
+    });
+    if (dots) dots.querySelectorAll(".hldot").forEach(function(d, j){ d.classList.toggle("on", j === i); });
+  }
+  function idxFromScroll(){
+    var w = rail.clientWidth + 12;
+    return Math.max(0, Math.min(slides.length - 1, Math.round(rail.scrollLeft / w)));
+  }
+  var tick = null;
+  rail.addEventListener("scroll", function(){
+    if (tick) return;
+    tick = requestAnimationFrame(function(){ tick = null; var i = idxFromScroll(); if (i !== cur) activate(i); });
+  }, {passive:true});
+  function go(i){
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    rail.scrollTo({left: i * (rail.clientWidth + 12), behavior:"smooth"});
+    activate(i);
+  }
+  var prev = $("hlPrev"), next = $("hlNext");
+  if (prev) prev.addEventListener("click", function(){ go(cur - 1); });
+  if (next) next.addEventListener("click", function(){ go(cur + 1); });
+  if (dots) dots.addEventListener("click", function(e){ var d = e.target.closest("[data-hldot]"); if (d) go(parseInt(d.getAttribute("data-hldot"), 10)); });
+  rail.addEventListener("click", function(e){
+    if (e.target.closest("[data-hlclash]")) { sfx("click"); openClash(); return; }
+    var sb = e.target.closest("[data-hlsound]");
+    if (sb) {
+      var slide = sb.closest(".hlslide");
+      var v = slide && slide.querySelector("video[data-hlvid]");
+      if (v) { v.muted = !v.muted; sb.textContent = v.muted ? "🔊 Sound" : "🔇 Mute"; if (!v.muted) v.play().catch(function(){}); }
+      var f = slide && slide.querySelector("iframe");
+      if (f) { var on = sb.textContent.indexOf("Mute") < 0; ytCmd(f, on ? "unMute" : "mute"); sb.textContent = on ? "🔇 Mute" : "🔊 Sound"; }
+    }
+  });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function(en){
+      visible = !!(en[0] && en[0].isIntersecting);
+      if (visible) activate(cur < 0 ? 0 : cur); else activate(cur < 0 ? 0 : cur);
+    }, {threshold:0.35}).observe(rail);
+  }
+  document.addEventListener("visibilitychange", function(){ if (cur >= 0) activate(cur); });
+  activate(0);
+})();
+
 function renderClash(){
   var box = $("clashBox"); if (!box) return;
   var b = battlesGet(), lad = ladderGet();
