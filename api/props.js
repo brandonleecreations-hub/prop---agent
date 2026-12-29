@@ -1381,7 +1381,7 @@ async function espCs2Schedule() {
     out.upcoming.sort((a, b) => new Date(a.starts) - new Date(b.starts));
     out.live.sort((a, b) => new Date(a.starts) - new Date(b.starts));
     // Rosters ride along for props attribution + player photos.
-    const rosterItems = out.live.concat(out.upcoming);
+    const rosterItems = out.live.concat(out.upcoming.filter((m) => !m.starts || new Date(m.starts).getTime() < Date.now() + 48 * 3600 * 1000)); // rosters only near-term: payload/usage
     for (let i = 0; i < rosterItems.length; i += 8) {
       await Promise.all(rosterItems.slice(i, i + 8).map(async (item) => {
         item.rosters = [];
