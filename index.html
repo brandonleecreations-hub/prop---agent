@@ -2428,7 +2428,7 @@ function getScoreboard(lg, days){
 }
 function eventTeams(ev){
   var comp = (ev.competitions||[])[0]; if (!comp) return [];
-  return (comp.competitors||[]).map(function(c){ return {id:String(c.team && c.team.id || ""), name:(c.team && (c.team.displayName||c.team.shortDisplayName))||"", abbr:(c.team && c.team.abbreviation)||"", score:c.score, homeAway:c.homeAway, winner:c.winner, logo:(c.team && (c.team.logo || (c.team.logos && c.team.logos[0] && c.team.logos[0].href)))||"", color:String((c.team && c.team.color) || "").replace(/[^0-9a-fA-F]/g, "")}; });
+  return (comp.competitors||[]).map(function(c){ var ath=c.athlete||{}; var ros=c.roster||{}; var nm=(c.team && (c.team.displayName||c.team.shortDisplayName))||ath.displayName||ros.displayName||((ros.athletes||[]).map(function(a){return a.displayName||"";}).filter(Boolean).join(" / "))||""; var sc=c.score; if((sc==null||sc==="") && c.linescores && c.linescores.length) sc=c.linescores.map(function(l){return l.value!=null?String(l.value):"-";}).join(" "); return {id:String((c.team && c.team.id) || c.id || ""), name:nm, abbr:(c.team && c.team.abbreviation)||ath.shortName||"", score:sc, homeAway:c.homeAway, winner:c.winner, logo:(c.team && (c.team.logo || (c.team.logos && c.team.logos[0] && c.team.logos[0].href)))||(ath.flag && ath.flag.href)||"", color:String((c.team && c.team.color) || "").replace(/[^0-9a-fA-F]/g, "")}; });
 }
 function logoUrl(c){ var t = c && c.team; return t ? (t.logo || (t.logos && t.logos[0] && t.logos[0].href) || "") : ""; }
 function tlogoImg(url, size){ return url ? '<img class="tlogo" src="'+esc(url)+'" width="'+size+'" height="'+size+'" alt="" loading="lazy" onerror="this.remove()">' : ""; }
@@ -3151,11 +3151,7 @@ function renderSportGames(lg){
   var box = $("sportGames"); if (!box) return;
   var jobs;
   if (lg.key === "tennis"){
-    var wtaLg = {key:"tennisw", label:"Tennis", sport:"tennis", league:"wta"};
-    jobs = Promise.all([
-      getScoreboard(lg, 2).then(function(ev){ ev.forEach(function(e){ e._tour = "ATP"; }); return ev; }).catch(function(){ return []; }),
-      getScoreboard(wtaLg, 2).then(function(ev){ ev.forEach(function(e){ e._tour = "WTA"; }); return ev; }).catch(function(){ return []; })
-    ]).then(function(rr){ return rr[0].concat(rr[1]); });
+    jobs = tennisLoad().catch(function(){ return []; });
   } else {
     jobs = getScoreboard(lg, 2).catch(function(){ return []; });
   }
@@ -3187,13 +3183,10 @@ function renderBoards(){
   if (!gw) return;
   gw.style.display = "";
   var seq = (window._sgSeq = (window._sgSeq || 0) + 1);
-  var jobs = [getScoreboard(lg, 3).catch(function(){ return []; })];
-  if (lg.key === "tennis") jobs.push(getScoreboard({ key: "tennisw", label: "Tennis", sport: "tennis", league: "wta" }, 3).then(function(ev){ (ev || []).forEach(function(e){ e._tour = "WTA"; }); return ev || []; }).catch(function(){ return []; }));
+  var jobs = lg.key === "tennis" ? [tennisLoad().catch(function(){ return []; })] : [getScoreboard(lg, 3).catch(function(){ return []; })];
   Promise.all(jobs).then(function(rs){
     if (window._sgSeq !== seq || window._view !== "sport" || currentSport !== lg.key) return;
     var events = (rs[0] || []).slice();
-    if (rs.length > 1){ events.forEach(function(e){ if (!e._tour) e._tour = "ATP"; }); events = events.concat(rs[1] || []); events.sort(function(a, b){ return String(a.date || "").localeCompare(String(b.date || "")); }); }
-    if (lg.key === "tennis") events = tnFlatten(events);
     var live = [], up = [], fin = [];
     events.forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; if (st === "in") live.push(ev); else if (st === "post") fin.push(ev); else up.push(ev); });
     fin.reverse();
@@ -3643,6 +3636,7 @@ function possOf(ev){
   return sit && sit.possession != null && sit.possession !== "" ? String(sit.possession) : "";
 }
 function gameCard(lg, ev){
+  if (ev && ev._tn) return tnCard(ev);
   var cs = ((ev.competitions||[])[0]||{}).competitors||[];
   var st = ev.status && ev.status.type || {};
   var live = st.state==="in", pre = st.state==="pre";
@@ -3670,6 +3664,7 @@ function gameCard(lg, ev){
 }
 
 function futureCard(lg, ev){
+  if (ev && ev._tn) return tnCard(ev);
   var cs = ((ev.competitions||[])[0]||{}).competitors||[];
   var when = new Date(ev.date).toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
   var rows = cs.map(function(c){
@@ -3912,11 +3907,7 @@ function renderLive(){
   var leagues = LEAGUES.slice(1).filter(function(lg){ return lg.key!=="esports" && lg.key!=="mma" && !sportHidden(lg.key) && (liveFilter==="all" || lg.key===liveFilter); });
   var jobs = leagues.map(function(lg){
     if (lg.key==="tennis"){
-      var wtaLg = {key:"tennisw", label:"Tennis", sport:"tennis", league:"wta"};
-      return Promise.all([
-        getScoreboard(lg, 2).then(function(ev){ ev.forEach(function(e){ e._tour = "ATP"; }); return ev; }).catch(function(){ return []; }),
-        getScoreboard(wtaLg, 2).then(function(ev){ ev.forEach(function(e){ e._tour = "WTA"; }); return ev; }).catch(function(){ return []; })
-      ]).then(function(rr){ return {lg:lg, ev:rr[0].concat(rr[1])}; });
+      return tennisLoad().then(function(ev){ return {lg:lg, ev:ev || []}; }).catch(function(){ return {lg:lg, ev:[]}; });
     }
     return getScoreboard(lg, 2).then(function(ev){ return {lg:lg, ev:ev}; }).catch(function(){ return {lg:lg, ev:[]}; });
   });
@@ -3930,7 +3921,7 @@ function renderLive(){
       else if (st==="pre") fut.push({lg:r.lg, ev:ev});
       else if (st==="post"){
         var fcomps = ((ev.competitions||[])[0]||{}).competitors||[];
-        if (fcomps.length){ var fen = finEntry(r.lg, ev, null); if (!finSeen[fen.id]){ finSeen[fen.id] = 1; finNew.push(fen); } }
+        if (fcomps.length){ var fen = finEntry(r.lg, ev, ev._tn ? ((ev.competitions||[])[0]||null) : null); if (!finSeen[fen.id]){ finSeen[fen.id] = 1; finNew.push(fen); } }
       }
       if (!(((ev.competitions||[])[0]||{}).competitors||[]).length && ev.groupings){ finTennisMatches(ev, finDay).forEach(function(m){ var men = finEntry(r.lg, ev, m); if (!finSeen[men.id]){ finSeen[men.id] = 1; finNew.push(men); } }); }
     }); });
@@ -4657,7 +4648,8 @@ var WATCH_MAP = {
   "apple tv": "https://tv.apple.com/", "apple tv+": "https://tv.apple.com/",
   "max": "https://www.max.com/", "hulu": "https://www.hulu.com/live", "youtube tv": "https://tv.youtube.com/",
   "paramount+": "https://www.paramountplus.com/live-tv/",
-  "fanduel sports network": "https://fanduelsportsnetwork.com/"
+  "fanduel sports network": "https://fanduelsportsnetwork.com/",
+  "tennis channel": "https://www.tennischannel.com/", "tennis tv": "https://www.tennistv.com/", "wta tv": "https://www.wtatv.com/", "sky sports tennis": "https://www.skysports.com/watch/tennis", "eurosport": "https://www.eurosport.com/tennis/"
 };
 var WATCH_NAT = { "espn":1, "espn2":1, "espnu":1, "espnews":1, "espn+":1, "abc":1, "cbs":1, "fox":1, "fs1":1, "fs2":1, "nbc":1, "peacock":1, "prime video":1, "amazon prime video":1, "tnt":1, "tbs":1, "trutv":1, "usa network":1, "usa":1, "nba tv":1, "nfl network":1, "nhl network":1, "mlb network":1, "apple tv":1, "apple tv+":1, "max":1, "sec network":1, "acc network":1, "big ten network":1, "golf channel":1 };
 function watchHtml(lg, comp, s, st){
@@ -4679,6 +4671,7 @@ function watchHtml(lg, comp, s, st){
     else if (lg.key === "nhl") btns.push({ label: "ESPN+", url: "https://www.espn.com/watch/" });
     else if (lg.key === "mlb") btns.push({ label: "MLB.TV", url: "https://www.mlb.com/tv" });
     else if (lg.key === "mls") btns.push({ label: "Apple TV", url: "https://tv.apple.com/" });
+    else if (lg.key === "tennis") btns.push({ label: "Tennis Channel", url: "https://www.tennischannel.com/" });
   }
   btns = btns.slice(0, 3);
   if (!btns.length) return "";
@@ -10035,13 +10028,10 @@ function renderHomeSport(){
   var seq = (window._hsgSeq = (window._hsgSeq || 0) + 1);
   if (lg.key === "mma"){ mmaLoad().then(function(){ if (window._hsgSeq === seq && window._view === "home" && window._homeSport === "mma") mmaRenderInto(box); }); return; }
   if (lg.key === "soccer"){ soccerLoad().then(function(){ if (window._hsgSeq === seq && window._view === "home" && window._homeSport === "soccer") soccerRenderInto(box); }); return; }
-  var jobs = [getScoreboard(lg, 3).catch(function(){ return []; })];
-  if (lg.key === "tennis") jobs.push(getScoreboard({ key: "tennisw", label: "Tennis", sport: "tennis", league: "wta" }, 3).then(function(ev){ (ev || []).forEach(function(e){ e._tour = "WTA"; }); return ev || []; }).catch(function(){ return []; }));
+  var jobs = lg.key === "tennis" ? [tennisLoad().catch(function(){ return []; })] : [getScoreboard(lg, 3).catch(function(){ return []; })];
   Promise.all(jobs).then(function(rs){
     if (window._hsgSeq !== seq || window._view !== "home" || window._homeSport !== lg.key) return;
     var events = (rs[0] || []).slice();
-    if (rs.length > 1){ events.forEach(function(e){ if (!e._tour) e._tour = "ATP"; }); events = events.concat(rs[1] || []); events.sort(function(a, b){ return String(a.date || "").localeCompare(String(b.date || "")); }); }
-    if (lg.key === "tennis") events = tnFlatten(events);
     var live = [], up = [], fin = [];
     events.forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; if (st === "in") live.push(ev); else if (st === "post") fin.push(ev); else up.push(ev); });
     fin.reverse();
@@ -10336,26 +10326,98 @@ function pfRenderRoster(L, team){
   }).catch(function(){ box.innerHTML = back + '<p class="empty">Roster could not load — check your connection.</p>'; pfWireBack(box); });
 }
 function pfWireBack(box){ var b = box.querySelector("[data-pfback]"); if (b) b.addEventListener("click", function(){ pfTeamSel = null; pfRenderBrowse(); }); }
-function tnFlatten(evs){
-  var out = [];
-  (evs || []).forEach(function(e){
-    (e.groupings || []).forEach(function(g){ (g.competitions || []).forEach(function(c){
-      out.push({ _tn: 1, id: e.id, date: c.date || e.date, status: c.status || e.status, competitions: [c], _tname: e.name || "", _tour: e._tour || "" });
-    }); });
+/* Tennis (Brandon 2026-12-29: follow as many leagues/players/matches
+   as possible, accurate live stats): ESPN carries ATP + WTA only —
+   Grand Slams, Masters 1000, ATP/WTA 250-1000, Finals and WTA 125s
+   ride those two feeds (no Challenger/ITF slug exists on ESPN).
+   Combined events (Slams, Brisbane, Adelaide...) appear in BOTH
+   feeds with every draw, so matches are deduped by competition id
+   and the tour is read off the draw, not the feed. One range query
+   per tour (3 days back to 14 ahead) so upcoming tournaments show
+   even in an off week; live matches always stay. */
+var _tennisCache = { ts: 0, data: null };
+function tennisLoad(){
+  if (_tennisCache.data && Date.now() - _tennisCache.ts < 25000) return Promise.resolve(_tennisCache.data);
+  var now = new Date(), past = new Date(now.getTime() - 3 * 864e5), fut = new Date(now.getTime() + 14 * 864e5);
+  var rng = ymd(past) + "-" + ymd(fut);
+  return Promise.all(["atp", "wta"].map(function(t){
+    return fetchJson(ESPN + "tennis/" + t + "/scoreboard?dates=" + rng + "&limit=200").then(function(r){ (r.events || []).forEach(function(e){ e._tour = t.toUpperCase(); }); return r.events || []; }).catch(function(){ return []; });
+  })).then(function(rr){
+    var allEv = rr[0].concat(rr[1]);
+    var matches = tnFlatten(allEv);
+    /* Draw not out yet: show the tournament itself (name/date/draws)
+       instead of 60 TBD placeholder matches. */
+    var hasNamed = {}, tourn = {};
+    matches.forEach(function(m){ if (m.status && m.status.type && m.status.type.state !== "post") hasNamed[m.id] = 1; });
+    allEv.forEach(function(e){
+      var t = tourn[e.id] || (tourn[e.id] = { name: e.name || "", date: e.date, tours: {}, draws: {} });
+      if (e._tour) t.tours[e._tour] = 1;
+      (e.groupings || []).forEach(function(g){ var gn = (g.grouping && g.grouping.displayName) || ""; if (gn) t.draws[gn] = 1; });
+    });
+    Object.keys(tourn).forEach(function(id){
+      var t = tourn[id];
+      if (hasNamed[id]) return;
+      var dt = new Date(t.date).getTime();
+      if (!isFinite(dt) || dt < Date.now() - 864e5 || dt > Date.now() + 14 * 864e5) return;
+      matches.push({ _tn: 1, _tnTourn: 1, id: id, date: t.date, status: { type: { state: "pre" } }, competitions: [{ competitors: [], status: { type: { state: "pre" } } }], _tname: t.name, _tour: Object.keys(t.tours).join(" + "), _group: Object.keys(t.draws).join(" · "), _bcast: "" });
+    });
+    matches.sort(function(a, b){ return String(a.date || "").localeCompare(String(b.date || "")); });
+    _tennisCache = { ts: Date.now(), data: matches };
+    window._tennisData = matches;
+    return matches;
   });
+}
+function tnFlatten(evs){
+  var out = [], seen = {};
+  var now = Date.now(), lo = now - 3 * 864e5, hi = now + 14 * 864e5;
+  (evs || []).forEach(function(e){
+    (e.groupings || []).forEach(function(g){
+      var gname = (g.grouping && (g.grouping.displayName || g.grouping.name)) || "";
+      (g.competitions || []).forEach(function(c){
+        if (!c.id || seen[c.id]) return;
+        var st = (c.status && c.status.type && c.status.type.state) || "";
+        var t = new Date(c.date || e.date).getTime();
+        if (st !== "in" && isFinite(t) && (t < lo || t > hi)) return;
+        var named = (c.competitors || []).some(function(x){ var n = tnCompName(x); return n && n !== "TBD"; });
+        if (!named) return; /* ESPN future brackets are TBD placeholders, some even marked Final */
+        seen[c.id] = 1;
+        var tour = /women/i.test(gname) ? "WTA" : /men/i.test(gname) ? "ATP" : (e._tour || "");
+        var bcast = c.broadcast || (((c.geoBroadcasts || [])[0] || {}).media || {}).shortName || (((c.broadcasts || [])[0] || {}).names || [])[0] || "";
+        out.push({ _tn: 1, id: e.id, _mid: c.id, date: c.date || e.date, status: c.status || e.status, competitions: [c], _tname: e.name || "", _tour: tour, _group: gname, _court: (c.venue && c.venue.court) || "", _venue: (c.venue && c.venue.fullName) || "", _round: (c.round && (c.round.displayName || c.round.name)) || "", _bcast: bcast });
+      });
+    });
+  });
+  out.sort(function(a, b){ return String(a.date || "").localeCompare(String(b.date || "")); });
   return out;
 }
+function tnWatchBtn(ev, st){
+  if (!st || (st.state !== "in" && st.state !== "pre")) return "";
+  var name = ev._bcast || "", url = name ? WATCH_MAP[String(name).toLowerCase().replace(/\s+/g, " ").trim()] : "";
+  if (!url){
+    if (ev._tour === "WTA"){ name = "WTA TV"; url = "https://www.wtatv.com/"; }
+    else { name = "Tennis TV"; url = "https://www.tennistv.com/"; }
+  }
+  return '<a class="watchbtn" href="' + url + '" target="_blank" rel="noopener" style="margin-top:6px;display:inline-block">▶ ' + (st.state === "in" ? "Watch live" : "Watch on") + " · " + esc(name) + '</a>';
+}
 function tnCard(ev){
+  if (ev._tnTourn){
+    return '<div class="tnm darkbox"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mut);margin-bottom:4px"><span>TENNIS' + (ev._tour ? " · " + esc(ev._tour) : "") + '</span><span>' + esc(pfTnWhen(ev.date)) + '</span></div><div style="font-weight:800;color:#fff;font-size:14px">🎾 ' + esc(ev._tname || "") + '</div>' + (ev._group ? '<div class="note" style="margin-top:4px">' + esc(ev._group) + ' · draw/matches appear here when ESPN posts them</div>' : "") + tnWatchBtn(ev, { state: "pre" }) + '</div>';
+  }
   var c = (ev.competitions || [])[0] || {};
   var st = (c.status && c.status.type) || {};
   var rows = (c.competitors || []).map(function(x){
-    var sets = (x.linescores || []).map(function(l){ return l.value != null ? String(l.value) : "–"; }).join(" ");
+    var sets = (x.linescores || []).map(function(l){ return l.value != null ? String(l.value) + (l.tiebreak != null ? "(" + l.tiebreak + ")" : "") : "–"; }).join(" ");
     var nm = esc(tnCompName(x));
+    var aid = x.athlete ? ((x.athlete && x.athlete.id) || x.id || "") : "";
     if (x.athlete && x.athlete.displayName) nm = '<span data-player="' + esc(x.athlete.displayName) + '" data-league="tennis" style="cursor:pointer;text-decoration:underline dotted">' + nm + '</span>';
-    return '<div class="tnrow"><span style="' + (x.winner ? "font-weight:800;color:#fff" : "color:#c9c9d6") + '">' + nm + '</span><span class="tnsets">' + esc(sets) + '</span></div>';
+    var pic = aid ? '<img src="https://a.espncdn.com/i/headshots/tennis/players/full/' + esc(String(aid)) + '.png" alt="" width="26" height="26" loading="lazy" style="border-radius:50%;object-fit:cover;vertical-align:-7px;margin-right:6px;background:linear-gradient(135deg,#3b1470,#1b1030)" onerror="this.remove()">' : "";
+    var flag = (x.athlete && x.athlete.flag && x.athlete.flag.href) ? '<img src="' + esc(x.athlete.flag.href) + '" alt="" width="16" height="16" loading="lazy" style="vertical-align:-3px;margin-right:5px" onerror="this.remove()">' : "";
+    var seed = x.curatedRank && x.curatedRank.current ? ' <span style="color:var(--mut)">[' + esc(String(x.curatedRank.current)) + ']</span>' : "";
+    return '<div class="tnrow"><span style="' + (x.winner ? "font-weight:800;color:#fff" : "color:#c9c9d6") + '">' + pic + flag + nm + seed + '</span><span class="tnsets">' + esc(sets) + '</span></div>';
   }).join("");
-  var when = st.state === "in" ? '<span style="color:#ff5d7a;font-weight:800">LIVE</span>' : (st.state === "post" ? "Final" : esc(pfTnWhen(ev.date)));
-  return '<div class="tnm darkbox"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mut);margin-bottom:4px"><span>' + esc(ev._tname || "") + (ev._tour ? " · " + esc(ev._tour) : "") + '</span><span>' + when + '</span></div>' + rows + '</div>';
+  var when = st.state === "in" ? '<span style="color:#ff5d7a;font-weight:800">LIVE' + (st.detail && st.detail !== "In Progress" ? " · " + esc(st.detail) : "") + '</span>' : (st.state === "post" ? "Final" : esc(pfTnWhen(ev.date)));
+  var meta = [ev._group, ev._round, ev._court].filter(Boolean).join(" · ");
+  return '<div class="tnm darkbox"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mut);margin-bottom:4px"><span>' + esc(ev._tname || "") + (ev._tour ? " · " + esc(ev._tour) : "") + '</span><span>' + when + '</span></div>' + rows + (meta ? '<div class="note" style="margin-top:4px">' + esc(meta) + '</div>' : "") + tnWatchBtn(ev, st) + '</div>';
 }
 /* ===== UFC / MMA: fights flattened from event cards, organized by
    weight-class pills, plus a Next Fight Cards section (Brandon 2026-11-21) ===== */
@@ -10787,16 +10849,16 @@ function pfRenderMmaEspn(box){
   }).catch(function(){ if (pfSport === "mma") box.innerHTML = '<p class="empty">Rankings could not load — check your connection.</p>'; });
 }
 function pfRenderTennis(box){
-  box.innerHTML = '<h3 style="margin:12px 0 6px;font-size:16px">Tennis — Top 25</h3><p class="empty">Loading rankings…</p>';
+  box.innerHTML = '<h3 style="margin:12px 0 6px;font-size:16px">Tennis — Top 100</h3><p class="empty">Loading rankings…</p>';
   Promise.all([pfFetch("https://site.api.espn.com/apis/site/v2/sports/tennis/atp/rankings").catch(function(){ return null; }), pfFetch("https://site.api.espn.com/apis/site/v2/sports/tennis/wta/rankings").catch(function(){ return null; })]).then(function(rs){
     if (pfSport !== "tennis" || pfQuery) return;
-    var h = '<h3 style="margin:12px 0 6px;font-size:16px">Tennis — Top 25</h3><p class="sub">The best in the world, by ranking. Tap a player for their next match and last 5 matches.</p>';
+    var h = '<h3 style="margin:12px 0 6px;font-size:16px">Tennis — Top 100</h3><p class="sub">ATP + WTA Top 100 by ranking — Grand Slams, Masters and every tour event ESPN carries. Tap a player for their next match and last 5 matches.</p>';
     var any = false;
     [["ATP", rs[0], "atp"], ["WTA", rs[1], "wta"]].forEach(function(t){
       var r0 = t[1] && (t[1].rankings || [])[0];
       if (!r0) return;
       any = true;
-      var cards = (r0.ranks || []).slice(0, 25).map(function(rk){
+      var cards = (r0.ranks || []).slice(0, 100).map(function(rk){
         var a = rk.athlete || {};
         return '<div class="pfpcard" data-pfplayer="' + esc(String(a.id || "")) + '" data-pfname="' + esc(a.displayName || "") + '" data-pfimg="' + esc(a.headshot || "") + '" data-pftour="' + t[2] + '">' + pfImgTag(a.headshot, a.displayName, "tennis", a.id) + '<b>' + esc(a.displayName || "") + '</b><span>#' + esc(String(rk.current || "")) + (rk.points ? " · " + esc(String(Math.round(rk.points))) + " pts" : "") + '</span></div>';
       }).join("");
