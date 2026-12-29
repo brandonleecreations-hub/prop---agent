@@ -2244,7 +2244,25 @@ var SOCCER_LEAGUES = [
   {key:"mls",       label:"MLS",              sport:"soccer", league:"usa.1",          cats:[]},
   {key:"ucl",       label:"Champions League", sport:"soccer", league:"uefa.champions", cats:[]},
   {key:"europa",    label:"Europa League",    sport:"soccer", league:"uefa.europa",    cats:[]},
-  {key:"ligamx",    label:"Liga MX",          sport:"soccer", league:"mex.1",          cats:[]}
+  {key:"ligamx",    label:"Liga MX",          sport:"soccer", league:"mex.1",          cats:[]},
+  {key:"eng3",      label:"EFL League One",   sport:"soccer", league:"eng.3",          cats:[]},
+  {key:"eng4",      label:"EFL League Two",   sport:"soccer", league:"eng.4",          cats:[]},
+  {key:"facup",     label:"FA Cup",           sport:"soccer", league:"eng.fa",         cats:[]},
+  {key:"eflcup",    label:"Carabao Cup",      sport:"soccer", league:"eng.league_cup", cats:[]},
+  {key:"sco1",      label:"Scottish Premiership",sport:"soccer",league:"sco.1",         cats:[]},
+  {key:"esp2",      label:"La Liga 2",        sport:"soccer", league:"esp.2",          cats:[]},
+  {key:"ger2",      label:"2. Bundesliga",    sport:"soccer", league:"ger.2",          cats:[]},
+  {key:"ita2",      label:"Serie B",          sport:"soccer", league:"ita.2",          cats:[]},
+  {key:"fra2",      label:"Ligue 2",          sport:"soccer", league:"fra.2",          cats:[]},
+  {key:"ned1",      label:"Eredivisie",       sport:"soccer", league:"ned.1",          cats:[]},
+  {key:"por1",      label:"Primeira Liga",    sport:"soccer", league:"por.1",          cats:[]},
+  {key:"tur1",      label:"Turkish Super Lig",sport:"soccer", league:"tur.1",          cats:[]},
+  {key:"bra1",      label:"Brazil Serie A",   sport:"soccer", league:"bra.1",          cats:[]},
+  {key:"arg1",      label:"Argentina Liga Profesional",sport:"soccer",league:"arg.1",    cats:[]},
+  {key:"usl",       label:"USL Championship", sport:"soccer", league:"usa.usl.1",      cats:[]},
+  {key:"uecl",      label:"Conference League",sport:"soccer", league:"uefa.europa.conf",cats:[]},
+  {key:"libertadores",label:"Copa Libertadores",sport:"soccer",league:"conmebol.libertadores",cats:[]},
+  {key:"concacaf",  label:"Concacaf Champions Cup",sport:"soccer",league:"concacaf.champions",cats:[]}
 ];
 function soccerLeagueByKey(k){ for (var i=0;i<SOCCER_LEAGUES.length;i++) if (SOCCER_LEAGUES[i].key===k) return SOCCER_LEAGUES[i]; return null; }
 function leagueByKey(k){ for (var i=0;i<LEAGUES.length;i++) if (LEAGUES[i].key===k) return LEAGUES[i]; return soccerLeagueByKey(k) || LEAGUES[0]; }
@@ -10083,6 +10101,24 @@ var PF_LEAGUES = [
   { key: "ligue1", label: "Ligue 1", sport: "soccer", league: "fra.1" },
   { key: "europa", label: "Europa Lg", sport: "soccer", league: "uefa.europa" },
   { key: "ligamx", label: "Liga MX", sport: "soccer", league: "mex.1" },
+  { key: "eng3", label: "EFL League One", sport: "soccer", league: "eng.3" },
+  { key: "eng4", label: "EFL League Two", sport: "soccer", league: "eng.4" },
+  { key: "facup", label: "FA Cup", sport: "soccer", league: "eng.fa" },
+  { key: "eflcup", label: "Carabao Cup", sport: "soccer", league: "eng.league_cup" },
+  { key: "sco1", label: "Scottish Prem", sport: "soccer", league: "sco.1" },
+  { key: "esp2", label: "La Liga 2", sport: "soccer", league: "esp.2" },
+  { key: "ger2", label: "2. Bundesliga", sport: "soccer", league: "ger.2" },
+  { key: "ita2", label: "Serie B", sport: "soccer", league: "ita.2" },
+  { key: "fra2", label: "Ligue 2", sport: "soccer", league: "fra.2" },
+  { key: "ned1", label: "Eredivisie", sport: "soccer", league: "ned.1" },
+  { key: "por1", label: "Primeira Liga", sport: "soccer", league: "por.1" },
+  { key: "tur1", label: "Turkish Super Lig", sport: "soccer", league: "tur.1" },
+  { key: "bra1", label: "Brazil Serie A", sport: "soccer", league: "bra.1" },
+  { key: "arg1", label: "Argentina Liga", sport: "soccer", league: "arg.1" },
+  { key: "usl", label: "USL Championship", sport: "soccer", league: "usa.usl.1" },
+  { key: "uecl", label: "Conference Lg", sport: "soccer", league: "uefa.europa.conf" },
+  { key: "libertadores", label: "Libertadores", sport: "soccer", league: "conmebol.libertadores" },
+  { key: "concacaf", label: "Concacaf Cup", sport: "soccer", league: "concacaf.champions" },
   { key: "tennis", label: "Tennis", sport: "tennis", league: "atp", rank: 1 },
   { key: "golf", label: "Golf", sport: "golf", league: "pga", noteam: 1 },
   { key: "mma", label: "UFC / MMA", sport: "mma", league: "ufc", rank: 1 }
@@ -10510,8 +10546,12 @@ function mmaRerender(){
    logos, and taps open that league's Game Center. Shared by the Home
    Soccer tab and the Live Center Soccer pill. */
 function soccerLoad(){
+  /* Core leagues get the full 3-day window like the other sports;
+     the wider league list gets today + tomorrow so following as many
+     leagues as possible stays fast (Brandon 2026-12-29). */
+  var CORE = { epl:1, efl:1, laliga:1, bundesliga:1, seriea:1, ligue1:1, mls:1, ucl:1, europa:1, ligamx:1 };
   return Promise.all(SOCCER_LEAGUES.map(function(lg){
-    return getScoreboard(lg, 3).then(function(ev){ return { lg: lg, ev: ev || [] }; }).catch(function(){ return { lg: lg, ev: [] }; });
+    return getScoreboard(lg, CORE[lg.key] ? 3 : 2).then(function(ev){ return { lg: lg, ev: ev || [] }; }).catch(function(){ return { lg: lg, ev: [] }; });
   })).then(function(rs){ window._soccerData = rs; return rs; });
 }
 function soccerSectionsHtml(groups){
@@ -10524,8 +10564,8 @@ function soccerSectionsHtml(groups){
   var slider = function(list){ return '<div class="lvslider">' + list.map(function(x){ return gameCard(x.lg, x.ev); }).join("") + '</div>'; };
   var html = "";
   if (live.length) html += '<h3 class="sgh">\uD83D\uDD34 Live Now</h3>' + slider(live);
-  if (up.length) html += '<h3 class="sgh">Upcoming</h3>' + slider(up.slice(0, 60));
-  if (fin.length) html += '<h3 class="sgh">Finished</h3>' + slider(fin.slice(0, 60));
+  if (up.length) html += '<h3 class="sgh">Upcoming</h3>' + slider(up.slice(0, 120));
+  if (fin.length) html += '<h3 class="sgh">Finished</h3>' + slider(fin.slice(0, 120));
   if (!html) html = '<p class="empty">No soccer games on the board right now.</p>';
   return html;
 }
@@ -10991,7 +11031,7 @@ function openPlayerPage(p, oppCtx, liveCtx){
   pfWireClose(body);
   if (!dlg.open) dlg.showModal();
   var tryLeagues = [p.league || ""];
-  if (p.sport === "soccer") ["eng.1", "eng.2", "esp.1", "ita.1", "ger.1", "fra.1", "usa.1", "uefa.champions"].forEach(function(x){ if (tryLeagues.indexOf(x) < 0) tryLeagues.push(x); });
+  if (p.sport === "soccer") ["eng.1", "eng.2", "eng.3", "eng.4", "esp.1", "ita.1", "ger.1", "fra.1", "ned.1", "por.1", "bra.1", "arg.1", "sco.1", "usa.1", "usa.usl.1", "mex.1", "uefa.champions"].forEach(function(x){ if (tryLeagues.indexOf(x) < 0) tryLeagues.push(x); });
   var attempt = function(ix){
     if (ix >= tryLeagues.length){ body.innerHTML = pfHeadHtml(p, p.img, p.name, p.teamName, []) + '<p class="empty" style="margin-top:14px">No stats page available for this player yet.</p>'; pfWireClose(body); return; }
     var base = ESPN_V3 + p.sport + "/" + tryLeagues[ix] + "/athletes/" + p.id;
