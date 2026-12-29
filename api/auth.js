@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
       if (password.length < 8) { res.status(200).json({ ok: false, error: "Password needs at least 8 characters." }); return; }
       let emailSent = false, emailError = "";
       if (action === "signup") {
-        const c = await gotrue("admin/users", { body: { email: email, password: password, email_confirm: true, user_metadata: { app: "stat-agent" } } });
+        const c = await gotrue("admin/users", { body: { email: email, password: password, email_confirm: true, user_metadata: { app: "stat-agent", promo_opt_in: !!body.promo_opt_in, promo_opt_in_at: body.promo_opt_in ? new Date().toISOString() : null } } });
         if (c.status >= 300) {
           const msg = (c.json && (c.json.msg || c.json.message || "")) || "";
           if (/already|exists|registered/i.test(msg)) { res.status(200).json({ ok: false, error: "That email already has an account — log in instead." }); return; }
@@ -69,6 +69,9 @@ module.exports = async (req, res) => {
           emailSent = m.status < 300;
           if (!emailSent) emailError = String((m.json && (m.json.msg || m.json.message || m.json.error_code || m.json.error)) || ("email status " + m.status)).slice(0, 160);
         } catch (e) { emailError = "email send failed"; }
+        if (body.promo_opt_in && c.json && c.json.id) {
+          try { await fetch(SB_URL + "/rest/v1/profiles", { method: "POST", headers: { apikey: SRK, Authorization: "Bearer " + SRK, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ id: c.json.id, promo_opt_in: true, promo_opt_in_at: new Date().toISOString() }) }); } catch (e) {}
+        }
       }
       const t = await gotrue("token?grant_type=password", { body: { email: email, password: password } });
       const s = sessionOf(t.json);
@@ -99,6 +102,16 @@ module.exports = async (req, res) => {
       const u = await gotrue("user", { method: "PUT", headers: { Authorization: "Bearer " + at }, body: { password: password } });
       if (u.status >= 300) { res.status(200).json({ ok: false, error: "That reset link has expired — request a new one." }); return; }
       res.status(200).json({ ok: true });
+      return;
+    }
+    if (action === "promo") {
+      const at = String(body.access_token || "");
+      if (!at) { res.status(200).json({ ok: false, error: "Log in first." }); return; }
+      const opt = !!body.opt_in, now = new Date().toISOString();
+      const u = await gotrue("user", { method: "PUT", headers: { Authorization: "Bearer " + at }, body: { data: { promo_opt_in: opt, promo_opt_in_at: opt ? now : null, promo_opt_out_at: opt ? null : now } } });
+      if (u.status >= 300 || !u.json || !u.json.id) { res.status(200).json({ ok: false, error: "Couldn't update promo preference." }); return; }
+      try { await fetch(SB_URL + "/rest/v1/profiles", { method: "POST", headers: { apikey: SRK, Authorization: "Bearer " + SRK, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ id: u.json.id, promo_opt_in: opt, promo_opt_in_at: opt ? now : null }) }); } catch (e) {}
+      res.status(200).json({ ok: true, promo_opt_in: opt });
       return;
     }
     res.status(200).json({ ok: false, error: "unknown action" });
