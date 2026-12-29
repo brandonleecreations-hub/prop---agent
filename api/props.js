@@ -1359,13 +1359,25 @@ async function espCs2Schedule() {
       chunk.forEach((d) => { if (d) dets.push(d); });
     }
     const out = { live: [], upcoming: [], finished: [] };
+    const seenMatch = {};
     for (const det of dets) {
+      // Bracket placeholders: bo3 lists alternative opponents for the
+      // same slot (same tournament/start/one team) and empty-team slots.
+      // Keep one per slot, drop fully-empty slots, label TBD honestly.
+      if (!det.teams[0].name && !det.teams[1].name) continue;
+      det.teams.forEach((t) => { if (!t.name) t.name = "TBD"; });
+      const slotKey = det.tournament + "|" + det.starts + "|" + det.teams.map((t) => t.slug || t.name).sort().join("|");
+      const teamSlotKey = det.state === "pre" ? det.tournament + "|" + det.starts + "|" + det.teams.map((t) => t.slug).filter(Boolean).sort().join("|") : "";
+      if (seenMatch[slotKey]) continue;
+      if (teamSlotKey && det.teams.some((t) => t.slug && seenMatch["team|" + det.tournament + "|" + det.starts + "|" + t.slug])) continue;
+      seenMatch[slotKey] = 1;
+      if (det.state === "pre") det.teams.forEach((t) => { if (t.slug) seenMatch["team|" + det.tournament + "|" + det.starts + "|" + t.slug] = 1; });
       const item = { id: det.id, slug: det.slug, starts: det.starts, ends: det.ends, state: det.state, status: det.status, parsed: det.parsed, bo: det.bo, tournament: det.tournament, tier: det.tier, teams: det.teams, score: det.score, streams: det.streams || [], maps: det.maps.map((m) => ({ n: m.n, name: m.name, s1: m.s1, s2: m.s2, winner: m.winner, status: m.status })) };
       if (det.state === "post") { if (out.finished.length < 20) out.finished.push(item); }
       else if (det.state === "in") out.live.push(item);
       else if (out.upcoming.length < 40) out.upcoming.push(item);
     }
-    out.finished.sort((a, b) => new Date(b.ends || b.starts) - new Date(a.ends || a.starts));
+    out.finished.sort((a, b) => new Date(b.starts) - new Date(a.starts));
     out.upcoming.sort((a, b) => new Date(a.starts) - new Date(b.starts));
     out.live.sort((a, b) => new Date(a.starts) - new Date(b.starts));
     // Rosters ride along for props attribution + player photos.

@@ -8077,13 +8077,22 @@ function espWatchBtns(d, st){
     if (x && x.raw && /^https:\/\//i.test(x.raw)) btns.push({ url: x.raw, label: espStreamLabel(x.raw, x.name) + (x.official ? " · official" : "") });
   });
   if (!btns.length && (st === "in" || st === "pre")){
-    var ch = espTwitchChannel(d);
-    if (ch) btns.push({ url: "https://www.twitch.tv/" + ch, label: "Tournament channel · Twitch" });
+    var fb = espFallbackStream(d);
+    if (fb) btns.push(fb);
   }
   if (!btns.length && d.slug && (st === "in" || st === "pre")) btns.push({ url: "https://bo3.gg/matches/" + encodeURIComponent(d.slug), label: "Match page · bo3.gg" });
   if (!btns.length) return "";
   return '<div class="watchrow" style="margin-top:6px"><span style="font-size:11px;font-weight:900;letter-spacing:1.5px;color:var(--gold)">📺 ' + (st === "in" ? "WATCH LIVE" : "WATCH") + '</span>'
     + btns.map(function(b){ return '<a class="watchbtn" href="' + esc(b.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ ' + esc(b.label) + '</a>'; }).join("") + '</div>';
+}
+function espFallbackStream(d){
+  var T = String(d.tournament || "").toLowerCase();
+  if (T.indexOf("united21") >= 0) return { url: "https://kick.com/united21_en", label: "Tournament channel · Kick" };
+  if (T.indexOf("european pro league") >= 0) return { url: "https://kick.com/eplcs_en", label: "Tournament channel · Kick" };
+  if (T.indexOf("res showdown") >= 0) return { url: "https://kick.com/rlgcs", label: "Tournament channel · Kick" };
+  if (T.indexOf("void masters") >= 0) return { url: "https://www.twitch.tv/trottah", label: "Tournament channel · Twitch" };
+  var ch = espTwitchChannel(d);
+  return ch ? { url: "https://www.twitch.tv/" + ch, label: "Tournament channel · Twitch" } : null;
 }
 function espTournamentGroups(items){
   var order = [], by = {};
