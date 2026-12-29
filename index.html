@@ -2129,13 +2129,11 @@ button[data-clashfight]:disabled{opacity:.45;box-shadow:0 9px 0 #000,inset 0 2px
       <input type="email" id="agEmail" placeholder="you@example.com" autocomplete="email">
       <input type="password" id="agPass" placeholder="Password (8+ characters)" autocomplete="current-password" style="margin-top:8px">
       <div class="row" style="margin-top:8px;gap:8px"><button class="bigbtn" id="agLogin" type="button" style="flex:1">Log in</button><button class="ghostbtn" id="agSignup" type="button" style="flex:1">Create account</button></div>
-      <label class="note" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;cursor:pointer"><input type="checkbox" id="agPromo" style="margin-top:2px"> Email me Stat Agent promos, new features and Clash events. Optional — unsubscribe anytime in your profile.</label>
       <button class="ghostbtn" id="agForgot" type="button" style="font-size:12px;margin-top:6px">Forgot password?</button>
       <button class="bigbtn" id="agSetPass" type="button" style="display:none;margin-top:8px;width:100%">Set new password</button>
     </div>
     <div id="agAuthIn" style="display:none">
       <div class="row"><span class="note" style="flex:1">Logged in as <b id="agAuthEmail" style="color:#fff"></b></span><button class="ghostbtn" id="agLogout" type="button">Log out</button></div>
-      <label class="note" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;cursor:pointer"><input type="checkbox" id="agPromoToggle" style="margin-top:2px"> Email me Stat Agent promos, new features and Clash events. Uncheck to unsubscribe.</label>
     </div>
     <p class="note" id="agAuthNote">Passwords are encrypted by Supabase Auth — never stored in the app, never shown to anyone. Your email stays private and never appears on the leaderboard. An account is required to play Agent Clash — coins, cards, packs, wins and ladder all save to your profile.</p>
   </div>
@@ -6847,7 +6845,6 @@ function ensureClashLoginPop(){
     + '<p class="note" id="clashLoginCoins" style="text-align:center;margin:4px 0 10px;color:#f5c518;font-weight:800"></p>'
     + '<input type="email" id="clashLoginEmail" placeholder="you@example.com" autocomplete="email" style="width:100%;box-sizing:border-box;background:#101018;border:1px solid #2c2c3a;border-radius:10px;color:#fff;padding:11px 12px;font-size:15px">'
     + '<input type="password" id="clashLoginPass" placeholder="Password (8+ characters)" autocomplete="current-password" style="width:100%;box-sizing:border-box;background:#101018;border:1px solid #2c2c3a;border-radius:10px;color:#fff;padding:11px 12px;font-size:15px;margin-top:8px">'
-    + '<label class="note" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;cursor:pointer;text-align:left"><input type="checkbox" id="clashPromo" style="margin-top:2px"> Email me Stat Agent promos, new features and Clash events. Optional — unsubscribe anytime in your profile.</label>'
     + '<div class="row" style="margin-top:12px;gap:8px;display:flex"><button class="bigbtn" id="clashLoginBtn" type="button" style="flex:1">Log in</button><button class="ghostbtn" id="clashSignupBtn" type="button" style="flex:1">Create account</button></div>'
     + '<button class="ghostbtn" id="clashForgotBtn" type="button" style="font-size:12px;margin-top:8px">Forgot password?</button>'
     + '<p class="note" id="clashLoginNote" style="margin-top:10px">Passwords are encrypted by Supabase Auth — never stored in the app. Your email stays private and never appears on the leaderboard.</p>'
@@ -6879,8 +6876,8 @@ function ensureClashLoginPop(){
   document.getElementById("clashSignupBtn").addEventListener("click", function(){
     var c = creds(); if (!c) return;
     clashLoginNote("Creating your account…");
-    authCall({action:"signup", email:c.email, password:c.password, promo_opt_in: !!((document.getElementById("clashPromo")||{}).checked || (document.getElementById("agPromo")||{}).checked)}).then(function(j){
-      if (j && j.ok) done(j, "Account created — you're logged in." + (j.email_sent ? " We sent you an email — check your inbox." : "") + " Your coins, cards and progress now save to your profile.");
+    authCall({action:"signup", email:c.email, password:c.password}).then(function(j){
+      if (j && j.ok) done(j, "Account created — you're logged in. Your coins, cards and progress now save to your profile.");
       else clashLoginNote((j && j.error) || "Couldn't create the account — try again.");
     }).catch(function(){ clashLoginNote("Couldn't reach the account service — try again in a moment."); });
   });
@@ -9785,7 +9782,7 @@ $("agLogin").addEventListener("click", function(){
 $("agSignup").addEventListener("click", function(){
   var c = authCreds(); if (!c) return;
   authNote("Creating your account\u2026");
-  authCall({action:"signup", email:c.email, password:c.password, promo_opt_in: !!((document.getElementById("clashPromo")||{}).checked || (document.getElementById("agPromo")||{}).checked)}).then(function(j){
+  authCall({action:"signup", email:c.email, password:c.password}).then(function(j){
     if (j && j.ok) { authSignedIn(j, "Account created \u2014 you're logged in. Your progress now saves to your account on any device."); setTimeout(showPushPrompt, 600); }
     else authNote((j && j.error) || "Couldn't create the account \u2014 try again.");
   }).catch(function(){ authNote("Couldn't reach the account service \u2014 try again in a moment."); });
@@ -9803,7 +9800,6 @@ $("agSetPass").addEventListener("click", function(){
     else authNote((j && j.error) || "Couldn't set the password \u2014 request a fresh reset link.");
   }).catch(function(){ authNote("Couldn't reach the account service \u2014 try again in a moment."); });
 });
-var _agPromoT = $("agPromoToggle"); if (_agPromoT) { _agPromoT.checked = !!lsGet("pa_promo", 0); _agPromoT.addEventListener("change", function(){ var a = lsGet("pa_auth", null); if (!a || !a.access_token) { authNote("Log in first to change promo emails."); _agPromoT.checked = !!lsGet("pa_promo", 0); return; } authCall({action:"promo", access_token:a.access_token, opt_in:_agPromoT.checked}).then(function(j){ if (j && j.ok) { lsSet("pa_promo", j.promo_opt_in ? 1 : 0); authNote(j.promo_opt_in ? "Promo emails on — welcome in." : "Promo emails off — you're unsubscribed."); } else { _agPromoT.checked = !!lsGet("pa_promo", 0); authNote((j && j.error) || "Couldn't update promo preference."); } }).catch(function(){ _agPromoT.checked = !!lsGet("pa_promo", 0); }); }); }
 $("agLogout").addEventListener("click", function(){
   cloudSaveNow(); /* flush coins/profile to the account before switching */
   lsSet("pa_auth", null);
