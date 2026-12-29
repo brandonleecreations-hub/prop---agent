@@ -2135,7 +2135,7 @@ button[data-clashfight]:disabled{opacity:.45;box-shadow:0 9px 0 #000,inset 0 2px
     <div id="agAuthIn" style="display:none">
       <div class="row"><span class="note" style="flex:1">Logged in as <b id="agAuthEmail" style="color:#fff"></b></span><button class="ghostbtn" id="agLogout" type="button">Log out</button></div>
     </div>
-    <p class="note" id="agAuthNote">Passwords are encrypted by Supabase Auth — never stored in the app, never shown to anyone. Your email stays private and never appears on the leaderboard. No account? Guest play still saves progress on this device.</p>
+    <p class="note" id="agAuthNote">Passwords are encrypted by Supabase Auth — never stored in the app, never shown to anyone. Your email stays private and never appears on the leaderboard. An account is required to play Agent Clash — coins, cards, packs, wins and ladder all save to your profile.</p>
   </div>
   <div class="statline" id="agStats"></div>
   <div class="fld" style="margin-top:14px"><label>Push notifications</label>
@@ -6793,7 +6793,93 @@ function ensureClashPop(){
   el.querySelector("#clashZoom").addEventListener("click", function(e){ var card = e.target.closest ? e.target.closest(".tiercard") : null; if (card) card.classList.toggle("flipped"); else closeZoom(); });
   el.querySelector("#itemPop").addEventListener("click", function(e){ if (e.target === el.querySelector("#itemPop")) closeItemView(); });
 }
-function openClashMenu(){ try { primeRefStart(); } catch (e) {} ensureClashPop(); PICKSHOW = 0; MUS.mode = "menu"; $("clashPop").classList.add("open"); musicStart(); clashMenu(); }
+
+/* ---------- Agent Clash login gate (Brandon 2026-12-29) ----------
+   A pop-up login screen comes up when you enter the game if you are not
+   logged in. Create account / log in right in the pop-up (same Supabase
+   account system as the profile page), then enter the game. The account
+   connects to the coin system: authSignedIn captures guest coins/packs
+   for merge, cloudInit loads + merges coins/packs/cards/wins/ladder from
+   the profile and cloudSave pushes the merged balance back — everything
+   saves to your profile, no loss on login/logout/device change.
+   Browsing sports / Top Plays / Ticket stays free without an account. */
+function clashLoggedIn(){ var a = lsGet("pa_auth", null); return !!(a && a.email && a.uid); }
+var _clashAfterLogin = null;
+function clashLoginNote(t){ var n = document.getElementById("clashLoginNote"); if (n) n.textContent = t; }
+function ensureClashLoginPop(){
+  if (document.getElementById("clashLoginPop")) return;
+  var el = document.createElement("div");
+  el.id = "clashLoginPop";
+  el.setAttribute("role","dialog"); el.setAttribute("aria-label","Log in to play Agent Clash");
+  el.style.cssText = "position:fixed;inset:0;z-index:420;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,5,12,.72)";
+  el.innerHTML = '<div style="width:100%;max-width:380px;background:linear-gradient(160deg,#1b1b28,#101018);border:1px solid #3a3a52;border-radius:18px;padding:20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.65),0 0 24px rgba(124,58,237,.35);color:#fff;position:relative">'
+    + '<button id="clashLoginX" type="button" aria-label="Close" style="position:absolute;top:10px;right:12px;background:none;border:none;color:#aaa;font-size:18px;cursor:pointer">✕</button>'
+    + '<div style="text-align:center;font-size:26px;font-weight:900;letter-spacing:.5px">⚔️ AGENT CLASH</div>'
+    + '<div style="text-align:center;font-weight:800;margin-top:6px">Create a free account to play</div>'
+    + '<p class="note" style="text-align:center;margin:8px 0 4px">Your coins, cards, packs, wins and ladder all save to your profile — pick up right where you left off on any device.</p>'
+    + '<p class="note" id="clashLoginCoins" style="text-align:center;margin:4px 0 10px;color:#f5c518;font-weight:800"></p>'
+    + '<input type="email" id="clashLoginEmail" placeholder="you@example.com" autocomplete="email" style="width:100%;box-sizing:border-box;background:#101018;border:1px solid #2c2c3a;border-radius:10px;color:#fff;padding:11px 12px;font-size:15px">'
+    + '<input type="password" id="clashLoginPass" placeholder="Password (8+ characters)" autocomplete="current-password" style="width:100%;box-sizing:border-box;background:#101018;border:1px solid #2c2c3a;border-radius:10px;color:#fff;padding:11px 12px;font-size:15px;margin-top:8px">'
+    + '<div class="row" style="margin-top:12px;gap:8px;display:flex"><button class="bigbtn" id="clashLoginBtn" type="button" style="flex:1">Log in</button><button class="ghostbtn" id="clashSignupBtn" type="button" style="flex:1">Create account</button></div>'
+    + '<button class="ghostbtn" id="clashForgotBtn" type="button" style="font-size:12px;margin-top:8px">Forgot password?</button>'
+    + '<p class="note" id="clashLoginNote" style="margin-top:10px">Passwords are encrypted by Supabase Auth — never stored in the app. Your email stays private and never appears on the leaderboard.</p>'
+    + '</div>';
+  document.body.appendChild(el);
+  function creds(){
+    var em = (document.getElementById("clashLoginEmail").value || "").trim();
+    var pw = document.getElementById("clashLoginPass").value || "";
+    if (!em || pw.length < 8) { clashLoginNote("Enter your email and a password of at least 8 characters."); return null; }
+    return {email: em, password: pw};
+  }
+  function done(j, msg){
+    authSignedIn(j, msg); /* merges guest coins/packs, cloudInit loads profile, cloudSave syncs */
+    el.style.display = "none";
+    try { renderClash(); renderPacks(); coinChipUpdate(); } catch (e) {}
+    var after = _clashAfterLogin; _clashAfterLogin = null;
+    if (after) after(); else openClash();
+  }
+  document.getElementById("clashLoginX").addEventListener("click", function(){ el.style.display = "none"; _clashAfterLogin = null; });
+  el.addEventListener("click", function(e){ if (e.target === el) { el.style.display = "none"; _clashAfterLogin = null; } });
+  document.getElementById("clashLoginBtn").addEventListener("click", function(){
+    var c = creds(); if (!c) return;
+    clashLoginNote("Logging in…");
+    authCall({action:"login", email:c.email, password:c.password}).then(function(j){
+      if (j && j.ok) done(j, "Logged in — welcome back. Your progress saves to your account on any device.");
+      else clashLoginNote((j && j.error) || "Couldn't log in — try again.");
+    }).catch(function(){ clashLoginNote("Couldn't reach the account service — try again in a moment."); });
+  });
+  document.getElementById("clashSignupBtn").addEventListener("click", function(){
+    var c = creds(); if (!c) return;
+    clashLoginNote("Creating your account…");
+    authCall({action:"signup", email:c.email, password:c.password}).then(function(j){
+      if (j && j.ok) done(j, "Account created — you're logged in. Your coins, cards and progress now save to your profile.");
+      else clashLoginNote((j && j.error) || "Couldn't create the account — try again.");
+    }).catch(function(){ clashLoginNote("Couldn't reach the account service — try again in a moment."); });
+  });
+  document.getElementById("clashForgotBtn").addEventListener("click", function(){
+    var em = (document.getElementById("clashLoginEmail").value || "").trim();
+    if (!em) { clashLoginNote("Type your account email above first, then tap Forgot password."); return; }
+    authCall({action:"recover", email:em}).then(function(){ clashLoginNote("If that email has an account, a reset link is on its way."); }).catch(function(){ clashLoginNote("Couldn't send the reset email — try again in a moment."); });
+  });
+  document.getElementById("clashLoginPass").addEventListener("keydown", function(e){ if (e.key === "Enter") document.getElementById("clashLoginBtn").click(); });
+}
+function showClashLogin(after){
+  ensureClashLoginPop();
+  _clashAfterLogin = after || null;
+  var el = document.getElementById("clashLoginPop");
+  var cn = document.getElementById("clashLoginCoins");
+  if (cn) cn.textContent = "🪙 " + coinsGet() + " Clash Coins on this device — they merge into your account, nothing lost.";
+  clashLoginNote("Passwords are encrypted by Supabase Auth — never stored in the app. Your email stays private and never appears on the leaderboard.");
+  el.style.display = "flex";
+  var em = document.getElementById("clashLoginEmail");
+  if (em) setTimeout(function(){ try { em.focus(); } catch (e) {} }, 60);
+}
+function clashGate(after){
+  if (clashLoggedIn()) return true;
+  showClashLogin(after);
+  return false;
+}
+function openClashMenu(){ if (!clashGate(function(){ openClashMenu(); })) return; try { primeRefStart(); } catch (e) {} ensureClashPop(); PICKSHOW = 0; MUS.mode = "menu"; $("clashPop").classList.add("open"); musicStart(); clashMenu(); }
 var _clashIntroOn = false;
 function ensureClashIntro(){
   if (document.getElementById("clashIntro")) return;
@@ -6806,6 +6892,7 @@ function ensureClashIntro(){
   el.querySelector("#clashIntroSkip").addEventListener("click", function(){ sfx("click"); finishClashIntro(true); });
 }
 function openClash(){
+  if (!clashGate(function(){ openClash(); })) return;
   try {
     ensureClashIntro();
     var ov = $("clashIntro"), v = $("clashIntroVid");
@@ -7027,7 +7114,7 @@ function clashTierMenu(){
     + rows
     + '<button class="openbtn" data-clashmenu="1" style="width:100%;margin-top:8px">\u2190 Back</button>');
 }
-function clashSetup(mode){
+function clashSetup(mode){ if (!clashGate(function(){ clashSetup(mode); })) return;
   if (mode === "pvp") { pvpLobbyFlow(); return; }
   if (mode === "tierclash") { clashTierMenu(); return; }
   var boss = mode === "ladder" ? Math.min(ladderGet() + 1, 7) : 0;
@@ -9566,7 +9653,7 @@ function openAgentDlg(){
   var af = $("agFeatured"); if (af) af.textContent = String(profile.featured || "").replace(/^[^A-Za-z0-9]+/, "") || "No profile card set";
   var t = tierFor(charWins(tierCharIdx())), nx = nextTier(charWins(tierCharIdx()));
   var _w = myWins(), _l = myLosses(), _st = myStreak(), _pct = (_w + _l) ? Math.round(100 * _w / (_w + _l)) : null;
-  $("agStats").innerHTML = "<span>"+CHARNAMES[tierCharIdx() - 1]+" \u00B7 Tier <b>"+t.name+"</b></span><span>Wins <b>"+_w+"</b></span><span>Record <b>"+_w+"W–"+_l+"L</b></span>" + (_pct != null ? "<span>Win rate <b>"+_pct+"%</b></span>" : "") + "<span>Streak <b>"+_st+"</b>"+(_st >= 3 ? " 🔥" : "")+"</span><span>Tickets <b>"+tickets.length+"</b></span>" + (nx ? "<span>Next: <b>"+nx.name+"</b> in "+(nx.wins-charWins(tierCharIdx()))+" wins</span>" : "<span><b>Top tier reached 👑</b></span>");
+  $("agStats").innerHTML = "<span>"+CHARNAMES[tierCharIdx() - 1]+" \u00B7 Tier <b>"+t.name+"</b></span><span>Wins <b>"+_w+"</b></span><span>Record <b>"+_w+"W–"+_l+"L</b></span>" + (_pct != null ? "<span>Win rate <b>"+_pct+"%</b></span>" : "") + "<span>Streak <b>"+_st+"</b>"+(_st >= 3 ? " 🔥" : "")+"</span><span>Tickets <b>"+tickets.length+"</b></span>" + "<span>🪙 Coins <b>"+coinsGet()+"</b></span><span>🎁 Packs <b>"+(packsGet().n || 0)+"</b></span><span>Ladder <b>"+(ladderGet() >= 7 ? "🏆 Champion" : "Boss "+(ladderGet()+1)+" of 7")+"</b></span>" + (nx ? "<span>Next: <b>"+nx.name+"</b> in "+(nx.wins-charWins(tierCharIdx()))+" wins</span>" : "<span><b>Top tier reached 👑</b></span>");
   renderAuth(); renderAvatarGrid(); renderBoard();
   $("agentDlg").showModal();
 }
@@ -9692,7 +9779,7 @@ $("agLogout").addEventListener("click", function(){
   cloudSaveNow(); /* flush coins/profile to the account before switching */
   lsSet("pa_auth", null);
   cloudUid = lsGet("pa_device_uid", "") || uuid4(); lsSet("pa_uid", cloudUid);
-  renderAuth(); authNote("Logged out. You're playing as a guest on this device now \u2014 your account progress is saved in your account.");
+  renderAuth(); authNote("Logged out. Agent Clash needs an account to play — your coins, cards and progress are saved in your profile \u2014 your account progress is saved in your account.");
 });
 
 /* ---------- avatar picker ---------- */
@@ -10114,7 +10201,7 @@ function cloudInit(){
       var rebuiltBw = j.profile.wins - twN - (parseInt(lsGet("pa_bonuswins", 0), 10) || 0) - (parseInt(lsGet("pa_winbank", 0), 10) || 0);
       if (rebuiltBw > 0) { lsSet("pa_battlewins", rebuiltBw); restored = true; }
     }
-    if (restored) { renderAllSlips(); renderTickets(); renderBoard(); renderTicker(); }
+    if (restored) { renderAllSlips(); renderTickets(); renderBoard(); renderTicker(); try { renderClash(); renderPacks(); coinChipUpdate(); var cp = $("clashPop"); if (cp && cp.classList.contains("open") && !CL) clashMenu(); } catch (e) {} }
     cloudSave(); /* push the merged balance/progress back to the account */
   }).catch(function(){});
 }
