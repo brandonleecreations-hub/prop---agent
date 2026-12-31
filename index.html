@@ -3700,7 +3700,10 @@ function heroSliderInit(){
   popSliderInit(hero.querySelector(".upslider"), "hero", ".herocol");
 }
 function renderUpcoming(){
-  var jobs = visibleLeagueKeys(PROP_LEAGUES.concat(["tennis","mlb"])).map(function(k){ var lg = leagueByKey(k); return getScoreboard(lg, 3).then(function(ev){ return {lg:lg, ev:ev}; }); });
+  /* AUS NBL on Home too (Brandon 2026-12-30: live NBL game showed LIVE 0
+     and no homepage card because this list omitted ausnbl). 3-day window
+     covers the Australian date running ahead of US local date. */
+  var jobs = visibleLeagueKeys(PROP_LEAGUES.concat(["ausnbl","tennis","mlb"])).map(function(k){ var lg = leagueByKey(k); return getScoreboard(lg, 3).then(function(ev){ return {lg:lg, ev:ev}; }); });
   Promise.all(jobs).then(function(rs){
     /* Live hero (original Home top card) + header LIVE pill + status line.
        First live game across all leagues; hidden when nothing is live. */
@@ -3717,7 +3720,7 @@ function renderUpcoming(){
       window._liveNow = liveAll.length;
       renderTicker();
       var hero = $("liveHero");
-      var PRIO = {nfl:0, nba:1, nhl:2, cfb:3, cbb:4, wbb:5, mlb:6, tennis:7};
+      var PRIO = {nfl:0, nba:1, nhl:2, cfb:3, cbb:4, wbb:5, ausnbl:6, mlb:7, tennis:8};
       var ranked = liveAll.slice().sort(function(x, y){ return (PRIO[x.lg.key] != null ? PRIO[x.lg.key] : 9) - (PRIO[y.lg.key] != null ? PRIO[y.lg.key] : 9); });
       /* Brandon 2026-11-19: ALL live games ride one 3D slider up top (the
          Upcoming slider's component + card size), prime games first by
@@ -3763,7 +3766,7 @@ function renderUpcoming(){
     /* Few of the day's main games (Brandon 2026-11-17): league priority
        first (same order as the live hero), at most 2 per sport so the list
        mixes sports, then by start time. Max 6. */
-    var UPRIO = {nfl:0, nba:1, nhl:2, cfb:3, cbb:4, wbb:5, mlb:6, tennis:7};
+    var UPRIO = {nfl:0, nba:1, nhl:2, cfb:3, cbb:4, wbb:5, ausnbl:6, mlb:7, tennis:8};
     ups.sort(function(a,b){ var pa = UPRIO[a.lg.key] != null ? UPRIO[a.lg.key] : 9, pb = UPRIO[b.lg.key] != null ? UPRIO[b.lg.key] : 9; return pa !== pb ? pa - pb : new Date(a.ev.date) - new Date(b.ev.date); });
     var perSport = {}, mainUps = [];
     ups.forEach(function(u){ var c = perSport[u.lg.key] || 0; if (c < 2 && mainUps.length < 6) { perSport[u.lg.key] = c + 1; mainUps.push(u); } });
@@ -3906,7 +3909,7 @@ function futureCard(lg, ev){
 function futGroupList(fut){
   var order = [], groups = {};
   fut.forEach(function(g){ var k = g.lg.key; if (!groups[k]){ groups[k] = {lg: g.lg, items: []}; order.push(k); } groups[k].items.push(g); });
-  var PRIO_FUT = ["nfl","nba","nhl","cfb","cbb","wbb","mlb","tennis"];
+  var PRIO_FUT = ["nfl","nba","nhl","cfb","cbb","wbb","ausnbl","mlb","tennis"];
   order.sort(function(a, b){ var ai = PRIO_FUT.indexOf(a), bi = PRIO_FUT.indexOf(b); ai = ai < 0 ? 99 : ai; bi = bi < 0 ? 99 : bi; return ai - bi; });
   return order.map(function(k){ var gr = groups[k]; var label = gr.lg.key==="tennis" ? "Tennis" : gr.lg.label;
     return { key: k, pillLabel: label, headLabel: label, count: gr.items.length, countText: gr.items.length + " game" + (gr.items.length===1?"":"s"), bodyHtml: '<div class="fslider">' + gr.items.map(function(g){ return futureCard(g.lg, g.ev); }).join("") + '</div>' };
@@ -4167,13 +4170,13 @@ function renderLive(){
     var ls = $("liveStatus"); if (ls) ls.textContent = "Updated " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) + " · fresh from ESPN · auto-refreshes every 30s and whenever you come back to this tab";
     var lorder = [], lgroups = {};
     live.forEach(function(g){ var k2 = g.lg.key; if (!lgroups[k2]){ lgroups[k2] = { lg: g.lg, items: [] }; lorder.push(k2); } lgroups[k2].items.push(g); });
-    var PRIO_LIVE = ["nfl","nba","nhl","cfb","cbb","wbb","mlb","tennis"];
+    var PRIO_LIVE = ["nfl","nba","nhl","cfb","cbb","wbb","ausnbl","mlb","tennis"];
     lorder.sort(function(a, b){ var ai = PRIO_LIVE.indexOf(a), bi = PRIO_LIVE.indexOf(b); ai = ai < 0 ? 99 : ai; bi = bi < 0 ? 99 : bi; return ai - bi; });
     var liveHtml = lorder.map(function(k2){ var gr = lgroups[k2]; return (liveFilter === "all" ? '<div class="fsport"><span>' + esc(gr.lg.key === "tennis" ? "Tennis" : gr.lg.label) + '</span><span class="fcount">' + gr.items.length + ' live</span></div>' : '') + '<div class="lvslider' + (gr.items.length === 1 ? ' few1' : '') + '">' + gr.items.map(function(g){ return g.ev._mma ? mmaCard(g.ev) : gameCard(g.lg, g.ev); }).join("") + '</div>'; }).join("");
     var finAll = finEntriesFor(leagues.map(function(l){ return l.key; }));
     var forder = [], fgroups = {};
     finAll.forEach(function(en){ var k3 = en.lg; if (!fgroups[k3]){ fgroups[k3] = { label: en.label, items: [] }; forder.push(k3); } fgroups[k3].items.push(en); });
-    var PRIO_FIN = ["nfl","nba","nhl","cfb","cbb","wbb","mlb","tennis"];
+    var PRIO_FIN = ["nfl","nba","nhl","cfb","cbb","wbb","ausnbl","mlb","tennis"];
     forder.sort(function(a, b){ var ai = PRIO_FIN.indexOf(a), bi = PRIO_FIN.indexOf(b); ai = ai < 0 ? 99 : ai; bi = bi < 0 ? 99 : bi; return ai - bi; });
     var finGroups = forder.map(function(k3){ var gr = fgroups[k3]; var flabel = k3 === "tennis" ? "Tennis" : gr.label; return { key: k3, pillLabel: flabel, headLabel: flabel, count: gr.items.length, countText: gr.items.length + ' final' + (gr.items.length===1?"":"s"), bodyHtml: '<div class="finslider">' + gr.items.map(function(en){ return finCardHtml(en); }).join("") + '</div>' }; });
     var espGame = liveFilter === "cs2" ? liveFilter : null;
