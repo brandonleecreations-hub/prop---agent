@@ -2253,6 +2253,7 @@ var LEAGUES = [
   {key:"cfb",   label:"College Football",  sport:"football",    league:"college-football", cats:[["Passing Yards","passingYards","pass"],["Rushing Yards","rushingYards","rush"],["Receiving Yards","receivingYards","receiv"]]},
   {key:"cbb",   label:"College Basketball",sport:"basketball",  league:"mens-college-basketball", cats:[["Points","pointsPerGame","point"],["Rebounds","reboundsPerGame","rebound"],["Assists","assistsPerGame","assist"]]},
   {key:"wbb",   label:"Women's College Basketball",sport:"basketball",  league:"womens-college-basketball", cats:[["Points","pointsPerGame","point"],["Rebounds","reboundsPerGame","rebound"],["Assists","assistsPerGame","assist"]]},
+  {key:"ausnbl",label:"AUS NBL",           sport:"basketball",  league:"nbl",              cats:[["Points","pointsPerGame","point"],["Rebounds","reboundsPerGame","rebound"],["Assists","assistsPerGame","assist"]]},
   {key:"tennis",label:"Tennis",            sport:"tennis",      league:"atp",              cats:[]},
   {key:"golf",  label:"Golf",              sport:"golf",        league:"pga",              cats:[]},
   {key:"nhl",   label:"NHL",               sport:"hockey",      league:"nhl",              cats:[["Points","points","point"],["Goals","goals","goal"],["Assists","assists","assist"]]},
@@ -2415,7 +2416,7 @@ function roundLine(v){ return Math.round(v*2)/2 - 0.0; }  // nearest .5
 function ymd(d){ return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"); }
 function headshotUrl(lg, id){
   if (!id) return "";
-  var map = {nba:"nba", nfl:"nfl", nhl:"nhl", mlb:"mlb", "mens-college-basketball":"mens-college-basketball", "womens-college-basketball":"womens-college-basketball", "college-football":"college-football"};
+  var map = {nba:"nba", nfl:"nfl", nhl:"nhl", mlb:"mlb", "mens-college-basketball":"mens-college-basketball", "womens-college-basketball":"womens-college-basketball", "college-football":"college-football", nbl:"nbl"};
   var seg = map[lg.league]; if (!seg) return "";
   return "https://a.espncdn.com/i/headshots/"+seg+"/players/full/"+id+".png";
 }
@@ -2474,7 +2475,7 @@ function getWeeklyScoreboard(lg){
       ev.forEach(function(e){ (e.competitions || []).forEach(function(cp){ if (cp.competitors && cp.competitors.length > 1) cp.competitors.sort(function(x, y){ var w = function(c){ return c.homeAway === "away" ? 0 : c.homeAway === "home" ? 1 : 2; }; return w(x) - w(y); }); }); });
       noteBreaks(lg, ev); boardCache[ck] = {events:ev, ts:Date.now()}; return ev; });
 }
-function isWeeklyLg(lg){ return lg && (lg.key === "nfl" || lg.key === "cfb"); }
+function isWeeklyLg(lg){ return lg && (lg.key === "nfl" || lg.key === "cfb" || lg.key === "ausnbl"); } /* AUS NBL: sparse schedule + Australian dates run ahead of US, weekly window keeps finals + upcoming */
 function sportBoardEvents(lg, days){ return isWeeklyLg(lg) ? getWeeklyScoreboard(lg) : getScoreboard(lg, days); }
 /* Team logo slider for every sport section (Brandon 2026-12-29): if no
    games, teams still show; logo/card clickable to team stats/records.
@@ -4497,7 +4498,7 @@ function trackerHtml(lg, s, comp, cs){
     var st = comp.status && comp.status.type || {};
     var live = st.state === "in";
     var inner = "";
-    if (lg.key === "nba" || lg.key === "cbb" || lg.key === "wbb") inner = courtSvg(s);
+    if (lg.key === "nba" || lg.key === "cbb" || lg.key === "wbb" || lg.key === "ausnbl") inner = courtSvg(s);
     else if (lg.key === "nfl" || lg.key === "cfb") inner = fieldSvg(lg, s, comp, cs);
     else if (lg.key === "mlb") inner = diamondSvg(s, comp);
     else if (lg.key === "nhl") inner = rinkSvg(s);
@@ -4770,8 +4771,8 @@ function openTeamRoster(teamId, teamName){
    floor for each team (ESPN boxscore "active" flags), photos on a 3D-pop
    court, live points on every player, gold highlight on the top scorer. */
 function courtHtml(lg, s, cs, st){
-  if ((lg.key !== "nba" && lg.key !== "cbb" && lg.key !== "wbb") || !st || st.state !== "in") return "";
-  var hsPath = lg.key === "cbb" ? "mens-college-basketball" : lg.key === "wbb" ? "womens-college-basketball" : "nba";
+  if ((lg.key !== "nba" && lg.key !== "cbb" && lg.key !== "wbb" && lg.key !== "ausnbl") || !st || st.state !== "in") return "";
+  var hsPath = lg.key === "cbb" ? "mens-college-basketball" : lg.key === "wbb" ? "womens-college-basketball" : lg.key === "ausnbl" ? "nbl" : "nba";
   var bx = (s.boxscore && s.boxscore.players) || [];
   if (bx.length !== 2) return "";
   var byId = {};
@@ -4910,6 +4911,7 @@ function watchHtml(lg, comp, s, st){
     else if (lg.key === "mlb") btns.push({ label: "MLB.TV", url: "https://www.mlb.com/tv" });
     else if (lg.key === "mls") btns.push({ label: "Apple TV", url: "https://tv.apple.com/" });
     else if (lg.key === "tennis") btns.push({ label: "Tennis Channel", url: "https://www.tennischannel.com/" });
+    else if (lg.key === "ausnbl") btns.push({ label: "NBL", url: "https://nbl.com.au/" });
   }
   btns = btns.slice(0, 3);
   if (!btns.length) return "";
@@ -4985,7 +4987,7 @@ function openGame(key, eventId, isRefresh){
     }
     html += courtHtml(lg, s, cs, st);
     if (st.state === "pre") html += '<div id="gameProps"></div>';
-    if (lg.key !== "nba" && lg.key !== "cbb" && lg.key !== "wbb") html += trackerHtml(lg, s, comp, cs); /* NBA + college basketball: the ON THE COURT tracker replaces the old Live Tracker (Brandon 2026-11-21 / 2026-11-22). */
+    if (lg.key !== "nba" && lg.key !== "cbb" && lg.key !== "wbb" && lg.key !== "ausnbl") html += trackerHtml(lg, s, comp, cs); /* NBA + college basketball: the ON THE COURT tracker replaces the old Live Tracker (Brandon 2026-11-21 / 2026-11-22). */
     if (isT){
       var setNo = Math.max(1, nper);
       var chips = '<span class="badge">Set ' + setNo + '</span>';
@@ -10586,6 +10588,7 @@ var PF_LEAGUES = [
   { key: "cfb", label: "College FB", sport: "football", league: "college-football" },
   { key: "cbb", label: "College BB", sport: "basketball", league: "mens-college-basketball" },
   { key: "wbb", label: "Womens BB", sport: "basketball", league: "womens-college-basketball" },
+  { key: "ausnbl", label: "AUS NBL", sport: "basketball", league: "nbl" },
   { key: "nhl", label: "NHL", sport: "hockey", league: "nhl" },
   { key: "mlb", label: "MLB", sport: "baseball", league: "mlb" },
   { key: "epl", label: "EPL Soccer", sport: "soccer", league: "eng.1" },
@@ -10828,7 +10831,7 @@ function pfRenderRoster(L, team){
     var players = [];
     (j.athletes || []).forEach(function(g){ if (g && g.items) g.items.forEach(function(pl){ players.push(pl); }); else if (g && g.displayName) players.push(g); });
     if (!players.length){ box.innerHTML = back + '<p class="empty">No roster listed for this team right now.</p>'; pfWireBack(box); return; }
-    box.innerHTML = back + '<h3 style="margin:2px 0 6px;font-size:16px">' + esc(team.displayName || "") + ' roster</h3><div class="pfslider">' + players.map(function(pl, i){ var hs = (pl.headshot && pl.headshot.href) || ""; return '<div class="pfpcard" data-pfplayer="' + i + '">' + pfImgTag(hs, pl.displayName, L.sport, pl.id, "", team.displayName || "") + '<b>' + esc(pl.displayName || "") + '</b><span>' + esc(((pl.position && pl.position.abbreviation) || "") + (pl.jersey ? " · #" + pl.jersey : "")) + '</span></div>'; }).join("") + '</div>';
+    box.innerHTML = back + '<h3 style="margin:2px 0 6px;font-size:16px">' + esc(team.displayName || "") + ' roster</h3><div class="pfslider">' + players.map(function(pl, i){ var hs = (pl.headshot && pl.headshot.href) || ""; return '<div class="pfpcard" data-pfplayer="' + i + '">' + pfImgTag(hs, pl.displayName, L.key === "ausnbl" ? "ausnbl" : L.sport, pl.id, "", team.displayName || "") + '<b>' + esc(pl.displayName || "") + '</b><span>' + esc(((pl.position && pl.position.abbreviation) || "") + (pl.jersey ? " · #" + pl.jersey : "")) + '</span></div>'; }).join("") + '</div>';
     pfWireBack(box);
     box.querySelectorAll("[data-pfplayer]").forEach(function(el){ el.addEventListener("click", function(){ var pl = players[parseInt(el.getAttribute("data-pfplayer"), 10)]; openPlayerPage({ id: String(pl.id), name: pl.displayName || "", sport: L.sport, league: L.league, img: (pl.headshot && pl.headshot.href) || "", teamName: team.displayName || "" }); }); });
     box.querySelectorAll(".pfslider").forEach(function(tr, i){ try { popSliderInit(tr, "pfr" + i, ".pfpcard"); } catch (e) {} });
@@ -11640,7 +11643,7 @@ function pfImgErr(el){
   var ini = nm.split(/\s+/).map(function(w){ return w.charAt(0); }).filter(Boolean).slice(0, 2).join("").toUpperCase() || "?";
   el.src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1470"/><stop offset="1" stop-color="#1b1030"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><text x="100" y="118" font-family="Arial,sans-serif" font-size="72" font-weight="900" fill="#cdbcf5" text-anchor="middle">' + ini + '</text></svg>');
 }
-function pfCdnImg(sport, id){ if (sport === "soccer") return "https://a.espncdn.com/i/headshots/soccer/players/full/" + id + ".png"; if (sport === "mma") return "https://a.espncdn.com/i/headshots/mma/players/full/" + id + ".png"; if (sport === "tennis") return "https://a.espncdn.com/i/headshots/tennis/players/full/" + id + ".png"; if (sport === "golf") return "https://a.espncdn.com/i/headshots/golf/players/full/" + id + ".png"; return ""; }
+function pfCdnImg(sport, id){ if (sport === "soccer") return "https://a.espncdn.com/i/headshots/soccer/players/full/" + id + ".png"; if (sport === "mma") return "https://a.espncdn.com/i/headshots/mma/players/full/" + id + ".png"; if (sport === "tennis") return "https://a.espncdn.com/i/headshots/tennis/players/full/" + id + ".png"; if (sport === "golf") return "https://a.espncdn.com/i/headshots/golf/players/full/" + id + ".png"; if (sport === "ausnbl") return "https://a.espncdn.com/i/headshots/nbl/players/full/" + id + ".png"; return ""; }
 /* Soccer player photos: ESPN headshot -> Wikipedia page image -> initials.
    ESPN carries almost no soccer headshots, so verified Wikipedia photos
    (exact-title match whose description says footballer/soccer/goalkeeper,
@@ -11658,7 +11661,7 @@ function pfWikiCached(name){
   return null;
 }
 function pfWikiStore(name, url){ var c = pfWikiLoad(); c[pfWikiNorm(name)] = { u: url || "", t: Date.now() }; lsSet("pa_wikipic_v1", c); }
-function pfWikiOk(desc){ return /football|soccer|goalkeeper|golfer/i.test(desc || ""); }
+function pfWikiOk(desc){ return /football|soccer|goalkeeper|golfer|basketball/i.test(desc || ""); }
 function pfWikiQueue(el, name, team){
   var hit = pfWikiCached(name);
   if (hit){ el.src = hit; return; }
@@ -11707,7 +11710,7 @@ function pfWikiSearchMisses(misses, byName){
   var batch = misses.slice(0, 4), rest = misses.slice(4);
   return Promise.all(batch.map(function(k){
     var it = byName[k];
-    var q = it.team === "golfer" ? (it.name + " golfer") : (it.name + " footballer" + (it.team ? " " + it.team : ""));
+    var q = it.team === "golfer" ? (it.name + " golfer") : (String(it.team || "").indexOf("basketball|") === 0 ? (it.name + " basketball " + String(it.team).slice(11)) : (it.name + " footballer" + (it.team ? " " + it.team : "")));
     var api = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5&prop=pageimages|description&piprop=thumbnail&pithumbsize=400&gsrsearch=" + encodeURIComponent(q);
     return fetch(api).then(function(r){ return r.json(); }).then(function(j){
       var pages = Object.keys((j && j.query && j.query.pages) || {}).map(function(id){ return j.query.pages[id]; })
@@ -11722,15 +11725,15 @@ function pfWikiSearchMisses(misses, byName){
 function pfImgTag(url, name, sport, id, style, team){
   var cdn = pfCdnImg(sport, id);
   var src = url || cdn;
-  var wiki = (sport === "soccer" || sport === "golf") && name ? pfWikiCached(name) : null;
+  var wiki = (sport === "soccer" || sport === "golf" || sport === "ausnbl") && name ? pfWikiCached(name) : null;
   if (!src && wiki) src = wiki;
   var placeholder = false;
-  if (!src && (sport === "soccer" || sport === "golf") && name){ placeholder = true; src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1b1030"/></svg>'); }
+  if (!src && (sport === "soccer" || sport === "golf" || sport === "ausnbl") && name){ placeholder = true; src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1b1030"/></svg>'); }
   if (!src) return "";
   var fbs = [];
   if (cdn && cdn !== src) fbs.push(cdn);
   if (wiki && wiki !== src) fbs.push(wiki);
-  var wk = ((sport === "soccer" || sport === "golf") && name && wiki === null) ? ' data-wiki="' + esc(name) + '" data-wteam="' + esc(sport === "golf" ? "golfer" : (team || "")) + '"' : "";
+  var wk = ((sport === "soccer" || sport === "golf" || sport === "ausnbl") && name && wiki === null) ? ' data-wiki="' + esc(name) + '" data-wteam="' + esc(sport === "golf" ? "golfer" : sport === "ausnbl" ? ("basketball|" + (team || "")) : (team || "")) + '"' : "";
   return '<img src="' + esc(src) + '" alt="" loading="lazy" data-nm="' + esc(name || "") + '"' + (fbs.length ? ' data-fb="' + esc(fbs.join("|")) + '"' : '') + wk + (placeholder ? ' onload="pfImgErr(this)"' : '') + ' onerror="pfImgErr(this)"' + (style ? ' style="' + style + '"' : '') + '>';
 }
 function pfRefHttps(u){ return String(u || "").replace(/^http:\/\//, "https://"); }
@@ -11903,7 +11906,7 @@ function pfFightView(ix){
 }
 function pfWireClose(body){ var b = body.querySelector("[data-pfclose]"); if (b) b.addEventListener("click", function(){ var d = $("playerDlg"); if (d && d.open) d.close(); }); }
 function pfHeadHtml(p, img, name, team, meta){
-  return '<div style="text-align:right;margin-bottom:6px"><button type="button" class="ghostbtn" data-pfclose="1">✕ Close</button></div><div class="pfhead">' + pfImgTag(img, name, p.sport, p.id, "", team || "") + (p.sport === "mma" ? '<img class="mmaflag" data-flagchk="' + esc(String(p.id)) + '" data-flagcc="" alt="" style="width:27px;height:20px;border-radius:3px;object-fit:cover;flex:none;align-self:center;visibility:hidden" onerror="this.remove()">' : "") + '<div style="min-width:0"><div style="font-size:19px;font-weight:900">' + esc(name || "Player") + '</div><div class="note">' + esc(team || "") + (meta && meta.length ? ' · ' + esc(meta.join(" · ")) : '') + '</div></div></div>';
+  return '<div style="text-align:right;margin-bottom:6px"><button type="button" class="ghostbtn" data-pfclose="1">✕ Close</button></div><div class="pfhead">' + pfImgTag(img, name, p.league === "nbl" ? "ausnbl" : p.sport, p.id, "", team || "") + (p.sport === "mma" ? '<img class="mmaflag" data-flagchk="' + esc(String(p.id)) + '" data-flagcc="" alt="" style="width:27px;height:20px;border-radius:3px;object-fit:cover;flex:none;align-self:center;visibility:hidden" onerror="this.remove()">' : "") + '<div style="min-width:0"><div style="font-size:19px;font-weight:900">' + esc(name || "Player") + '</div><div class="note">' + esc(team || "") + (meta && meta.length ? ' · ' + esc(meta.join(" · ")) : '') + '</div></div></div>';
 }
 var pfCurLive = null;
 /* Brandon 2026-11-21: when a player is tapped from a LIVE game (court
@@ -12744,7 +12747,7 @@ setInterval(function(){
 (function(){
   var LEAGUES={
     NBA:'basketball/nba',WNBA:'basketball/wnba',NCAAB:'basketball/mens-college-basketball',NCAAW:'basketball/womens-college-basketball',
-    NFL:'football/nfl',CFB:'football/college-football',NCAAF:'football/college-football',NHL:'hockey/nhl',MLB:'baseball/mlb',EPL:'soccer/eng.1',SOCCER:'soccer/eng.2',EFL:'soccer/eng.2',CHAMPIONSHIP:'soccer/eng.2',MLS:'soccer/usa.1',UCL:'soccer/uefa.champions',UEL:'soccer/uefa.europa',LALIGA:'soccer/esp.1',BUNDESLIGA:'soccer/ger.1',SERIEA:'soccer/ita.1',LIGUE1:'soccer/fra.1'
+    NFL:'football/nfl',CFB:'football/college-football',NCAAF:'football/college-football',NHL:'hockey/nhl',MLB:'baseball/mlb',AUSNBL:'basketball/nbl',NBL:'basketball/nbl',EPL:'soccer/eng.1',SOCCER:'soccer/eng.2',EFL:'soccer/eng.2',CHAMPIONSHIP:'soccer/eng.2',MLS:'soccer/usa.1',UCL:'soccer/uefa.champions',UEL:'soccer/uefa.europa',LALIGA:'soccer/esp.1',BUNDESLIGA:'soccer/ger.1',SERIEA:'soccer/ita.1',LIGUE1:'soccer/fra.1'
   };
   var seed={title:'4-Pick Flex Play',stake:50,payout:250,legs:[
     {player:'Vincent Trocheck',team:'UTA',league:'NHL',matchup:'UTA vs EDM',stat:'Shots on Goal',line:1.5,direction:'more',eventId:'401892963'},
@@ -13007,7 +13010,7 @@ setInterval(function(){
   function media(data,leg){
     var c=((data&&data.header&&data.header.competitions)||[])[0]||{},teams=c.competitors||[];
     var aliases={BSU:'BOIS',BOIS:'BSU'};
-    var mine=teams.filter(function(t){var a=String(t.team&&t.team.abbreviation||'').toUpperCase();return a===String(leg.team||'').toUpperCase()||a===aliases[String(leg.team||'').toUpperCase()]})[0]||teams[0]||{};
+    var mine=teams.filter(function(t){var a=String(t.team&&t.team.abbreviation||'').toUpperCase();return a===String(leg.team||'').toUpperCase()||a===aliases[String(leg.team||'').toUpperCase()]||norm(t.team&&t.team.displayName)===norm(leg.team)||norm(t.team&&t.team.shortDisplayName)===norm(leg.team)})[0]||teams[0]||{};
     var opp=teams.filter(function(t){return t!==mine})[0]||{};
     var face='';
     ((data&&data.boxscore&&data.boxscore.players)||[]).forEach(function(team){(team.statistics||[]).forEach(function(group){(group.athletes||[]).forEach(function(row){if(norm(row.athlete&&row.athlete.displayName)===norm(leg.player)&&row.athlete.headshot)face=row.athlete.headshot.href})})});
@@ -13033,7 +13036,7 @@ setInterval(function(){
     if(!more&&value>=leg.line)return 1;
     var isSoccer=['EPL','SOCCER','EFL','CHAMPIONSHIP','MLS','UCL','UEL','LALIGA','BUNDESLIGA','SERIEA','LIGUE1'].indexOf(String(leg.league||'').toUpperCase())>-1;
     var periods=isSoccer?2:leg.league==='NHL'?3:(leg.league==='NCAAB'||leg.league==='NCAAW')?2:leg.league==='MLB'?9:4;
-    var periodMins=isSoccer?45:leg.league==='NHL'?20:(leg.league==='NCAAB'||leg.league==='NCAAW')?20:leg.league==='NBA'||leg.league==='WNBA'?12:15;
+    var periodMins=isSoccer?45:leg.league==='NHL'?20:(leg.league==='NCAAB'||leg.league==='NCAAW')?20:leg.league==='NBA'||leg.league==='WNBA'?12:(leg.league==='AUSNBL'||leg.league==='NBL')?10:15;
     var clock=String(game.clockText||'').split(':').map(Number);
     var leftInPeriod=clock.length===2?clock[0]+clock[1]/60:periodMins;
     var elapsed=game.live?Math.max(.03,Math.min(.98,(((game.period||1)-1)*periodMins+(periodMins-leftInPeriod))/(periods*periodMins))):0;
@@ -13084,7 +13087,7 @@ setInterval(function(){
       var cls=game.final||more&&hit?'hit':crossed?'miss':'live';
       var need=!sr.tracked?(data?'Following exact game live — stat not available from ESPN source yet':'Exact game not found yet — still searching, leg kept'):(more?(hit?'Cleared the line':'Needs '+(Math.floor(leg.line)+1-value)+' more'):(hit?(leg.line-value).toFixed(1)+' points of room left':'At or over the line'));
       var med=data?media(data,leg):{face:'',logo:'',oppLogo:''};
-      var appKey={NBA:'nba',WNBA:'wnba',NCAAB:'cbb',NCAAW:'wbb',NFL:'nfl',CFB:'cfb',NCAAF:'cfb',NHL:'nhl',MLB:'mlb',EPL:'epl',SOCCER:'efl',EFL:'efl',CHAMPIONSHIP:'efl',MLS:'epl',UCL:'epl',UEL:'epl',LALIGA:'epl',BUNDESLIGA:'epl',SERIEA:'epl',LIGUE1:'epl'}[String(leg.league||'').toUpperCase()]||'';
+      var appKey={NBA:'nba',WNBA:'wnba',NCAAB:'cbb',NCAAW:'wbb',NFL:'nfl',CFB:'cfb',NCAAF:'cfb',NHL:'nhl',MLB:'mlb',AUSNBL:'ausnbl',NBL:'ausnbl',EPL:'epl',SOCCER:'efl',EFL:'efl',CHAMPIONSHIP:'efl',MLS:'epl',UCL:'epl',UEL:'epl',LALIGA:'epl',BUNDESLIGA:'epl',SERIEA:'epl',LIGUE1:'epl'}[String(leg.league||'').toUpperCase()]||'';
       var flipKey=leg.player+'|'+(leg.eventId||'');
       var flipped=window._ttFlipped&&window._ttFlipped[flipKey];
       results.push({player:leg.player,team:leg.team||'',league:leg.league||'',matchup:leg.matchup||'',stat:leg.stat,line:leg.line,direction:leg.direction||'more',value:Math.round(value*10)/10,hit:!!hit,final:!!game.final,score:game.score,clock:game.clock});
