@@ -2088,7 +2088,7 @@ button[data-clashfight]:disabled{opacity:.45;box-shadow:0 9px 0 #000,inset 0 2px
     </div>
     <div class="tt-msg" id="ticketUploadMsg"></div>
     <div class="tt-uploading" id="ticketUploadAnim" aria-hidden="true"><div class="tt-up-frame"><div class="tt-up-scan"></div><div class="tt-up-title">🎟️ Uploading Ticket</div><div class="tt-up-stage" id="ticketUploadStage">Picture received…</div><div class="tt-up-row"><div class="tt-up-dot"></div><div class="tt-up-lines"><div class="tt-up-line"></div><div class="tt-up-line short"></div></div><div class="tt-up-pill"></div></div><div class="tt-up-row"><div class="tt-up-dot"></div><div class="tt-up-lines"><div class="tt-up-line"></div><div class="tt-up-line short"></div></div><div class="tt-up-pill"></div></div><div class="tt-up-row"><div class="tt-up-dot"></div><div class="tt-up-lines"><div class="tt-up-line"></div><div class="tt-up-line short"></div></div><div class="tt-up-pill"></div></div><div class="tt-up-barwrap"><div class="tt-up-bar" id="ticketUploadBar"></div></div><div class="tt-up-dots"><span>●</span><span>●</span><span>●</span></div></div></div>
-    <div style="text-align:center;color:#94a3b8;font-size:11px;font-weight:700;margin:-4px 0 8px">Ticket upload v27.6</div>
+    <div style="text-align:center;color:#94a3b8;font-size:11px;font-weight:700;margin:-4px 0 8px">Ticket upload v27.7</div>
     <div id="ticketTracker"><p class="empty">Loading live ticket stats…</p></div>
     <div id="ticketSaved" class="tt-saved"></div>
   </section>
@@ -12899,26 +12899,29 @@ setInterval(function(){
     return parts.slice(0,6).join(' • ')||'Waiting for live box score…';
   }
   function leaguePaths(leg){
-    var k=String(leg.league||'').toUpperCase();
+    var k=String(leg.league||'').toUpperCase().replace(/[^A-Z]/g,'');
+    if(k==='AUSTRALIANNBL'||k==='NBLAUS'||k==='AUSTRALIA')k='AUSNBL';
     if(k==='EPL')return ['soccer/eng.1','soccer/eng.2','soccer/eng.3','soccer/eng.4'];
     if(k==='SOCCER'||k==='EFL'||k==='CHAMPIONSHIP')return ['soccer/eng.2','soccer/eng.1','soccer/eng.3','soccer/eng.4'];
     var p=LEAGUES[k];return p?[p]:[];
   }
-  var TEAM_ALIAS={BSU:'BOIS',BOIS:'BSU',HULL:'HUL',LEEDS:'LEE',EVERTON:'EVE',MANCITY:'MNC',MCITY:'MNC',MCI:'MNC',BOLTON:'BOL',MIDDLESBROUGH:'MID',CHARLTON:'CHA',NORWICH:'NOR',PRESTON:'PNE',WESTBROM:'WBA',WBA:'WBA',WESTHAM:'WHU',SOUTHAMPTON:'SOU'};
+  var TEAM_ALIAS={BSU:'BOIS',BOIS:'BSU',HULL:'HUL',LEEDS:'LEE',EVERTON:'EVE',MANCITY:'MNC',MCITY:'MNC',MCI:'MNC',BOLTON:'BOL',MIDDLESBROUGH:'MID',CHARLTON:'CHA',NORWICH:'NOR',PRESTON:'PNE',WESTBROM:'WBA',WBA:'WBA',WESTHAM:'WHU',SOUTHAMPTON:'SOU',SEMELBOURNEPHOENIX:'PNX',SOUTHEASTMELBOURNEPHOENIX:'PNX',SEMELBOURNE:'PNX',ILLAWARRAHAWKS:'HWK',NEWZEALANDBREAKERS:'NZL',NEWZEALAND:'NZL',CAIRNSTAIPANS:'CNS'};
+  function canon(s){return norm(s).replace(/southeast/g,'se')}
+  function aliasKey(k){if(TEAM_ALIAS[k])return TEAM_ALIAS[k];if(k&&k.length>=8){for(var a in TEAM_ALIAS){if(a.length>k.length&&a.indexOf(k)===0)return TEAM_ALIAS[a]}}return null} /* truncated names from older ticket reads, e.g. SEMELBOURNEPHOENI / SEMELBOUR */
   function teamKeys(t){
     var team=t.team||{};
-    return [team.abbreviation,team.displayName,team.shortDisplayName,team.name,team.location].filter(Boolean).map(norm);
+    return [team.abbreviation,team.displayName,team.shortDisplayName,team.name,team.location].filter(Boolean).map(canon);
   }
   function matchupParts(leg){
-    return String(leg.matchup||'').split(/\s+(?:vs\.?|v\.?|at|@)\s+/i).map(function(x){var k=String(x).trim().toUpperCase().replace(/[^A-Z]/g,'');return TEAM_ALIAS[k]?norm(TEAM_ALIAS[k]):norm(x)}).filter(Boolean);
+    return String(leg.matchup||'').split(/\s+(?:vs\.?|v\.?|at|@)\s+/i).map(function(x){var k=String(x).trim().toUpperCase().replace(/[^A-Z]/g,'');var al=aliasKey(k);return al?norm(al):canon(x)}).filter(Boolean);
   }
-  function legTeamKey(leg){var a=String(leg.team||'').toUpperCase().replace(/[^A-Z]/g,'');return norm(TEAM_ALIAS[a]||a)}
+  function legTeamKey(leg){var a=String(leg.team||'').toUpperCase().replace(/[^A-Z]/g,'');var al=aliasKey(a);return al?norm(al):canon(leg.team)}
   function eventScore(ev,leg){
     var teams=((ev.competitions||[])[0]||{}).competitors||[];
     if(teams.length<2)return -1;
     var keys=teams.map(teamKeys),parts=matchupParts(leg),mine=legTeamKey(leg);
     function sideHas(i,key){return !!key&&keys[i].indexOf(key)>-1}
-    function partSide(part){for(var i=0;i<2;i++){if(keys[i].some(function(k){return k===part||(k.length>3&&part.indexOf(k)>-1)||(part.length>3&&k.indexOf(part)>-1)}))return i}return -1}
+    function partSide(part){for(var i=0;i<2;i++){if(keys[i].some(function(k){return k===part||(k.length>3&&part.indexOf(k)>-1)||(part.length>3&&k.indexOf(part)>-1)||(part.length>=6&&k.indexOf(part)===0)||(k.length>=6&&part.indexOf(k)===0)}))return i}return -1}
     var mySide=mine?(sideHas(0,mine)?0:sideHas(1,mine)?1:-1):-1;
     if(parts.length>=2){
       var a=partSide(parts[0]),b=partSide(parts[1]);
@@ -12937,8 +12940,9 @@ setInterval(function(){
     var jobs=[];
     paths.forEach(function(path){dates.forEach(function(dt){
       var key=path+'|'+dt;
-      if(!window._ttBoards[key])window._ttBoards[key]=fetch('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+dt).then(function(r){return r.json()}).catch(function(){return{events:[]}});
-      jobs.push(window._ttBoards[key].then(function(j){return{path:path,events:j.events||[]}}));
+      var cached=window._ttBoards[key];
+      if(!cached||Date.now()-cached.t>60000){cached={t:Date.now(),p:fetch('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+dt).then(function(r){return r.json()}).catch(function(){return{events:[]}})};window._ttBoards[key]=cached}
+      jobs.push(cached.p.then(function(j){return{path:path,events:j.events||[]}}));
     })});
     var boards=await Promise.all(jobs);
     for(var bi=0;bi<boards.length;bi++){
@@ -13010,7 +13014,7 @@ setInterval(function(){
   function media(data,leg){
     var c=((data&&data.header&&data.header.competitions)||[])[0]||{},teams=c.competitors||[];
     var aliases={BSU:'BOIS',BOIS:'BSU'};
-    var mine=teams.filter(function(t){var a=String(t.team&&t.team.abbreviation||'').toUpperCase();return a===String(leg.team||'').toUpperCase()||a===aliases[String(leg.team||'').toUpperCase()]||norm(t.team&&t.team.displayName)===norm(leg.team)||norm(t.team&&t.team.shortDisplayName)===norm(leg.team)})[0]||teams[0]||{};
+    var mineKey=legTeamKey(leg);var mine=teams.filter(function(t){return teamKeys(t).indexOf(mineKey)>-1||(mineKey.length>=6&&teamKeys(t).some(function(k){return k.indexOf(mineKey)===0||mineKey.indexOf(k)===0}))})[0]||teams[0]||{};
     var opp=teams.filter(function(t){return t!==mine})[0]||{};
     var face='';
     ((data&&data.boxscore&&data.boxscore.players)||[]).forEach(function(team){(team.statistics||[]).forEach(function(group){(group.athletes||[]).forEach(function(row){if(norm(row.athlete&&row.athlete.displayName)===norm(leg.player)&&row.athlete.headshot)face=row.athlete.headshot.href})})});
@@ -13085,9 +13089,9 @@ setInterval(function(){
       var pct=Math.max(0,Math.min(100,leg.line?value/leg.line*100:0));
       var status=!data?'● FINDING EXACT GAME':game.final?(sr.tracked?(hit?'✓ LEG HIT':'✕ LEG MISSED'):'● FINAL — STAT NOT IN FEED'):(sr.tracked?(more&&hit?'✓ LINE CLEARED':crossed?'✕ LINE CROSSED':'● LIVE TRACKING'):(sr.pending?'● GAME TRACKED — STAT PENDING':'● GAME TRACKED — STAT NOT IN FEED'));
       var cls=game.final||more&&hit?'hit':crossed?'miss':'live';
-      var need=!sr.tracked?(data?'Following exact game live — stat not available from ESPN source yet':'Exact game not found yet — still searching, leg kept'):(more?(hit?'Cleared the line':'Needs '+(Math.floor(leg.line)+1-value)+' more'):(hit?(leg.line-value).toFixed(1)+' points of room left':'At or over the line'));
+      var need=!sr.tracked?(data?(sr.pending?'Exact game found — stat tracking starts at tip-off':'Following exact game live — stat not available from ESPN source yet'):'Exact game not found yet — still searching, leg kept'):(more?(hit?'Cleared the line':'Needs '+(Math.floor(leg.line)+1-value)+' more'):(hit?(leg.line-value).toFixed(1)+' points of room left':'At or over the line'));
       var med=data?media(data,leg):{face:'',logo:'',oppLogo:''};
-      var appKey={NBA:'nba',WNBA:'wnba',NCAAB:'cbb',NCAAW:'wbb',NFL:'nfl',CFB:'cfb',NCAAF:'cfb',NHL:'nhl',MLB:'mlb',AUSNBL:'ausnbl',NBL:'ausnbl',EPL:'epl',SOCCER:'efl',EFL:'efl',CHAMPIONSHIP:'efl',MLS:'epl',UCL:'epl',UEL:'epl',LALIGA:'epl',BUNDESLIGA:'epl',SERIEA:'epl',LIGUE1:'epl'}[String(leg.league||'').toUpperCase()]||'';
+      var appKey={NBA:'nba',WNBA:'wnba',NCAAB:'cbb',NCAAW:'wbb',NFL:'nfl',CFB:'cfb',NCAAF:'cfb',NHL:'nhl',MLB:'mlb',AUSNBL:'ausnbl',NBL:'ausnbl',EPL:'epl',SOCCER:'efl',EFL:'efl',CHAMPIONSHIP:'efl',MLS:'epl',UCL:'epl',UEL:'epl',LALIGA:'epl',BUNDESLIGA:'epl',SERIEA:'epl',LIGUE1:'epl'}[String(leg.league||'').toUpperCase().replace(/[^A-Z]/g,'')]||'';
       var flipKey=leg.player+'|'+(leg.eventId||'');
       var flipped=window._ttFlipped&&window._ttFlipped[flipKey];
       results.push({player:leg.player,team:leg.team||'',league:leg.league||'',matchup:leg.matchup||'',stat:leg.stat,line:leg.line,direction:leg.direction||'more',value:Math.round(value*10)/10,hit:!!hit,final:!!game.final,score:game.score,clock:game.clock});

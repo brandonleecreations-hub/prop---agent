@@ -410,9 +410,9 @@ async function aiLane(req, res) {
         if (ticket && Array.isArray(ticket.legs) && ticket.legs.length) {
           ticket.legs = ticket.legs.slice(0, 12).map((leg) => ({
             player: String(leg.player || "").slice(0, 80),
-            team: String(leg.team || "").slice(0, 12).toUpperCase(),
-            league: String(leg.league || "").slice(0, 12).toUpperCase(),
-            matchup: String(leg.matchup || "").slice(0, 40),
+            team: String(leg.team || "").slice(0, 40).toUpperCase(),
+            league: String(leg.league || "").toUpperCase().replace(/[^A-Z]/g, "").replace("AUSTRALIANNBL", "AUSNBL").slice(0, 16),
+            matchup: String(leg.matchup || "").slice(0, 90),
             stat: String(leg.stat || "").slice(0, 60),
             line: Number(leg.line),
             direction: String(leg.direction || "more").toLowerCase() === "less" ? "less" : "more",
