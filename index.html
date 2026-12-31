@@ -2441,8 +2441,8 @@ function noteBreaks(lg, evs){
   breakMap[lg.key] = bm;
   return bm;
 }
-function getScoreboard(lg, days){
-  var ck = lg.key+"_"+days;
+function getScoreboard(lg, days, back){
+  var ck = lg.key+"_"+days+(back ? "_b"+back : "");
   if (boardCache[ck] && Date.now()-boardCache[ck].ts < 25000) return Promise.resolve(boardCache[ck].events);
   var today = new Date(); var urls = [];
   /* College sports: ESPN's default scoreboard is Top-25 only. groups=80 =
@@ -2450,9 +2450,9 @@ function getScoreboard(lg, days){
      show more college games, not just top 25). */
   var grp = lg.league === "college-football" ? "&groups=80" : (lg.league === "mens-college-basketball" || lg.league === "womens-college-basketball") ? "&groups=50" : "";
   var lim = grp ? 300 : 100;
-  for (var i=0;i<days;i++){ var d = new Date(today); d.setDate(d.getDate()+i); urls.push(ESPN+lg.sport+"/"+lg.league+"/scoreboard?dates="+ymd(d)+"&limit="+lim+grp); }
+  for (var i=-(back||0);i<days;i++){ var d = new Date(today); d.setDate(d.getDate()+i); urls.push(ESPN+lg.sport+"/"+lg.league+"/scoreboard?dates="+ymd(d)+"&limit="+lim+grp); }
   return Promise.all(urls.map(function(u){ return fetchJson(u).catch(function(){ return {events:[]}; }); }))
-    .then(function(rs){ var ev=[]; rs.forEach(function(r){ (r.events||[]).forEach(function(e){ ev.push(e); }); });
+    .then(function(rs){ var ev=[], seenEv={}; rs.forEach(function(r){ (r.events||[]).forEach(function(e){ if (e.id && seenEv[e.id]) return; if (e.id) seenEv[e.id]=1; ev.push(e); }); });
       /* Away first, home second in every listing too (Brandon 2026-11-21):
          some ESPN payloads list the home team first. */
       ev.forEach(function(e){ (e.competitions || []).forEach(function(cp){ if (cp.competitors && cp.competitors.length > 1) cp.competitors.sort(function(x, y){ var w = function(c){ return c.homeAway === "away" ? 0 : c.homeAway === "home" ? 1 : 2; }; return w(x) - w(y); }); }); });
@@ -2478,6 +2478,23 @@ function getWeeklyScoreboard(lg){
 }
 function isWeeklyLg(lg){ return lg && (lg.key === "nfl" || lg.key === "cfb" || lg.key === "ausnbl"); } /* AUS NBL: sparse schedule + Australian dates run ahead of US, weekly window keeps finals + upcoming */
 function sportBoardEvents(lg, days){ return isWeeklyLg(lg) ? getWeeklyScoreboard(lg) : getScoreboard(lg, days); }
+/* Past-tip "pre" games (Brandon 2026-12-31: Cairns vs NZ Breakers tipped
+   1:30 AM MST but ESPN still said Scheduled at 1:41, so the game was in
+   neither the Home live hero nor the capped Home Upcoming list): ESPN
+   flips some leagues (AUS NBL/A-League especially) to in-progress a
+   few minutes after tip. A scheduled game whose start has passed
+   within 4h counts as live/starting-now everywhere, so it can never
+   vanish between Upcoming and Live. */
+function evStartingNow(ev){
+  var st = ev && ev.status && ev.status.type && ev.status.type.state;
+  if (st !== "pre") return false;
+  var t = new Date(ev.date).getTime(), now = Date.now();
+  return isFinite(t) && t <= now && t >= now - 4*3600000;
+}
+function evIsLive(ev){
+  var st = ev && ev.status && ev.status.type && ev.status.type.state;
+  return st === "in" || evStartingNow(ev);
+}
 /* Team logo slider for every sport section (Brandon 2026-12-29): if no
    games, teams still show; logo/card clickable to team stats/records.
    Lazy + cached per league, original pfteam/pfslider look.
@@ -3385,7 +3402,7 @@ function renderSportGames(lg){
     var live = [], fut = [];
     (evs || []).forEach(function(ev){
       var st = ev.status && ev.status.type && ev.status.type.state;
-      if (st === "in") live.push(ev);
+      if (evIsLive(ev)) live.push(ev);
       else if (st === "pre") fut.push(ev);
     });
     fut.sort(function(a, b){ return new Date(a.date) - new Date(b.date); });
@@ -3414,7 +3431,7 @@ function renderBoards(){
     if (window._sgSeq !== seq || window._view !== "sport" || currentSport !== lg.key) return;
     var events = (rs[0] || []).slice();
     var live = [], up = [], fin = [];
-    events.forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; if (st === "in") live.push(ev); else if (st === "post") fin.push(ev); else up.push(ev); });
+    events.forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; if (evIsLive(ev)) live.push(ev); else if (st === "post") fin.push(ev); else up.push(ev); });
     fin.reverse();
     var slider = function(list){ return '<div class="lvslider">' + list.map(function(ev){ return ev._golf ? golfCard(ev) : (ev._tn ? tnCard(ev) : gameCard(lg, ev)); }).join("") + '</div>'; };
     var html = "";
@@ -3705,15 +3722,14 @@ function renderUpcoming(){
      and no homepage card because this list omitted ausnbl). 3-day window
      covers the Australian date running ahead of US local date. */
   if (typeof espEnsure === "function") espEnsure(); /* CS2 live check, lazy + 60s cache */
-  var jobs = visibleLeagueKeys(PROP_LEAGUES.concat(["ausnbl","aleague","tennis","mlb"])).map(function(k){ var lg = leagueByKey(k); return getScoreboard(lg, 3).then(function(ev){ return {lg:lg, ev:ev}; }); });
+  var jobs = visibleLeagueKeys(PROP_LEAGUES.concat(["ausnbl","aleague","tennis","mlb"])).map(function(k){ var lg = leagueByKey(k); var auBack = (k === "ausnbl" || k === "aleague") ? 1 : 0; return getScoreboard(lg, 3, auBack).then(function(ev){ return {lg:lg, ev:ev}; }); }); /* AU leagues: also yesterday's ESPN date bucket, their dates run ahead of Denver */
   Promise.all(jobs).then(function(rs){
     /* Live hero (original Home top card) + header LIVE pill + status line.
        First live game across all leagues; hidden when nothing is live. */
     try {
       var liveAll = [], total = 0;
       rs.forEach(function(r){ (r.ev||[]).forEach(function(ev){ total++;
-        var st = ev.status && ev.status.type && ev.status.type.state;
-        if (st==="in") liveAll.push({lg:r.lg, ev:ev});
+        if (evIsLive(ev)) liveAll.push({lg:r.lg, ev:ev});
       }); });
       /* Live CS2 at the top too (Brandon 2026-12-30): counts in the
          LIVE pill and rides the hero slider, tap -> CS2 GameCenter. */
@@ -3753,10 +3769,11 @@ function renderUpcoming(){
             }
             var ts = eventTeams(g.ev);
             var st = g.ev.status && g.ev.status.type || {};
+            var heroDetail = evStartingNow(g.ev) ? "Starting now" : (st.shortDetail || st.detail || "");
             var a = ts[0] || {}, b = ts[1] || {};
             var possId = g.lg.sport === "football" ? possOf(g.ev) : "";
             return '<div class="card game heroslide" data-hero="' + g.lg.key + '|' + g.ev.id + '" style="cursor:pointer">'
-              + '<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><span class="hlg">' + esc(g.lg.label.toUpperCase()) + '</span><span class="herolive" style="margin:0;padding:1px 7px;font-size:10px">\uD83D\uDD34 LIVE' + ((st.shortDetail || st.detail) ? ' \u00B7 ' + esc(st.shortDetail || st.detail) : '') + '</span></div>'
+              + '<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><span class="hlg">' + esc(g.lg.label.toUpperCase()) + '</span><span class="herolive" style="margin:0;padding:1px 7px;font-size:10px">\uD83D\uDD34 LIVE' + (heroDetail ? ' \u00B7 ' + esc(heroDetail) : '') + '</span></div>'
               + '<div class="hrow" style="' + tintForColor(a.color) + '"><span style="display:flex;align-items:center;gap:6px">' + tlogoImg(a.logo, 26) + esc(a.name || "") + (possId && a.id === possId ? fbIcon(19) : "") + '</span><b>' + esc(a.score != null ? a.score : "0") + '</b></div>'
               + '<div class="hrow" style="' + tintForColor(b.color) + '"><span style="display:flex;align-items:center;gap:6px">' + tlogoImg(b.logo, 26) + esc(b.name || "") + (possId && b.id === possId ? fbIcon(19) : "") + '</span><b>' + esc(b.score != null ? b.score : "0") + '</b></div>'
               + '</div>';
@@ -3776,13 +3793,13 @@ function renderUpcoming(){
     var ups = [];
     rs.forEach(function(r){ r.ev.forEach(function(ev){
       var st = ev.status && ev.status.type && ev.status.type.state;
-      if (st==="pre") ups.push({lg:r.lg, ev:ev});
+      if (st==="pre" && !evStartingNow(ev)) ups.push({lg:r.lg, ev:ev});
     }); });
     /* Few of the day's main games (Brandon 2026-11-17): league priority
        first (same order as the live hero), at most 2 per sport so the list
        mixes sports, then by start time. Max 6. */
     var UPRIO = {nfl:0, nba:1, nhl:2, cfb:3, cbb:4, wbb:5, ausnbl:6, aleague:7, mlb:8, tennis:9};
-    ups.sort(function(a,b){ var pa = UPRIO[a.lg.key] != null ? UPRIO[a.lg.key] : 9, pb = UPRIO[b.lg.key] != null ? UPRIO[b.lg.key] : 9; return pa !== pb ? pa - pb : new Date(a.ev.date) - new Date(b.ev.date); });
+    ups.sort(function(a,b){ var nowMs = Date.now(); var ai = (new Date(a.ev.date).getTime() - nowMs <= 2*3600000) ? 0 : 1, bi = (new Date(b.ev.date).getTime() - nowMs <= 2*3600000) ? 0 : 1; if (ai !== bi) return ai - bi; if (ai === 0) return new Date(a.ev.date) - new Date(b.ev.date); var pa = UPRIO[a.lg.key] != null ? UPRIO[a.lg.key] : 9, pb = UPRIO[b.lg.key] != null ? UPRIO[b.lg.key] : 9; return pa !== pb ? pa - pb : new Date(a.ev.date) - new Date(b.ev.date); }); /* games starting within 2h first, so the 6-card cap can never bury a game about to tip (AUS NBL 2026-12-31) */
     var perSport = {}, mainUps = [];
     ups.forEach(function(u){ var c = perSport[u.lg.key] || 0; if (c < 2 && mainUps.length < 6) { perSport[u.lg.key] = c + 1; mainUps.push(u); } });
     ups = mainUps;
@@ -3885,8 +3902,8 @@ function gameCard(lg, ev){
   if (ev && ev._tn) return tnCard(ev);
   var cs = ((ev.competitions||[])[0]||{}).competitors||[];
   var st = ev.status && ev.status.type || {};
-  var live = st.state==="in", pre = st.state==="pre";
-  var detail = st.shortDetail || st.detail || "";
+  var live = evIsLive(ev), pre = st.state==="pre" && !live;
+  var detail = evStartingNow(ev) ? "Starting now" : (st.shortDetail || st.detail || "");
   var tour = ev._tour ? " · "+ev._tour : (lg.key==="tennis" ? " · ATP" : "");
   var leagueLine = lg.key==="tennis" ? "Tennis"+tour : lg.label;
   var right = live ? "LIVE · "+detail : (pre ? fmtFullDate(ev.date) : detail);
@@ -3903,7 +3920,7 @@ function gameCard(lg, ev){
   }
   var sub = live ? "" : "Tap for the game center — live tracker, stats & play-by-play →";
   var bodyHtml = '<div style="margin-top:6px">' + rows + '</div>';
-  if (live && lg.key !== "tennis"){
+  if (live && st.state === "in" && lg.key !== "tennis"){
     bodyHtml = '<div style="margin-top:6px">' + rows + '</div><div class="pbptick" data-pbp="' + esc(lg.sport) + '/' + esc(lg.league) + '|' + ev.id + '"></div>';
   }
   return '<div class="card game' + (live ? " lv" : "") + '" data-game="'+lg.key+'|'+(ev._tour ? ev._tour.toLowerCase()+":" : "")+ev.id+'" style="cursor:pointer"><div class="row" style="justify-content:space-between"><span class="note" style="text-transform:uppercase;letter-spacing:1px">'+esc(leagueLine)+'</span><span class="note">'+esc(right)+'</span></div>'+bodyHtml+extra+(sub ? '<div class="note" style="margin-top:6px">' + sub + '</div>' : '') + '</div>';
@@ -4163,7 +4180,7 @@ function renderLive(){
     if (lg.key==="tennis"){
       return tennisLoad().then(function(ev){ return {lg:lg, ev:ev || []}; }).catch(function(){ return {lg:lg, ev:[]}; });
     }
-    return (liveFilter === lg.key ? sportBoardEvents(lg, 2) : getScoreboard(lg, 2)).then(function(ev){ return {lg:lg, ev:ev}; }).catch(function(){ return {lg:lg, ev:[]}; });
+    return (liveFilter === lg.key ? sportBoardEvents(lg, 2) : getScoreboard(lg, 2, (lg.key === "ausnbl" || lg.key === "aleague") ? 1 : 0)).then(function(ev){ return {lg:lg, ev:ev}; }).catch(function(){ return {lg:lg, ev:[]}; });
   });
   if (liveFilter === "all") jobs.push(mmaFetchFights().then(function(raw){ return { lg: leagueByKey("mma"), ev: [], _fights: mmaFlatten(raw) }; }).catch(function(){ return { lg: leagueByKey("mma"), ev: [], _fights: [] }; }));
   Promise.all(jobs).then(function(rs){
@@ -4171,7 +4188,7 @@ function renderLive(){
     var finDay = ymd(new Date());
     rs.forEach(function(r){ if (r._fights){ r._fights.forEach(function(f){ var fst = f.status && f.status.type && f.status.type.state; if (fst === "in") live.push({ lg: r.lg, ev: f }); }); } r.ev.forEach(function(ev){
       var st = ev.status && ev.status.type && ev.status.type.state;
-      if (st==="in") live.push({lg:r.lg, ev:ev});
+      if (evIsLive(ev)) live.push({lg:r.lg, ev:ev});
       else if (st==="pre") fut.push({lg:r.lg, ev:ev});
       else if (st==="post"){
         var fcomps = ((ev.competitions||[])[0]||{}).competitors||[];
@@ -10637,7 +10654,7 @@ function renderHomeSport(){
     if (window._hsgSeq !== seq || window._view !== "home" || window._homeSport !== lg.key) return;
     var events = (rs[0] || []).slice();
     var live = [], up = [], fin = [];
-    events.forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; if (st === "in") live.push(ev); else if (st === "post") fin.push(ev); else up.push(ev); });
+    events.forEach(function(ev){ var st = ev.status && ev.status.type && ev.status.type.state; if (evIsLive(ev)) live.push(ev); else if (st === "post") fin.push(ev); else up.push(ev); });
     fin.reverse();
     var slider = function(list){ return '<div class="lvslider">' + list.map(function(ev){ return ev._tn ? tnCard(ev) : gameCard(lg, ev); }).join("") + '</div>'; };
     var html = "";
