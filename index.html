@@ -3703,6 +3703,7 @@ function renderUpcoming(){
   /* AUS NBL on Home too (Brandon 2026-12-30: live NBL game showed LIVE 0
      and no homepage card because this list omitted ausnbl). 3-day window
      covers the Australian date running ahead of US local date. */
+  if (typeof espEnsure === "function") espEnsure(); /* CS2 live check, lazy + 60s cache */
   var jobs = visibleLeagueKeys(PROP_LEAGUES.concat(["ausnbl","tennis","mlb"])).map(function(k){ var lg = leagueByKey(k); return getScoreboard(lg, 3).then(function(ev){ return {lg:lg, ev:ev}; }); });
   Promise.all(jobs).then(function(rs){
     /* Live hero (original Home top card) + header LIVE pill + status line.
@@ -3713,11 +3714,15 @@ function renderUpcoming(){
         var st = ev.status && ev.status.type && ev.status.type.state;
         if (st==="in") liveAll.push({lg:r.lg, ev:ev});
       }); });
-      var lp = $("livePill"); if (lp) lp.innerHTML = '<span class="dot"></span>LIVE · ' + liveAll.length;
-      var lnb = document.querySelector('nav button[data-nav="live"]'); if (lnb) lnb.classList.toggle("liveglow", liveAll.length > 0);
+      /* Live CS2 at the top too (Brandon 2026-12-30): counts in the
+         LIVE pill and rides the hero slider, tap -> CS2 GameCenter. */
+      var cs2Live = (typeof espSched !== "undefined" && espSched && espSched.cs2 && espSched.cs2.live) || [];
+      var liveN = liveAll.length + cs2Live.length;
+      var lp = $("livePill"); if (lp) lp.innerHTML = '<span class="dot"></span>LIVE · ' + liveN;
+      var lnb = document.querySelector('nav button[data-nav="live"]'); if (lnb) lnb.classList.toggle("liveglow", liveN > 0);
       var hs = $("heroStatus");
-      if (hs) hs.textContent = "Updated " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) + " · auto-refresh 30s · ESPN · " + total + " games on the board · " + liveAll.length + " live now";
-      window._liveNow = liveAll.length;
+      if (hs) hs.textContent = "Updated " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) + " · auto-refresh 30s · ESPN · " + total + " games on the board · " + liveN + " live now";
+      window._liveNow = liveN;
       renderTicker();
       var hero = $("liveHero");
       var PRIO = {nfl:0, nba:1, nhl:2, cfb:3, cbb:4, wbb:5, ausnbl:6, mlb:7, tennis:8};
@@ -3725,8 +3730,8 @@ function renderUpcoming(){
       /* Brandon 2026-11-19: ALL live games ride one 3D slider up top (the
          Upcoming slider's component + card size), prime games first by
          league priority. picks[0] stays the lead game for the stats card. */
-      var picks = ranked;
-      var heroSig = picks.map(function(g){ var tt = eventTeams(g.ev); var st2 = g.ev.status && g.ev.status.type || {}; return g.ev.id + ":" + tt.map(function(x){ return x.score||""; }).join("-") + ":" + (st2.shortDetail||""); }).join(",");
+      var picks = cs2Live.map(function(m){ return { cs2: true, m: m }; }).concat(ranked);
+      var heroSig = picks.map(function(g){ if (g.cs2) return "cs2:" + g.m.slug + ":" + ((g.m.score || []).join("-")); var tt = eventTeams(g.ev); var st2 = g.ev.status && g.ev.status.type || {}; return g.ev.id + ":" + tt.map(function(x){ return x.score||""; }).join("-") + ":" + (st2.shortDetail||""); }).join(",");
       var heroChanged = heroSig !== window._heroSig;
       if (heroChanged) window._heroSig = heroSig;
       if (hero && heroChanged) {
@@ -3737,6 +3742,14 @@ function renderUpcoming(){
           /* Brandon 2026-11-21: live games in TWO ROWS of smaller cards —
              the slider's columns each hold a pair of mini game cards. */
           var heroMini = function(g){
+            if (g.cs2){
+              var m = g.m, mt = m.teams || [], ma = mt[0] || {}, mb = mt[1] || {};
+              return '<div class="card game heroslide" data-hero-cs2="' + esc(m.slug || "") + '" style="cursor:pointer">'
+                + '<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><span class="hlg">CS2' + (m.tournament ? ' · ' + esc(m.tournament) : '') + '</span><span class="herolive" style="margin:0;padding:1px 7px;font-size:10px">\uD83D\uDD34 LIVE</span></div>'
+                + '<div class="hrow"><span style="display:flex;align-items:center;gap:6px">' + tlogoImg(ma.logo, 26) + esc(ma.name || "") + '</span><b>' + esc(m.score && m.score[0] != null ? m.score[0] : "0") + '</b></div>'
+                + '<div class="hrow"><span style="display:flex;align-items:center;gap:6px">' + tlogoImg(mb.logo, 26) + esc(mb.name || "") + '</span><b>' + esc(m.score && m.score[1] != null ? m.score[1] : "0") + '</b></div>'
+                + '</div>';
+            }
             var ts = eventTeams(g.ev);
             var st = g.ev.status && g.ev.status.type || {};
             var a = ts[0] || {}, b = ts[1] || {};
@@ -3751,6 +3764,7 @@ function renderUpcoming(){
           for (var ci = 0; ci < picks.length; ci += 2) heroCols.push('<div class="herocol">' + heroMini(picks[ci]) + (picks[ci + 1] ? heroMini(picks[ci + 1]) : '') + '</div>');
           hero.innerHTML = '<div class="upslider heroslider' + (heroCols.length === 1 ? ' few1' : heroCols.length === 2 ? ' few2' : '') + '">' + heroCols.join("") + '</div>';
           hero.querySelectorAll("[data-hero]").forEach(function(el){ el.addEventListener("click", function(){ var p = el.getAttribute("data-hero").split("|"); showView("live"); window._gameFrom = "home"; openGame(p[0], p[1]); }); });
+          hero.querySelectorAll("[data-hero-cs2]").forEach(function(el){ el.addEventListener("click", function(){ showView("live"); window._gameFrom = "home"; openEspGame("cs2:" + el.getAttribute("data-hero-cs2")); }); });
           heroSliderInit();
           var newTrack = hero.querySelector(".upslider");
           if (newTrack && keepX) newTrack.scrollLeft = keepX;
@@ -8090,6 +8104,7 @@ function espEnsure(){
     if (currentSport === "esports" && window._view === "sport") renderEspBoardPage(espLg());
     if (window._view === "build") renderBuildEsp();
     if (window._view === "live") { renderLive(); }
+    if (window._view === "home" && (!window._homeSport || window._homeSport === "all")) renderUpcoming();
     if (espOpen) espRenderGc();
   }).catch(function(){ espSchedBusy = false; });
   espEnsureAttr();
@@ -8525,11 +8540,23 @@ function espStreamLabel(raw, name){
   if (/youtube\.com|youtu\.be/i.test(u)) return "YouTube" + (name ? " · " + name : "");
   return name || "Stream";
 }
+function espStreamRank(x){
+  var u = String((x && x.raw) || "");
+  var plat = /twitch\.tv\//i.test(u) ? 0 : (/kick\.com\//i.test(u) ? 1 : (/youtube\.com|youtu\.be/i.test(u) ? 2 : 3));
+  return [(x && x.official) ? 0 : 1, (x && x.lang === "en") ? 0 : 1, plat];
+}
+function espRankedStreams(d){
+  return ((d && d.streams) || []).filter(function(x){ return x && x.raw && /^https:\/\//i.test(x.raw); }).slice().sort(function(a, b){
+    var ra = espStreamRank(a), rb = espStreamRank(b);
+    for (var i = 0; i < 3; i++){ if (ra[i] !== rb[i]) return ra[i] - rb[i]; }
+    return 0;
+  });
+}
 function espWatchBtns(d, st){
   if (!d || d.game === "lol") return "";
   var btns = [];
-  (d.streams || []).slice(0, 3).forEach(function(x){
-    if (x && x.raw && /^https:\/\//i.test(x.raw)) btns.push({ url: x.raw, label: espStreamLabel(x.raw, x.name) + (x.official ? " · official" : "") });
+  espRankedStreams(d).slice(0, 3).forEach(function(x){
+    btns.push({ url: x.raw, label: espStreamLabel(x.raw, x.name) + (x.official ? " · official" : "") + (x.lang && x.lang !== "en" ? " · " + String(x.lang).toUpperCase() : "") });
   });
   if (!btns.length && (st === "in" || st === "pre")){
     var fb = espFallbackStream(d);
@@ -8546,6 +8573,7 @@ function espFallbackStream(d){
   if (T.indexOf("european pro league") >= 0) return { url: "https://kick.com/eplcs_en", label: "Tournament channel · Kick" };
   if (T.indexOf("res showdown") >= 0) return { url: "https://kick.com/rlgcs", label: "Tournament channel · Kick" };
   if (T.indexOf("void masters") >= 0) return { url: "https://www.twitch.tv/trottah", label: "Tournament channel · Twitch" };
+  if (/\bacl\b/.test(T)) return { url: "https://www.youtube.com/@HEROESPORTSACL/live", label: "Tournament channel · YouTube" };
   var ch = espTwitchChannel(d);
   return ch ? { url: "https://www.twitch.tv/" + ch, label: "Tournament channel · Twitch" } : null;
 }
@@ -8733,38 +8761,102 @@ function espEmbedFor(raw){
   if (m) return { src: "https://www.youtube.com/embed/" + m[1] + "?autoplay=1&mute=1&rel=0", label: "YouTube", open: u };
   return null;
 }
-function espSyncStream(d){
-  var w = $("espStreamWrap"); if (!w) return;
-  var emb = null, exact = false;
-  if (d && d.state === "in"){
-    /* The match's OWN stream first (bo3 lists it per match), preferring
-       a Twitch embed like it was; Kick/YouTube embed next. The
-       tournament channel is only a labeled fallback. */
-    var streams = (d.streams || []).slice().sort(function(a, b){
-      var tw = function(x){ return /twitch\.tv\//i.test((x && x.raw) || "") ? 0 : 1; };
-      return tw(a) - tw(b);
-    });
-    for (var i = 0; i < streams.length && !emb; i++){ emb = espEmbedFor(streams[i].raw); if (emb) exact = true; }
-    if (!emb){ var fb = espFallbackStream(d); if (fb) emb = espEmbedFor(fb.url); }
-    if (!emb){ var ch = espTwitchChannel(d); if (ch) emb = espEmbedFor("https://www.twitch.tv/" + ch); }
-  }
-  var btns = (!emb && d && (d.state === "in" || d.state === "pre")) ? espWatchBtns(d, d.state) : "";
-  var key = (emb ? (d.game + ":" + (d.slug || d.id || "") + ":" + emb.src) : "") + "|" + btns.length;
-  if (w._espKey === key) return;
-  w._espKey = key;
-  if (!emb && !btns){ w.innerHTML = ""; return; }
-  var html = '<div class="card" style="margin-bottom:10px">';
-  if (emb){
-    html += '<div class="row" style="justify-content:space-between;align-items:center"><span style="font-weight:900">📺 WATCH LIVE</span><a href="' + esc(emb.open) + '" target="_blank" rel="noopener" style="color:#c9a7ff;font-weight:800;font-size:12px">Open in ' + emb.label + ' ↗</a></div>'
-      + '<div style="position:relative;padding-top:56.25%;margin-top:8px;border-radius:10px;overflow:hidden;background:#000"><iframe src="' + esc(emb.src) + '" style="position:absolute;left:0;top:0;width:100%;height:100%;border:0" allowfullscreen title="Live stream"></iframe></div>'
-      + '<button class="espSndBtn" type="button" data-on="0" style="width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:#fff;font-weight:900;font-size:14px">🔊 Tap for sound</button>'
-      + '<p class="note" style="margin-top:6px">' + (exact ? "This match’s official stream — plays automatically, sound is one tap." : "Tournament channel stream — plays automatically, sound is one tap.") + '</p>';
-  }
-  if (btns) html += btns;
-  html += '</div>';
+function espStreamLiveCheck(emb, cb){
+  /* Is this channel actually live right now? cb(true)=live,
+     cb(false)=confirmed offline, cb(null)=can't tell (assume playable,
+     never skip the main channel on a failed check). */
+  try {
+    var m = String(emb.open || "").match(/twitch\.tv\/([A-Za-z0-9_]+)/);
+    if (m){
+      fetch("https://decapi.me/twitch/uptime/" + m[1]).then(function(r){ return r.text(); }).then(function(t){
+        t = String(t || "").toLowerCase();
+        if (t.indexOf("offline") >= 0) cb(false);
+        else if (/\d/.test(t)) cb(true);
+        else cb(null);
+      }).catch(function(){ cb(null); });
+      return;
+    }
+    m = String(emb.open || "").match(/kick\.com\/([A-Za-z0-9_]+)/);
+    if (m){
+      fetch("https://kick.com/api/v2/channels/" + m[1]).then(function(r){ return r.json(); }).then(function(d){
+        cb(!!(d && d.livestream));
+      }).catch(function(){ cb(null); });
+      return;
+    }
+  } catch(e){}
+  cb(null);
+}
+function espRenderStream(w, d, cands, idx, backedUp){
+  var c = cands[idx], emb = c.emb;
+  w._espIdx = idx;
+  if (w._espTimer){ clearTimeout(w._espTimer); w._espTimer = null; }
+  var note = c.exact
+    ? (c.official ? "This match’s official stream" : "Exact-game co-stream" + (c.name ? " · " + c.name : ""))
+    : "Tournament channel stream";
+  if (backedUp) note = "Main channel wasn’t playing — backup stream: " + note;
+  var html = '<div class="card" style="margin-bottom:10px">'
+    + '<div class="row" style="justify-content:space-between;align-items:center"><span style="font-weight:900">📺 WATCH LIVE</span><a href="' + esc(emb.open) + '" target="_blank" rel="noopener" style="color:#c9a7ff;font-weight:800;font-size:12px">Open in ' + emb.label + ' ↗</a></div>'
+    + '<div style="position:relative;padding-top:56.25%;margin-top:8px;border-radius:10px;overflow:hidden;background:#000"><iframe src="' + esc(emb.src) + '" style="position:absolute;left:0;top:0;width:100%;height:100%;border:0" allowfullscreen title="Live stream"></iframe></div>'
+    + '<button class="espSndBtn" type="button" data-on="0" style="width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:#fff;font-weight:900;font-size:14px">🔊 Tap for sound</button>'
+    + (cands.length > 1 ? '<button class="espNextBtn" type="button" style="width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:#fff;font-weight:900;font-size:14px">⏭ Try next stream (' + (idx + 1) + '/' + cands.length + ')</button>' : '')
+    + '<p class="note" style="margin-top:6px">' + esc(note) + ' — plays automatically, sound is one tap.</p></div>';
   w.innerHTML = html;
   var sb = w.querySelector(".espSndBtn");
   if (sb) sb.addEventListener("click", function(){ espStreamSound(sb); });
+  var nb = w.querySelector(".espNextBtn");
+  if (nb) nb.addEventListener("click", function(){ espRenderStream(w, d, cands, (idx + 1) % cands.length, true); });
+  var f = w.querySelector("iframe");
+  if (f && cands.length > 1){
+    var loaded = false;
+    f.addEventListener("load", function(){ loaded = true; });
+    w._espTimer = setTimeout(function(){
+      if (!loaded && w._espIdx === idx) espRenderStream(w, d, cands, (idx + 1) % cands.length, true);
+    }, 12000);
+  }
+}
+function espSyncStream(d){
+  var w = $("espStreamWrap"); if (!w) return;
+  var cands = [];
+  if (d && d.state === "in"){
+    /* Fallback chain (Brandon 2026-12-30): a game is always playing
+       from somewhere. Exact-match streams first, ranked official ->
+       English -> Twitch -> Kick -> YouTube; then the labeled
+       tournament channel. If the main channel is confirmed offline
+       and a backup is live, switch automatically. */
+    espRankedStreams(d).forEach(function(x){
+      var emb = espEmbedFor(x.raw);
+      if (emb && !cands.some(function(c){ return c.emb.open === emb.open; }))
+        cands.push({ emb: emb, exact: true, official: !!x.official, name: x.name || "" });
+    });
+    var fb = espFallbackStream(d);
+    if (fb){ var fe = espEmbedFor(fb.url); if (fe && !cands.some(function(c){ return c.emb.open === fe.open; })) cands.push({ emb: fe, exact: false, official: false, name: "" }); }
+    var ch = espTwitchChannel(d);
+    if (ch){ var ce = espEmbedFor("https://www.twitch.tv/" + ch); if (ce && !cands.some(function(c){ return c.emb.open === ce.open; })) cands.push({ emb: ce, exact: false, official: false, name: "" }); }
+  }
+  var btns = (!cands.length && d && (d.state === "in" || d.state === "pre")) ? espWatchBtns(d, d.state) : "";
+  var key = (cands.length ? (d.game + ":" + (d.slug || d.id || "") + ":" + cands.map(function(c){ return c.emb.open; }).join(",")) : "") + "|" + btns.length;
+  if (w._espKey === key) return;
+  w._espKey = key;
+  if (w._espTimer){ clearTimeout(w._espTimer); w._espTimer = null; }
+  if (!cands.length && !btns){ w.innerHTML = ""; return; }
+  if (!cands.length){ w.innerHTML = '<div class="card" style="margin-bottom:10px">' + btns + '</div>'; return; }
+  espRenderStream(w, d, cands, 0, false);
+  if (cands.length > 1){
+    var results = cands.map(function(){ return undefined; });
+    cands.forEach(function(c, i){
+      espStreamLiveCheck(c.emb, function(live){
+        results[i] = live;
+        if (w._espKey !== key) return;
+        /* Main confirmed offline + a backup confirmed live -> switch.
+           Unknown never triggers a switch away from the main channel. */
+        if (results[0] === false && w._espIdx === 0){
+          for (var j = 1; j < cands.length; j++){
+            if (results[j] === true){ espRenderStream(w, d, cands, j, true); break; }
+          }
+        }
+      });
+    });
+  }
 }
 /* The embedded players (Kick especially on phones) hide their own unmute
    control, so the app provides one: reloads the player unmuted on the
