@@ -2276,6 +2276,7 @@ var SOCCER_LEAGUES = [
   {key:"ucl",       label:"Champions League", sport:"soccer", league:"uefa.champions", cats:[]},
   {key:"europa",    label:"Europa League",    sport:"soccer", league:"uefa.europa",    cats:[]},
   {key:"ligamx",    label:"Liga MX",          sport:"soccer", league:"mex.1",          cats:[]},
+  {key:"aleague",   label:"Australia A-League",sport:"soccer", league:"aus.1",          cats:[]},
   {key:"eng3",      label:"EFL League One",   sport:"soccer", league:"eng.3",          cats:[]},
   {key:"eng4",      label:"EFL League Two",   sport:"soccer", league:"eng.4",          cats:[]},
   {key:"facup",     label:"FA Cup",           sport:"soccer", league:"eng.fa",         cats:[]},
@@ -3704,7 +3705,7 @@ function renderUpcoming(){
      and no homepage card because this list omitted ausnbl). 3-day window
      covers the Australian date running ahead of US local date. */
   if (typeof espEnsure === "function") espEnsure(); /* CS2 live check, lazy + 60s cache */
-  var jobs = visibleLeagueKeys(PROP_LEAGUES.concat(["ausnbl","tennis","mlb"])).map(function(k){ var lg = leagueByKey(k); return getScoreboard(lg, 3).then(function(ev){ return {lg:lg, ev:ev}; }); });
+  var jobs = visibleLeagueKeys(PROP_LEAGUES.concat(["ausnbl","aleague","tennis","mlb"])).map(function(k){ var lg = leagueByKey(k); return getScoreboard(lg, 3).then(function(ev){ return {lg:lg, ev:ev}; }); });
   Promise.all(jobs).then(function(rs){
     /* Live hero (original Home top card) + header LIVE pill + status line.
        First live game across all leagues; hidden when nothing is live. */
@@ -3725,7 +3726,7 @@ function renderUpcoming(){
       window._liveNow = liveN;
       renderTicker();
       var hero = $("liveHero");
-      var PRIO = {nfl:0, nba:1, nhl:2, cfb:3, cbb:4, wbb:5, ausnbl:6, mlb:7, tennis:8};
+      var PRIO = {nfl:0, nba:1, nhl:2, cfb:3, cbb:4, wbb:5, ausnbl:6, aleague:7, mlb:8, tennis:9};
       var ranked = liveAll.slice().sort(function(x, y){ return (PRIO[x.lg.key] != null ? PRIO[x.lg.key] : 9) - (PRIO[y.lg.key] != null ? PRIO[y.lg.key] : 9); });
       /* Brandon 2026-11-19: ALL live games ride one 3D slider up top (the
          Upcoming slider's component + card size), prime games first by
@@ -3780,7 +3781,7 @@ function renderUpcoming(){
     /* Few of the day's main games (Brandon 2026-11-17): league priority
        first (same order as the live hero), at most 2 per sport so the list
        mixes sports, then by start time. Max 6. */
-    var UPRIO = {nfl:0, nba:1, nhl:2, cfb:3, cbb:4, wbb:5, ausnbl:6, mlb:7, tennis:8};
+    var UPRIO = {nfl:0, nba:1, nhl:2, cfb:3, cbb:4, wbb:5, ausnbl:6, aleague:7, mlb:8, tennis:9};
     ups.sort(function(a,b){ var pa = UPRIO[a.lg.key] != null ? UPRIO[a.lg.key] : 9, pb = UPRIO[b.lg.key] != null ? UPRIO[b.lg.key] : 9; return pa !== pb ? pa - pb : new Date(a.ev.date) - new Date(b.ev.date); });
     var perSport = {}, mainUps = [];
     ups.forEach(function(u){ var c = perSport[u.lg.key] || 0; if (c < 2 && mainUps.length < 6) { perSport[u.lg.key] = c + 1; mainUps.push(u); } });
@@ -3923,7 +3924,7 @@ function futureCard(lg, ev){
 function futGroupList(fut){
   var order = [], groups = {};
   fut.forEach(function(g){ var k = g.lg.key; if (!groups[k]){ groups[k] = {lg: g.lg, items: []}; order.push(k); } groups[k].items.push(g); });
-  var PRIO_FUT = ["nfl","nba","nhl","cfb","cbb","wbb","ausnbl","mlb","tennis"];
+  var PRIO_FUT = ["nfl","nba","nhl","cfb","cbb","wbb","ausnbl","aleague","mlb","tennis"];
   order.sort(function(a, b){ var ai = PRIO_FUT.indexOf(a), bi = PRIO_FUT.indexOf(b); ai = ai < 0 ? 99 : ai; bi = bi < 0 ? 99 : bi; return ai - bi; });
   return order.map(function(k){ var gr = groups[k]; var label = gr.lg.key==="tennis" ? "Tennis" : gr.lg.label;
     return { key: k, pillLabel: label, headLabel: label, count: gr.items.length, countText: gr.items.length + " game" + (gr.items.length===1?"":"s"), bodyHtml: '<div class="fslider">' + gr.items.map(function(g){ return futureCard(g.lg, g.ev); }).join("") + '</div>' };
@@ -4184,13 +4185,13 @@ function renderLive(){
     var ls = $("liveStatus"); if (ls) ls.textContent = "Updated " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) + " · fresh from ESPN · auto-refreshes every 30s and whenever you come back to this tab";
     var lorder = [], lgroups = {};
     live.forEach(function(g){ var k2 = g.lg.key; if (!lgroups[k2]){ lgroups[k2] = { lg: g.lg, items: [] }; lorder.push(k2); } lgroups[k2].items.push(g); });
-    var PRIO_LIVE = ["nfl","nba","nhl","cfb","cbb","wbb","ausnbl","mlb","tennis"];
+    var PRIO_LIVE = ["nfl","nba","nhl","cfb","cbb","wbb","ausnbl","aleague","mlb","tennis"];
     lorder.sort(function(a, b){ var ai = PRIO_LIVE.indexOf(a), bi = PRIO_LIVE.indexOf(b); ai = ai < 0 ? 99 : ai; bi = bi < 0 ? 99 : bi; return ai - bi; });
     var liveHtml = lorder.map(function(k2){ var gr = lgroups[k2]; return (liveFilter === "all" ? '<div class="fsport"><span>' + esc(gr.lg.key === "tennis" ? "Tennis" : gr.lg.label) + '</span><span class="fcount">' + gr.items.length + ' live</span></div>' : '') + '<div class="lvslider' + (gr.items.length === 1 ? ' few1' : '') + '">' + gr.items.map(function(g){ return g.ev._mma ? mmaCard(g.ev) : gameCard(g.lg, g.ev); }).join("") + '</div>'; }).join("");
     var finAll = finEntriesFor(leagues.map(function(l){ return l.key; }));
     var forder = [], fgroups = {};
     finAll.forEach(function(en){ var k3 = en.lg; if (!fgroups[k3]){ fgroups[k3] = { label: en.label, items: [] }; forder.push(k3); } fgroups[k3].items.push(en); });
-    var PRIO_FIN = ["nfl","nba","nhl","cfb","cbb","wbb","ausnbl","mlb","tennis"];
+    var PRIO_FIN = ["nfl","nba","nhl","cfb","cbb","wbb","ausnbl","aleague","mlb","tennis"];
     forder.sort(function(a, b){ var ai = PRIO_FIN.indexOf(a), bi = PRIO_FIN.indexOf(b); ai = ai < 0 ? 99 : ai; bi = bi < 0 ? 99 : bi; return ai - bi; });
     var finGroups = forder.map(function(k3){ var gr = fgroups[k3]; var flabel = k3 === "tennis" ? "Tennis" : gr.label; return { key: k3, pillLabel: flabel, headLabel: flabel, count: gr.items.length, countText: gr.items.length + ' final' + (gr.items.length===1?"":"s"), bodyHtml: '<div class="finslider">' + gr.items.map(function(en){ return finCardHtml(en); }).join("") + '</div>' }; });
     var espGame = liveFilter === "cs2" ? liveFilter : null;
@@ -4929,6 +4930,7 @@ function watchHtml(lg, comp, s, st){
     else if (lg.key === "mls") btns.push({ label: "Apple TV", url: "https://tv.apple.com/" });
     else if (lg.key === "tennis") btns.push({ label: "Tennis Channel", url: "https://www.tennischannel.com/" });
     else if (lg.key === "ausnbl") btns.push({ label: "NBL", url: "https://nbl.com.au/" });
+    else if (lg.key === "aleague") btns.push({ label: "A-League", url: "https://aleagues.com.au/" });
   }
   btns = btns.slice(0, 3);
   if (!btns.length) return "";
@@ -10696,6 +10698,7 @@ var PF_LEAGUES = [
   { key: "ligue1", label: "Ligue 1", sport: "soccer", league: "fra.1" },
   { key: "europa", label: "Europa Lg", sport: "soccer", league: "uefa.europa" },
   { key: "ligamx", label: "Liga MX", sport: "soccer", league: "mex.1" },
+  { key: "aleague", label: "Australia A-League", sport: "soccer", league: "aus.1" },
   { key: "eng3", label: "EFL League One", sport: "soccer", league: "eng.3" },
   { key: "eng4", label: "EFL League Two", sport: "soccer", league: "eng.4" },
   { key: "facup", label: "FA Cup", sport: "soccer", league: "eng.fa" },
@@ -11209,13 +11212,13 @@ function mmaRerender(){
    grouped BY LEAGUE, each with Live / Upcoming / Finished sliders —
    the same organization as the other sport tabs. Shared by the Home
    Soccer tab and the Live Center Soccer pill. (2026-12-29: leagues
-   expanded to 28 incl. EFL Championship; look restored to original
+   expanded to 29 incl. EFL Championship + Australia A-League (2026-12-31); look restored to original
    per-league blocks at Brandon's order — just add the leagues.) */
 function soccerLoad(){
   /* Core leagues get the full 3-day window like the other sports;
      the wider league list gets today + tomorrow so following as many
      leagues as possible stays fast (Brandon 2026-12-29). */
-  var CORE = { epl:1, efl:1, laliga:1, bundesliga:1, seriea:1, ligue1:1, mls:1, ucl:1, europa:1, ligamx:1 };
+  var CORE = { epl:1, efl:1, laliga:1, bundesliga:1, seriea:1, ligue1:1, mls:1, ucl:1, europa:1, ligamx:1, aleague:1 }; /* aleague core: Australian dates run ahead of US, 3-day window keeps tonight live */
   return Promise.all(SOCCER_LEAGUES.map(function(lg){
     return getScoreboard(lg, CORE[lg.key] ? 3 : 2).then(function(ev){ return { lg: lg, ev: ev || [] }; }).catch(function(){ return { lg: lg, ev: [] }; });
   })).then(function(rs){ window._soccerData = rs; return rs; });
@@ -12032,7 +12035,7 @@ function openPlayerPage(p, oppCtx, liveCtx){
   pfWireClose(body);
   if (!dlg.open) dlg.showModal();
   var tryLeagues = [p.league || ""];
-  if (p.sport === "soccer") ["eng.1", "eng.2", "eng.3", "eng.4", "esp.1", "ita.1", "ger.1", "fra.1", "ned.1", "por.1", "bra.1", "arg.1", "sco.1", "usa.1", "usa.usl.1", "mex.1", "uefa.champions"].forEach(function(x){ if (tryLeagues.indexOf(x) < 0) tryLeagues.push(x); });
+  if (p.sport === "soccer") ["eng.1", "eng.2", "eng.3", "eng.4", "esp.1", "ita.1", "ger.1", "fra.1", "ned.1", "por.1", "bra.1", "arg.1", "sco.1", "usa.1", "usa.usl.1", "mex.1", "aus.1", "uefa.champions"].forEach(function(x){ if (tryLeagues.indexOf(x) < 0) tryLeagues.push(x); });
   var attempt = function(ix){
     if (ix >= tryLeagues.length){ body.innerHTML = pfHeadHtml(p, p.img, p.name, p.teamName, []) + '<p class="empty" style="margin-top:14px">No stats page available for this player yet.</p>'; pfWireClose(body); return; }
     var base = ESPN_V3 + p.sport + "/" + tryLeagues[ix] + "/athletes/" + p.id;
@@ -12842,7 +12845,7 @@ setInterval(function(){
 (function(){
   var LEAGUES={
     NBA:'basketball/nba',WNBA:'basketball/wnba',NCAAB:'basketball/mens-college-basketball',NCAAW:'basketball/womens-college-basketball',
-    NFL:'football/nfl',CFB:'football/college-football',NCAAF:'football/college-football',NHL:'hockey/nhl',MLB:'baseball/mlb',AUSNBL:'basketball/nbl',NBL:'basketball/nbl',EPL:'soccer/eng.1',SOCCER:'soccer/eng.2',EFL:'soccer/eng.2',CHAMPIONSHIP:'soccer/eng.2',MLS:'soccer/usa.1',UCL:'soccer/uefa.champions',UEL:'soccer/uefa.europa',LALIGA:'soccer/esp.1',BUNDESLIGA:'soccer/ger.1',SERIEA:'soccer/ita.1',LIGUE1:'soccer/fra.1'
+    NFL:'football/nfl',CFB:'football/college-football',NCAAF:'football/college-football',NHL:'hockey/nhl',MLB:'baseball/mlb',AUSNBL:'basketball/nbl',NBL:'basketball/nbl',EPL:'soccer/eng.1',SOCCER:'soccer/eng.2',EFL:'soccer/eng.2',CHAMPIONSHIP:'soccer/eng.2',MLS:'soccer/usa.1',UCL:'soccer/uefa.champions',UEL:'soccer/uefa.europa',LALIGA:'soccer/esp.1',BUNDESLIGA:'soccer/ger.1',SERIEA:'soccer/ita.1',LIGUE1:'soccer/fra.1',ALEAGUE:'soccer/aus.1',AUSALEAGUE:'soccer/aus.1',ALEAGUEMEN:'soccer/aus.1'
   };
   var seed={title:'4-Pick Flex Play',stake:50,payout:250,legs:[
     {player:'Vincent Trocheck',team:'UTA',league:'NHL',matchup:'UTA vs EDM',stat:'Shots on Goal',line:1.5,direction:'more',eventId:'401892963'},
@@ -12997,10 +13000,12 @@ setInterval(function(){
     var k=String(leg.league||'').toUpperCase().replace(/[^A-Z]/g,'');
     if(k==='AUSTRALIANNBL'||k==='NBLAUS'||k==='AUSTRALIA')k='AUSNBL';
     if(k==='EPL')return ['soccer/eng.1','soccer/eng.2','soccer/eng.3','soccer/eng.4'];
-    if(k==='SOCCER'||k==='EFL'||k==='CHAMPIONSHIP')return ['soccer/eng.2','soccer/eng.1','soccer/eng.3','soccer/eng.4'];
+    if(k==='ALEAGUE'||k==='AUSALEAGUE'||k==='ALEAGUEMEN')return ['soccer/aus.1'];
+    if(k==='SOCCER')return ['soccer/eng.2','soccer/eng.1','soccer/eng.3','soccer/eng.4','soccer/aus.1']; /* PrizePicks labels A-League legs plain SOCCER (Melbourne City vs Central Coast 2026-12-31) */
+    if(k==='EFL'||k==='CHAMPIONSHIP')return ['soccer/eng.2','soccer/eng.1','soccer/eng.3','soccer/eng.4'];
     var p=LEAGUES[k];return p?[p]:[];
   }
-  var TEAM_ALIAS={BSU:'BOIS',BOIS:'BSU',HULL:'HUL',LEEDS:'LEE',EVERTON:'EVE',MANCITY:'MNC',MCITY:'MNC',MCI:'MNC',BOLTON:'BOL',MIDDLESBROUGH:'MID',CHARLTON:'CHA',NORWICH:'NOR',PRESTON:'PNE',WESTBROM:'WBA',WBA:'WBA',WESTHAM:'WHU',SOUTHAMPTON:'SOU',SEMELBOURNEPHOENIX:'PNX',SOUTHEASTMELBOURNEPHOENIX:'PNX',SEMELBOURNE:'PNX',ILLAWARRAHAWKS:'HWK',NEWZEALANDBREAKERS:'NZL',NEWZEALAND:'NZL',CAIRNSTAIPANS:'CNS'};
+  var TEAM_ALIAS={BSU:'BOIS',BOIS:'BSU',HULL:'HUL',LEEDS:'LEE',EVERTON:'EVE',MANCITY:'MNC',MCITY:'MNC',MCI:'MNC',BOLTON:'BOL',MIDDLESBROUGH:'MID',CHARLTON:'CHA',NORWICH:'NOR',PRESTON:'PNE',WESTBROM:'WBA',WBA:'WBA',WESTHAM:'WHU',SOUTHAMPTON:'SOU',SEMELBOURNEPHOENIX:'PNX',SOUTHEASTMELBOURNEPHOENIX:'PNX',SEMELBOURNE:'PNX',ILLAWARRAHAWKS:'HWK',NEWZEALANDBREAKERS:'NZL',NEWZEALAND:'NZL',CAIRNSTAIPANS:'CNS',MELBOURNECITY:'MBC',CENTRALCOAST:'CCM',CENTRALCOASTMARINERS:'CCM'};
   function canon(s){return norm(s).replace(/southeast/g,'se')}
   function aliasKey(k){if(TEAM_ALIAS[k])return TEAM_ALIAS[k];if(k&&k.length>=8){for(var a in TEAM_ALIAS){if(a.length>k.length&&a.indexOf(k)===0)return TEAM_ALIAS[a]}}return null} /* truncated names from older ticket reads, e.g. SEMELBOURNEPHOENI / SEMELBOUR */
   function teamKeys(t){
@@ -13186,7 +13191,8 @@ setInterval(function(){
       var cls=game.final||more&&hit?'hit':crossed?'miss':'live';
       var need=!sr.tracked?(data?(sr.pending?'Exact game found — stat tracking starts at tip-off':'Following exact game live — stat not available from ESPN source yet'):'Exact game not found yet — still searching, leg kept'):(more?(hit?'Cleared the line':'Needs '+(Math.floor(leg.line)+1-value)+' more'):(hit?(leg.line-value).toFixed(1)+' points of room left':'At or over the line'));
       var med=data?media(data,leg):{face:'',logo:'',oppLogo:''};
-      var appKey={NBA:'nba',WNBA:'wnba',NCAAB:'cbb',NCAAW:'wbb',NFL:'nfl',CFB:'cfb',NCAAF:'cfb',NHL:'nhl',MLB:'mlb',AUSNBL:'ausnbl',NBL:'ausnbl',EPL:'epl',SOCCER:'efl',EFL:'efl',CHAMPIONSHIP:'efl',MLS:'epl',UCL:'epl',UEL:'epl',LALIGA:'epl',BUNDESLIGA:'epl',SERIEA:'epl',LIGUE1:'epl'}[String(leg.league||'').toUpperCase().replace(/[^A-Z]/g,'')]||'';
+      var appKey={NBA:'nba',WNBA:'wnba',NCAAB:'cbb',NCAAW:'wbb',NFL:'nfl',CFB:'cfb',NCAAF:'cfb',NHL:'nhl',MLB:'mlb',AUSNBL:'ausnbl',NBL:'ausnbl',EPL:'epl',SOCCER:'efl',EFL:'efl',CHAMPIONSHIP:'efl',MLS:'epl',UCL:'epl',UEL:'epl',LALIGA:'epl',BUNDESLIGA:'epl',SERIEA:'epl',LIGUE1:'epl',ALEAGUE:'aleague',AUSALEAGUE:'aleague'}[String(leg.league||'').toUpperCase().replace(/[^A-Z]/g,'')]||'';
+      if(leg.path==='soccer/aus.1'||leg._path==='soccer/aus.1')appKey='aleague'; /* SOCCER-labeled A-League leg flips to A-League GameCenter */
       var flipKey=leg.player+'|'+(leg.eventId||'');
       var flipped=window._ttFlipped&&window._ttFlipped[flipKey];
       results.push({player:leg.player,team:leg.team||'',league:leg.league||'',matchup:leg.matchup||'',stat:leg.stat,line:leg.line,direction:leg.direction||'more',value:Math.round(value*10)/10,hit:!!hit,final:!!game.final,score:game.score,clock:game.clock});
